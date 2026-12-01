@@ -354,7 +354,7 @@ def governance():
 
     text("📜 Historical examples:")
     text("- Encryption is dual use; export control in the 1990s")
-    text("- Open-source software; viewed as dangerous in the 2000s")
+    text("- Open-source software: permissive licenses have no restrictions on use")
 
     text("⏳ Key to safety: giving people enough time to adapt.")
 
