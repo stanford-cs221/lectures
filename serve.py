@@ -2,7 +2,7 @@
 Serve the trace viewer at the root of a site (e.g., https://example.com/?trace=gibbs_sampling).
 
 The committed index.html and assets/ are built for GitHub Pages (base path /lectures), so rewrite that path to / on the
-fly.  Only the viewer and the data it needs (traces, images) are served, not the rest of the repository.
+fly.  Only the viewer and the data it needs (traces, images, downloaded files) are served, not the rest of the repository.
 """
 import mimetypes
 import os
@@ -12,7 +12,8 @@ from urllib.parse import unquote, urlparse
 
 ROOT = os.path.dirname(os.path.realpath(__file__))
 PUBLIC_FILES = {"index.html"}
-PUBLIC_DIRS = ("assets/", "var/traces/", "images/")
+PUBLIC_DIRS = ("assets/", "var/traces/", "var/files/", "images/")  # var/files has the images etc. downloaded when compiling
+MEDIA_EXTENSIONS = {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".mp4"}  # Plots etc. are saved directly in var/
 BASE_PATH = b"/lectures"  # What build.sh uses by default
 
 
@@ -26,7 +27,8 @@ class Handler(BaseHTTPRequestHandler):
         requested = unquote(urlparse(self.path).path).lstrip("/") or "index.html"
         path = os.path.realpath(os.path.join(ROOT, requested))
         relative_path = os.path.relpath(path, ROOT)  # After resolving .. and symlinks
-        allowed = relative_path in PUBLIC_FILES or relative_path.startswith(PUBLIC_DIRS)
+        is_media_in_var = relative_path.startswith("var/") and os.path.splitext(relative_path)[1].lower() in MEDIA_EXTENSIONS
+        allowed = relative_path in PUBLIC_FILES or relative_path.startswith(PUBLIC_DIRS) or is_media_in_var
         if not allowed or not os.path.isfile(path):
             self.send_error(404)
             return

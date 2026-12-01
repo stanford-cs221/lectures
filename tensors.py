@@ -205,7 +205,7 @@ def einops():
 
     text("Einops is a library for manipulating tensors where dimensions are named.")
     text("It is inspired by Einstein summation notation (Einstein, 1916).")
-    link(title="[Einops tutorial]", url="https://einops.rocks/1-einops-basics/")
+    link(title="Einops tutorial", url="https://einops.rocks/1-einops-basics/")
 
     einops_einsum()
     einops_reduce()

@@ -16,7 +16,7 @@ import torch
 
 
 def article_link(url):
-    return link(url, title="[article]")
+    return link(url, title="article")
 
 
 PLOT_SIZE = 300  # Width and height of plots with an arrow, in pixels

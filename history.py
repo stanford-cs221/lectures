@@ -139,7 +139,7 @@ def foundation_models():
     text("- **Fine-tune** for downstream tasks (e.g., question answering)")
 
     text("Scaling up text **generation** (~2020):")
-    text("- GPT-2: 1.5B parameters, fluent text, first signs of zero-shot capabilities "), link("https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf", title="[Radford+ 2019]")
+    text("- GPT-2: 1.5B parameters, fluent text, first signs of zero-shot capabilities "), link("https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf", title="Radford+ 2019")
     text("- Scaling laws: provide predictability for scaling "), link("https://arxiv.org/abs/2001.08361")
     text("- GPT-3: 175B parameters, in-context learning "), link("https://arxiv.org/abs/2005.14165")
     text("- Chinchilla: compute-optimal scaling laws "), link("https://arxiv.org/abs/2005.14165")
