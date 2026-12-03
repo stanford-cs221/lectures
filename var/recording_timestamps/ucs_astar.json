@@ -1,0 +1,1522 @@
+{
+ "format": 1,
+ "lecture": "ucs_astar",
+ "file": "ucs_astar.py",
+ "recordings": [
+  {
+   "term": "Autumn 2026",
+   "date": "2026-10-08",
+   "panopto": {
+    "host": "https://stanford-pilot.hosted.panopto.com",
+    "session": "aeab1895-0027-4968-a99d-b4c20169e8ad"
+   },
+   "notes_commit": "b5dd7fd56bf39290b190a2a11d7a21228e1a23cc",
+   "aligner": "hmm (no descriptions)",
+   "lines": [
+    {
+     "code": "def main():",
+     "t": 149
+    },
+    {
+     "code": "text(\"# Search II: UCS and A*\")",
+     "t": 180
+    },
+    {
+     "code": "text(\"Last unit:\")",
+     "t": 198
+    },
+    {
+     "code": "text(\"- Introduced **search problems** for reasoning\")",
+     "t": 208
+    },
+    {
+     "code": "text(\"- Exact algorithms: exhaustive search, dynamic programming\")",
+     "t": 212
+    },
+    {
+     "code": "text(\"- Approximate algorithms: best-of-n, beam search\")",
+     "t": 231
+    },
+    {
+     "code": "text(\"- Assumption: graph has no cycles\")",
+     "t": 255
+    },
+    {
+     "code": "graph(draw_travel_graph(TravelSearchProblem(num_locs=10)))",
+     "t": 283
+    },
+    {
+     "code": "text(\"This unit: exact algorithms that allow for cycles\")",
+     "t": 289
+    },
+    {
+     "code": "graph(draw_cyclic_graph(CyclicSearchProblem()))  # @stepover",
+     "t": 306
+    },
+    {
+     "code": "text(\"- Uniform cost search (UCS)\")",
+     "t": 317
+    },
+    {
+     "code": "text(\"- A* search: equivalent to UCS with a heuristic function\")",
+     "t": 317
+    },
+    {
+     "code": "review_search_problem()",
+     "t": 324
+    },
+    {
+     "code": "ucs()",
+     "t": 446
+    },
+    {
+     "code": "astar()",
+     "t": 2357
+    },
+    {
+     "code": "astar_relaxations()",
+     "t": 3920
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 4823
+    },
+    {
+     "code": "text(\"- UCS and A* are two exact algorithms that allow for cycles (but require non-negative costs)\")",
+     "t": 4833
+    },
+    {
+     "code": "text(\"- Key: order states by increasing past cost\")",
+     "t": 4848
+    },
+    {
+     "code": "text(\"- Can't do better than UCS in general\")",
+     "t": 4860
+    },
+    {
+     "code": "text(\"- A* allows you to incorporate domain knowledge via heuristics to speed up search\")",
+     "t": 4865
+    },
+    {
+     "code": "text(\"- Heuristics: future cost of some relaxed problem (lowering costs in a structured way)\")",
+     "t": 4885
+    },
+    {
+     "code": "text(\"Next time: what happens when actions have non-deterministic outcomes (e.g., rolling dice)?\")",
+     "t": 4898
+    },
+    {
+     "code": "def review_search_problem():",
+     "t": 328
+    },
+    {
+     "code": "text(\"Formal definition of a **search problem**:\")",
+     "t": 333
+    },
+    {
+     "code": "text(r\"- $s_\\text{start} \\in \\text{States}$: where we start\")",
+     "t": 343
+    },
+    {
+     "code": "text(r\"- $\\text{Actions}(s)$: the actions we can take in state $s$\")",
+     "t": 343
+    },
+    {
+     "code": "text(r\"- $\\text{Succ}(s, a)$: the state we end up in if we take action $a$ in state $s$\")",
+     "t": 350
+    },
+    {
+     "code": "text(r\"- $\\text{Cost}(s, a)$: the cost of taking action $a$ in state $s$\")",
+     "t": 350
+    },
+    {
+     "code": "text(r\"- $\\text{IsEnd}(s)$: whether $s$ is an end state\")",
+     "t": 362
+    },
+    {
+     "code": "text(\"Objective: find a solution (sequence of actions) that minimizes the total cost.\")",
+     "t": 369
+    },
+    {
+     "code": "text(\"Example:\")",
+     "t": 379
+    },
+    {
+     "code": "problem = TravelSearchProblem(num_locs=10)",
+     "t": 385
+    },
+    {
+     "code": "graph(draw_travel_graph(problem))",
+     "t": 391
+    },
+    {
+     "code": "state = problem.start_state()  # @inspect state",
+     "t": 391
+    },
+    {
+     "code": "successors = problem.successors(state)  # @inspect successors",
+     "t": 399
+    },
+    {
+     "code": "is_end = problem.is_end(state)  # @inspect is_end",
+     "t": 412
+    },
+    {
+     "code": "solution, num_explored, cache = dynamic_programming(problem)",
+     "t": 425
+    },
+    {
+     "code": "graph(draw_travel_graph(problem, solution))",
+     "t": 438
+    },
+    {
+     "code": "def ucs():",
+     "t": 453
+    },
+    {
+     "code": "ucs_motivation()",
+     "t": 460
+    },
+    {
+     "code": "ucs_examples()",
+     "t": 891
+    },
+    {
+     "code": "ucs_correctness()",
+     "t": 1715
+    },
+    {
+     "code": "text(\"Summary of uniform cost search (UCS):\")",
+     "t": 2308
+    },
+    {
+     "code": "text(\"- Computes past costs for each state in non-decreasing order.\")",
+     "t": 2327
+    },
+    {
+     "code": "text(\"- Uses a priority queue to efficiently find the state with the lowest priority.\")",
+     "t": 2333
+    },
+    {
+     "code": "text(\"- Guaranteed to compute the minimum cost solution if costs are non-negative.\")",
+     "t": 2341
+    },
+    {
+     "code": "def ucs_motivation():",
+     "t": 460
+    },
+    {
+     "code": "text(\"First, define two key concepts in search:\")",
+     "t": 463
+    },
+    {
+     "code": "text(r\"- $\\text{FutureCost}(s)$: cost of the minimum cost solution from state $s$ to an end state.\")",
+     "t": 475
+    },
+    {
+     "code": "text(r\"- $\\text{PastCost}(s)$: cost of the minimum cost solution from the start state to state $s$.\")",
+     "t": 484
+    },
+    {
+     "code": "text(\"Both are costs of partial solutions: from the start state, or to an end state.\")",
+     "t": 501
+    },
+    {
+     "code": "image(\"images/past-future.svg\", width=640)",
+     "t": 507
+    },
+    {
+     "code": "text(\"In dynamic programming, we compute the future cost for each state.\")",
+     "t": 518
+    },
+    {
+     "code": "text(r\"Note $\\text{FutureCost}(s)$ depends on $\\text{FutureCost}(s')$ for each successor $s'$, and thus must be computed after it.\")",
+     "t": 539
+    },
+    {
+     "code": "text(r\"So $\\text{FutureCost}$ is computed from the end states to the start state (like in backpropagation).\")",
+     "t": 573
+    },
+    {
+     "code": "text(\"Assumption: there are **no cycles**.\")",
+     "t": 607
+    },
+    {
+     "code": "text(\"Now suppose that there are cycles (special case: undirected edges).\")",
+     "t": 653
+    },
+    {
+     "code": "graph(draw_diamond_graph(DiamondSearchProblem()))  # @stepover",
+     "t": 688
+    },
+    {
+     "code": "text(\"Start state: A, end state: D\")",
+     "t": 688
+    },
+    {
+     "code": "text(\"Which do we compute first, B or C?\")",
+     "t": 688
+    },
+    {
+     "code": "text(\"In general, in what order do we process the states?\")",
+     "t": 688
+    },
+    {
+     "code": "text(\"**Uniform Cost Search (UCS)** [Dijkstra, 1956]\")",
+     "t": 706
+    },
+    {
+     "code": "text(\"Assumption: all costs are non-negative.\")",
+     "t": 740
+    },
+    {
+     "code": "text(\"Two differences from dynamic programming:\")",
+     "t": 759
+    },
+    {
+     "code": "text(\"- Compute **past costs** for each state (instead of future costs).\")",
+     "t": 776
+    },
+    {
+     "code": "text(\"- Process states **in order of increasing past cost** (instead of topological order).\")",
+     "t": 787
+    },
+    {
+     "code": "text(\"High-level strategy:\")",
+     "t": 813
+    },
+    {
+     "code": "image(\"images/ucs-strategy.svg\", width=560)",
+     "t": 824
+    },
+    {
+     "code": "text(\"- **Explored**: states we've found the minimum cost path to\")",
+     "t": 833
+    },
+    {
+     "code": "text(\"- **Frontier**: states we've seen, still trying to figure out the best way to get there\")",
+     "t": 860
+    },
+    {
+     "code": "text(\"- **Unexplored**: states we haven't seen yet\")",
+     "t": 874
+    },
+    {
+     "code": "def uniform_cost_search(problem: SearchProblem) -> tuple[Solution | None, int]:",
+     "t": 952
+    },
+    {
+     "code": "frontier = PriorityQueue()  # @stepover @inspect frontier",
+     "t": 952
+    },
+    {
+     "code": "backpointers: dict[Any, Backpointer] = {}  # @inspect backpointers",
+     "t": 976
+    },
+    {
+     "code": "num_explored = 0  # @inspect num_explored",
+     "t": 1007
+    },
+    {
+     "code": "start_state = problem.start_state()  # @stepover",
+     "t": 1054
+    },
+    {
+     "code": "frontier.update(start_state, 0.0)  # @stepover @inspect frontier",
+     "t": 1060
+    },
+    {
+     "code": "graph(draw_ucs_graph(problem, frontier, backpointers))  # @stepover",
+     "t": 1090
+    },
+    {
+     "code": "while True:",
+     "t": 1098
+    },
+    {
+     "code": "state, past_cost = frontier.remove_min()  # @inspect state past_cost frontier @stepover",
+     "t": 1110
+    },
+    {
+     "code": "if state is None and past_cost is None:",
+     "t": 1165
+    },
+    {
+     "code": "graph(draw_ucs_graph(problem, frontier, backpointers))  # @stepover",
+     "t": 1180,
+     "copy": 1
+    },
+    {
+     "code": "num_explored += 1  # @inspect num_explored",
+     "t": 1229
+    },
+    {
+     "code": "if problem.is_end(state):  # @stepover",
+     "t": 1247
+    },
+    {
+     "code": "steps = []  # @inspect steps @clear successor",
+     "t": 1403
+    },
+    {
+     "code": "while state != start_state:",
+     "t": 1422
+    },
+    {
+     "code": "backpointer = backpointers[state]",
+     "t": 1444
+    },
+    {
+     "code": "steps.insert(0, Step(backpointer.action, backpointer.cost, state))  # Prepend @inspect steps",
+     "t": 1463
+    },
+    {
+     "code": "state = backpointer.prev_state  # Go back @inspect state",
+     "t": 1483
+    },
+    {
+     "code": "return Solution(steps=steps), num_explored",
+     "t": 1490
+    },
+    {
+     "code": "for successor in problem.successors(state):  # @inspect successor @stepover",
+     "t": 1257
+    },
+    {
+     "code": "if frontier.update(successor.state, past_cost + successor.cost):  # @stepover @inspect frontier",
+     "t": 1273
+    },
+    {
+     "code": "backpointers[successor.state] = Backpointer(prev_state=state, action=successor.action, cost=successor.cost)  # @inspect backpointers",
+     "t": 1372
+    },
+    {
+     "code": "graph(draw_ucs_graph(problem, frontier, backpointers))  # @stepover",
+     "t": 1394,
+     "copy": 2
+    },
+    {
+     "code": "def ucs_examples():",
+     "t": 905
+    },
+    {
+     "code": "text(\"Consider the following simple search problem.\")",
+     "t": 905
+    },
+    {
+     "code": "problem = DiamondSearchProblem()  # @stepover",
+     "t": 912
+    },
+    {
+     "code": "graph(draw_diamond_graph(problem))  # @stepover",
+     "t": 920
+    },
+    {
+     "code": "successors = problem.successors(\"A\")  # @inspect successors @stepover",
+     "t": 927
+    },
+    {
+     "code": "text(\"Let's run UCS on this example.\")  # @clear successors",
+     "t": 931
+    },
+    {
+     "code": "solution, num_explored = uniform_cost_search(problem)  # @inspect solution num_explored",
+     "t": 943
+    },
+    {
+     "code": "graph(draw_diamond_graph(problem, solution=solution))  # @stepover",
+     "t": 1515
+    },
+    {
+     "code": "text(\"Let's consider another search problem:\")  # @clear solution",
+     "t": 1527
+    },
+    {
+     "code": "text(\"- States are points on a grid (start at S, end at E)\")",
+     "t": 1527
+    },
+    {
+     "code": "text(\"- Actions: up, down, left, right\")",
+     "t": 1531
+    },
+    {
+     "code": "text(\"- Cost: 1 for each action\")",
+     "t": 1531
+    },
+    {
+     "code": "problem = GridSearchProblem(  # @stepover",
+     "t": 1538
+    },
+    {
+     "code": "\" S . . . .\", # 0",
+     "t": 1555
+    },
+    {
+     "code": "\" # # # . #\", # 1",
+     "t": 1555
+    },
+    {
+     "code": "\" . . . . .\", # 2",
+     "t": 1555
+    },
+    {
+     "code": "\" . # # # #\", # 3",
+     "t": 1561
+    },
+    {
+     "code": "\" . . . . E\", # 4",
+     "t": 1561
+    },
+    {
+     "code": "graph(draw_grid_graph(problem))  # @stepover",
+     "t": 1561
+    },
+    {
+     "code": "state = problem.start_state()  # @inspect state @stepover",
+     "t": 1569
+    },
+    {
+     "code": "successors = problem.successors(state)  # @inspect successors @stepover",
+     "t": 1581
+    },
+    {
+     "code": "is_end = problem.is_end(state)  # @inspect is_end @stepover",
+     "t": 1590
+    },
+    {
+     "code": "text(\"Let's run UCS on this example.\")  # @clear state successors is_end",
+     "t": 1598
+    },
+    {
+     "code": "solution, num_explored = uniform_cost_search(problem)  # @inspect solution num_explored",
+     "t": 1644,
+     "copy": 1
+    },
+    {
+     "code": "graph(draw_grid_graph(problem, solution=solution))  # @stepover",
+     "t": 1663
+    },
+    {
+     "code": "text(\"Here is a much larger example where each pixel is a state:\")",
+     "t": 1663
+    },
+    {
+     "code": "video(\"images/ucs-pathfinding.mp4\", width=640)  # Video by TheSuboptimalGuy (used with permission)",
+     "t": 1685
+    },
+    {
+     "code": "def ucs_correctness():",
+     "t": 1725
+    },
+    {
+     "code": "text(\"We now prove that UCS is guaranteed to compute the minimum cost solution.\")",
+     "t": 1738
+    },
+    {
+     "code": "text(\"Recall that UCS updates priorities for each state.\")",
+     "t": 1757
+    },
+    {
+     "code": "text(\"What do these have to do with past cost?\")",
+     "t": 1775
+    },
+    {
+     "code": "image(\"images/ucs-strategy.svg\", width=420)",
+     "t": 1824
+    },
+    {
+     "code": "text(\"**Theorem:**\")",
+     "t": 1850
+    },
+    {
+     "code": "text(\"- Assume all costs are non-negative.\")",
+     "t": 1884
+    },
+    {
+     "code": "text(r\"- Suppose UCS moves a state $s$ from the frontier to the explored set.\")",
+     "t": 1931
+    },
+    {
+     "code": "text(r\"- Then $\\text{priority}(s) = \\text{PastCost}(s)$.\")",
+     "t": 1982
+    },
+    {
+     "code": "text(\"**Proof:**\")",
+     "t": 1988
+    },
+    {
+     "code": "text(\"Let's prove by induction.\")",
+     "t": 1995
+    },
+    {
+     "code": "text(r\"Base case: $\\text{priority}(s_\\text{start}) = \\text{PastCost}(s_\\text{start}) = 0$.\")",
+     "t": 2004
+    },
+    {
+     "code": "image(\"images/ucs-proof.svg\", width=420)",
+     "t": 2019
+    },
+    {
+     "code": "text(r\"Inductive case: assume $\\text{priority}(s') = \\text{PastCost}(s')$ for all states $s'$ in the explored set.\")",
+     "t": 2022
+    },
+    {
+     "code": "text(r\"  * Suppose we remove $s$ from the frontier, corresponding to the blue path.\")",
+     "t": 2071
+    },
+    {
+     "code": "text(r\"  * Consider any alternative red path to $s$ that goes through $t$ (explored) and $u$ (frontier).\")",
+     "t": 2101
+    },
+    {
+     "code": "text(r\"  * Want to show $\\text{cost}(\\text{red}) \\ge \\text{cost}(\\text{blue})$.\")",
+     "t": 2101
+    },
+    {
+     "code": "text(r\"$\\qquad \\text{cost}(\\text{red})$\")",
+     "t": 2101
+    },
+    {
+     "code": "text(r\"$\\qquad \\rlap{\\ge \\text{PastCost}(t) + \\text{Cost}(t, u)}\\hspace{14em}$($\\text{PastCost}(t)$ is the minimum cost to $t$; the cost from $u$ to $s$ is non-negative)\")",
+     "t": 2146
+    },
+    {
+     "code": "text(r\"$\\qquad \\rlap{= \\text{priority}(t) + \\text{Cost}(t, u)}\\hspace{14em}$(inductive hypothesis)\")",
+     "t": 2172
+    },
+    {
+     "code": "text(r\"$\\qquad \\rlap{\\ge \\text{priority}(u)}\\hspace{14em}$($t$ is explored, and was used to update $\\text{priority}(u)$)\")",
+     "t": 2199
+    },
+    {
+     "code": "text(r\"$\\qquad \\rlap{\\ge \\text{priority}(s)}\\hspace{14em}$($s$ has the minimum priority in the frontier)\")",
+     "t": 2281
+    },
+    {
+     "code": "text(r\"$\\qquad \\rlap{= \\text{cost}(\\text{blue})}\\hspace{14em}$(by definition)\")",
+     "t": 2286
+    },
+    {
+     "code": "def astar():",
+     "t": 2365
+    },
+    {
+     "code": "text(\"Let us define A*, which is an exact search algorithm that uses prior knowledge in the form of a heuristic.\")",
+     "t": 2365
+    },
+    {
+     "code": "text(\"To get intuition, watch the two videos in parallel:\")",
+     "t": 2365
+    },
+    {
+     "code": "video(\"images/ucs-pathfinding.mp4\", width=640)",
+     "t": 2370
+    },
+    {
+     "code": "video(\"images/astar-pathfinding.mp4\", width=640)",
+     "t": 2406
+    },
+    {
+     "code": "text(\"Recall that UCS orders states by increasing past cost (which has no knowledge of the end state).\")",
+     "t": 2421
+    },
+    {
+     "code": "text(\"We would also like to consider the cost from a state to an end state.\")",
+     "t": 2433
+    },
+    {
+     "code": "text(r\"Ideal: explore in order of $\\text{PastCost}(s) + \\text{FutureCost}(s)$\")",
+     "t": 2456
+    },
+    {
+     "code": "text(r\"But we can't easily compute $\\text{FutureCost}(s)$.\")",
+     "t": 2465
+    },
+    {
+     "code": "text(r\"So we define a **heuristic** $h(s)$ that approximates $\\text{FutureCost}(s)$.\")",
+     "t": 2470
+    },
+    {
+     "code": "text(r\"Then we'll see how A* explores in order of $\\text{PastCost}(s) + h(s)$.\")",
+     "t": 2585
+    },
+    {
+     "code": "text(\"**A* algorithm** [Hart/Nilsson/Raphael 1968]: run UCS with modified costs:\")",
+     "t": 2602
+    },
+    {
+     "code": "text(r\"Define modified costs $\\text{Cost}'(s, a) = \\text{Cost}(s, a) + [h(\\text{Succ}(s, a)) - h(s)]$\")",
+     "t": 2612
+    },
+    {
+     "code": "text(\"Intuition: add a penalty for how much an action takes us away from the end state.\")",
+     "t": 2623
+    },
+    {
+     "code": "text(\"Let's consider a simple example:\")",
+     "t": 2683
+    },
+    {
+     "code": "problem = LineSearchProblem()",
+     "t": 2692
+    },
+    {
+     "code": "image(\"images/line-problem.svg\", width=560)",
+     "t": 2714
+    },
+    {
+     "code": "state = problem.start_state()  # @inspect state @stepover",
+     "t": 2725,
+     "copy": 1
+    },
+    {
+     "code": "successors = problem.successors(state)  # @inspect successors @stepover",
+     "t": 2730,
+     "copy": 1
+    },
+    {
+     "code": "is_end = problem.is_end(state)  # @inspect is_end @stepover",
+     "t": 2735,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Let's run UCS on this example.\")  # @clear state successors is_end",
+     "t": 2762,
+     "copy": 1
+    },
+    {
+     "code": "solution, num_explored = uniform_cost_search(problem)  # @inspect solution num_explored @stepover @animate",
+     "t": 2780
+    },
+    {
+     "code": "text(\"Let's run A* on this example.\")",
+     "t": 2803
+    },
+    {
+     "code": "text(\"First, let's define a heuristic, which approximates the future cost.\")",
+     "t": 2829
+    },
+    {
+     "code": "text(\"Let $h(s) = 2 - s$, which is larger the farther we are from the end state ($s = 2$).\")",
+     "t": 2839
+    },
+    {
+     "code": "image(\"images/line-problem-heuristic.svg\", width=560)",
+     "t": 2843
+    },
+    {
+     "code": "def line_heuristic(state: int) -> float:",
+     "t": 2860
+    },
+    {
+     "code": "text(\"We define a **modified search problem**, which is the same except for the edge costs:\")",
+     "t": 2875
+    },
+    {
+     "code": "text(r\"- $s^\\prime_\\text{start} = s_\\text{start}$\")",
+     "t": 2882
+    },
+    {
+     "code": "text(r\"- $\\text{Actions}'(s) = \\text{Actions}(s)$\")",
+     "t": 2882
+    },
+    {
+     "code": "text(r\"- $\\text{Succ}'(s, a) = \\text{Succ}(s, a)$\")",
+     "t": 2888
+    },
+    {
+     "code": "text(r\"- $\\text{Cost}'(s, a) = \\text{Cost}(s, a) + h(\\text{Succ}(s, a)) - h(s)$\")",
+     "t": 2888
+    },
+    {
+     "code": "text(r\"- $\\text{IsEnd}'(s) = \\text{IsEnd}(s)$\")",
+     "t": 2892
+    },
+    {
+     "code": "text(\"Intuition: the modified edge cost adds a penalty for going farther away from an end state.\")",
+     "t": 2899
+    },
+    {
+     "code": "modified_problem = ModifiedSearchProblem(problem, heuristic=line_heuristic)  # @stepover",
+     "t": 2921
+    },
+    {
+     "code": "successors = modified_problem.successors(0)  # @inspect successors",
+     "t": 2933
+    },
+    {
+     "code": "text(\"In this case, the heuristic makes us favor going to the right.\")",
+     "t": 2964
+    },
+    {
+     "code": "text(\"Now let us run A* with this heuristic.\")",
+     "t": 3010
+    },
+    {
+     "code": "solution, num_explored = astar_search(problem, heuristic=line_heuristic)  # @inspect solution num_explored",
+     "t": 3048
+    },
+    {
+     "code": "graph(draw_line_graph(problem, solution=solution))  # @stepover",
+     "t": 3226
+    },
+    {
+     "code": "text(\"Will any heuristic $h$ work?\")",
+     "t": 3237
+    },
+    {
+     "code": "text(\"No.\")",
+     "t": 3335
+    },
+    {
+     "code": "text(\"Here's a counterexample:\")",
+     "t": 3335
+    },
+    {
+     "code": "image(\"images/astar-counterexample.svg\", width=500)",
+     "t": 3335
+    },
+    {
+     "code": "text(\"We have a negative modified edge cost ($-999$), which means we can't use UCS.\")",
+     "t": 3335
+    },
+    {
+     "code": "text(\"How do we tell if a heuristic is good or not?\")",
+     "t": 3367
+    },
+    {
+     "code": "text(r\"**Consistency**: a heuristic $h$ is consistent when\")",
+     "t": 3372
+    },
+    {
+     "code": "text(r\"- $h(s_\\text{end}) = 0$\")",
+     "t": 3397
+    },
+    {
+     "code": "text(r\"- $\\text{Cost}(s, a) + h(\\text{Succ}(s, a)) - h(s) \\ge 0$ (these are the modified costs!)\")",
+     "t": 3403
+    },
+    {
+     "code": "text(\"...which can be depicted like a triangle inequality:\")",
+     "t": 3420
+    },
+    {
+     "code": "image(\"images/consistency.svg\", width=480)",
+     "t": 3423
+    },
+    {
+     "code": "text(\"Intuitively, going from $s$ to an end state is no more expensive than first going to $s'$ and then to the end state.\")",
+     "t": 3423
+    },
+    {
+     "code": "text(\"Consistency ensures that the modified edge costs are non-negative\")",
+     "t": 3444
+    },
+    {
+     "code": "text(\"...which means UCS will find the minimum cost solution.\")",
+     "t": 3458
+    },
+    {
+     "code": "graph(draw_line_graph(problem))  # @stepover",
+     "t": 3482
+    },
+    {
+     "code": "text(r\"**Proposition (correctness)**: A* is correct if $h$ is consistent.\")",
+     "t": 3654
+    },
+    {
+     "code": "text(\"Proof:\")",
+     "t": 3677
+    },
+    {
+     "code": "text(r\"- Consider any path from the start state to the end state (e.g., $0 \\to 1 \\to 2$).\")",
+     "t": 3677
+    },
+    {
+     "code": "text(r\"- Let's compute the sum of the original edge costs (e.g., $\\text{Cost}(0, 1) + \\text{Cost}(1, 2)$).\")",
+     "t": 3685
+    },
+    {
+     "code": "text(r\"- Let's compute the sum of the modified edge costs (e.g., $(\\text{Cost}(0, 1) + h(1) - h(0)) + (\\text{Cost}(1, 2) + h(2) - h(1))$).\")",
+     "t": 3691
+    },
+    {
+     "code": "text(r\"- Note the $h$ terms form a telescoping sum.\")",
+     "t": 3702
+    },
+    {
+     "code": "text(r\"- The sum of the modified costs is the sum of the original costs plus $h(s_\\text{end}) - h(s_\\text{start}) = -h(s_\\text{start})$.\")",
+     "t": 3714
+    },
+    {
+     "code": "text(r\"- Example: $\\text{Cost}(0, 1) + \\text{Cost}(1, 2) - h(0)$\")",
+     "t": 3739
+    },
+    {
+     "code": "text(r\"- Note that $h(s_\\text{start})$ (e.g., $h(0)$) does not depend on the solution.\")",
+     "t": 3739
+    },
+    {
+     "code": "text(r\"- Therefore, minimizing using the original edge costs is equivalent to minimizing using the modified edge costs.\")",
+     "t": 3748
+    },
+    {
+     "code": "text(\"How much faster is A* than UCS?\")",
+     "t": 3796
+    },
+    {
+     "code": "text(\"Recall that UCS explores states in increasing order of past cost.\")",
+     "t": 3836
+    },
+    {
+     "code": "text(r\"So UCS explores all states $s$ such that $\\text{PastCost}(s) \\le \\text{PastCost}(s_\\text{end})$.\")",
+     "t": 3840
+    },
+    {
+     "code": "text(\"**Proposition (efficiency)**: A* explores all states satisfying\")",
+     "t": 3840
+    },
+    {
+     "code": "text(r\"$\\text{PastCost}(s) \\le \\text{PastCost}(s_\\text{end}) - h(s)$.\")",
+     "t": 3858
+    },
+    {
+     "code": "text(\"We explore fewer states, and the larger $h(s)$ is, the fewer states we explore.\")",
+     "t": 3867
+    },
+    {
+     "code": "text(r\"Proof:\")",
+     "t": 3884
+    },
+    {
+     "code": "text(r\"- The modified cost from the start state to a state $s$ is $\\text{PastCost}(s) + h(s) - h(s_\\text{start})$.\")",
+     "t": 3889
+    },
+    {
+     "code": "text(r\"- The modified cost from the start state to an end state is $\\text{PastCost}(s_\\text{end}) + h(s_\\text{end}) - h(s_\\text{start})$.\")",
+     "t": 3889
+    },
+    {
+     "code": "text(r\"- A* explores paths in order of increasing modified cost.\")",
+     "t": 3889
+    },
+    {
+     "code": "text(r\"- Therefore, it only visits $s$ for which $\\text{PastCost}(s) + h(s) - h(s_\\text{start}) \\le \\text{PastCost}(s_\\text{end}) + h(s_\\text{end}) - h(s_\\text{start})$.\")",
+     "t": 3889
+    },
+    {
+     "code": "text(r\"- Recall that $h(s_\\text{end}) = 0$, cancel the $h(s_\\text{start})$, and the result follows.\")",
+     "t": 3889
+    },
+    {
+     "code": "text(\"Notes:\")",
+     "t": 3889
+    },
+    {
+     "code": "text(r\"- If $h(s) = 0$, then A* = UCS.\")",
+     "t": 3889
+    },
+    {
+     "code": "text(r\"- If $h(s) = \\text{FutureCost}(s)$, then A* explores only the states on a minimum cost path.\")",
+     "t": 3897
+    },
+    {
+     "code": "text(r\"- Usually $h(s)$ is somewhere in between.\")",
+     "t": 3904
+    },
+    {
+     "code": "text(r\"**Definition (admissibility)**: $h$ is admissible when $h(s) \\le \\text{FutureCost}(s)$ for all $s$.\")",
+     "t": 3913
+    },
+    {
+     "code": "text(r\"In other words: $h$ never overestimates the future cost.\")",
+     "t": 3913
+    },
+    {
+     "code": "text(\"Consistency implies admissibility.\")",
+     "t": 3920
+    },
+    {
+     "code": "def astar_search(problem: SearchProblem, heuristic: Heuristic) -> tuple[Solution | None, int]:",
+     "t": 3056
+    },
+    {
+     "code": "modified_problem = ModifiedSearchProblem(problem, heuristic)  # @stepover",
+     "t": 3064
+    },
+    {
+     "code": "modified_solution, num_explored = uniform_cost_search(modified_problem)  # @inspect modified_solution num_explored",
+     "t": 3074
+    },
+    {
+     "code": "state = problem.start_state()  # @inspect state @stepover",
+     "t": 3094,
+     "copy": 2
+    },
+    {
+     "code": "steps = []  # @inspect steps",
+     "t": 3094
+    },
+    {
+     "code": "for step in modified_solution.steps:  # step: state ----> step.state @inspect step",
+     "t": 3094
+    },
+    {
+     "code": "modified_cost = step.cost  # @inspect modified_cost",
+     "t": 3098
+    },
+    {
+     "code": "original_cost = modified_cost - heuristic(step.state) + heuristic(state)  # @inspect original_cost @stepover",
+     "t": 3098
+    },
+    {
+     "code": "steps.append(Step(step.action, original_cost, step.state))  # @inspect steps",
+     "t": 3120
+    },
+    {
+     "code": "state = step.state",
+     "t": 3139
+    },
+    {
+     "code": "solution = Solution(steps=steps)",
+     "t": 3155
+    },
+    {
+     "code": "return solution, num_explored",
+     "t": 3221
+    },
+    {
+     "code": "def successors(self, state: Any) -> list[Step]:",
+     "t": 2940
+    },
+    {
+     "code": "successors = []",
+     "t": 2950,
+     "copy": 2
+    },
+    {
+     "code": "for successor in self.problem.successors(state):  # @inspect successor @stepover",
+     "t": 2950
+    },
+    {
+     "code": "modified_cost = successor.cost + self.heuristic(successor.state) - self.heuristic(state)  # @inspect modified_cost @stepover",
+     "t": 2950
+    },
+    {
+     "code": "successors.append(Step(successor.action, modified_cost, successor.state))",
+     "t": 2957
+    },
+    {
+     "code": "return successors",
+     "t": 2961,
+     "copy": 2
+    },
+    {
+     "code": "def astar_relaxations():",
+     "t": 3920
+    },
+    {
+     "code": "text(r\"So far: A* = UCS with a modified cost based on a heuristic function $h$\")",
+     "t": 3920
+    },
+    {
+     "code": "text(r\"$h$ needs to be consistent for A* to be correct\")",
+     "t": 3924
+    },
+    {
+     "code": "text(r\"How do we choose $h$?\")",
+     "t": 3935
+    },
+    {
+     "code": "text(\"Key principle: **relaxation**\")",
+     "t": 3947
+    },
+    {
+     "code": "text(r\"Ideally, $h(s) = \\text{FutureCost}(s)$, but that's just as hard as solving the original problem.\")",
+     "t": 3951
+    },
+    {
+     "code": "text(\"So let's relax the problem to make it easier.\")",
+     "t": 3951
+    },
+    {
+     "code": "text(\"Winning recipe:\")",
+     "t": 3958
+    },
+    {
+     "code": "text(\"- Define a **relaxed problem** by getting rid of some constraints.\")",
+     "t": 3964
+    },
+    {
+     "code": "text(r\"- Compute $\\text{FutureCost}_\\text{relaxed}(s)$, the future cost of state $s$ under the relaxed problem.\")",
+     "t": 3982
+    },
+    {
+     "code": "text(r\"- Run A* using the heuristic $h(s) = \\text{FutureCost}_\\text{relaxed}(s)$.\")",
+     "t": 4004
+    },
+    {
+     "code": "text(\"Here are some ways in which the relaxed problem is easier.\")",
+     "t": 4022
+    },
+    {
+     "code": "closed_form_solution()",
+     "t": 4035
+    },
+    {
+     "code": "search_fewer_states()",
+     "t": 4213
+    },
+    {
+     "code": "independent_subproblems()",
+     "t": 4463
+    },
+    {
+     "code": "unifying_principle()",
+     "t": 4517
+    },
+    {
+     "code": "combining_heuristics()",
+     "t": 4775
+    },
+    {
+     "code": "def closed_form_solution():",
+     "t": 4043
+    },
+    {
+     "code": "text(\"Recall the grid problem of going from S to E without going through walls (#).\")",
+     "t": 4056
+    },
+    {
+     "code": "problem = GridSearchProblem(  # @stepover",
+     "t": 4063,
+     "copy": 1
+    },
+    {
+     "code": "\" S . . . .\", # 0",
+     "t": 4063,
+     "copy": 1
+    },
+    {
+     "code": "\" # # # . #\", # 1",
+     "t": 4063,
+     "copy": 1
+    },
+    {
+     "code": "\" . . . . .\", # 2",
+     "t": 4063,
+     "copy": 1
+    },
+    {
+     "code": "\" . # # # #\", # 3",
+     "t": 4063,
+     "copy": 1
+    },
+    {
+     "code": "\" . . . . E\", # 4",
+     "t": 4063,
+     "copy": 1
+    },
+    {
+     "code": "text(\"In the relaxed problem, just remove all the walls!\")",
+     "t": 4063
+    },
+    {
+     "code": "relaxed_problem = GridSearchProblem(  # @stepover",
+     "t": 4069
+    },
+    {
+     "code": "\" S . . . .\", # 0",
+     "t": 4073,
+     "copy": 2
+    },
+    {
+     "code": "\" . . . . .\", # 1",
+     "t": 4073
+    },
+    {
+     "code": "\" . . . . .\", # 2",
+     "t": 4078,
+     "copy": 2
+    },
+    {
+     "code": "\" . . . . .\", # 3",
+     "t": 4088
+    },
+    {
+     "code": "\" . . . . E\", # 4",
+     "t": 4088,
+     "copy": 2
+    },
+    {
+     "code": "text(r\"The future cost of a state $(r, c)$ under the relaxed problem has a closed form solution.\")",
+     "t": 4092
+    },
+    {
+     "code": "def future_cost_relaxed(state: tuple[int, int]) -> float:",
+     "t": 4092
+    },
+    {
+     "code": "end_r = relaxed_problem.num_rows - 1  # @stepover  @inspect end_r",
+     "t": 4097
+    },
+    {
+     "code": "end_c = relaxed_problem.num_cols - 1  # @stepover  @inspect end_c",
+     "t": 4098
+    },
+    {
+     "code": "r, c = state  # @inspect r c",
+     "t": 4098
+    },
+    {
+     "code": "dist = abs(end_r - r) + abs(end_c - c)  # @inspect dist",
+     "t": 4108
+    },
+    {
+     "code": "return dist",
+     "t": 4108
+    },
+    {
+     "code": "cost = future_cost_relaxed(state=(0, 0))  # @inspect cost",
+     "t": 4097
+    },
+    {
+     "code": "cost = future_cost_relaxed(state=(0, 1))  # Closer @inspect cost @stepover",
+     "t": 4108
+    },
+    {
+     "code": "cost = future_cost_relaxed(state=(2, 4))  # Seems so close! @inspect cost @stepover",
+     "t": 4114
+    },
+    {
+     "code": "cost = future_cost_relaxed(state=(3, 0))  # Seems farther (heuristic is imperfect)! @inspect cost @stepover",
+     "t": 4121
+    },
+    {
+     "code": "text(\"Intuition: favor states that are closer to E.\")",
+     "t": 4125
+    },
+    {
+     "code": "solution, num_explored = uniform_cost_search(problem)  # @inspect solution num_explored @stepover @animate",
+     "t": 4157,
+     "copy": 1
+    },
+    {
+     "code": "solution, num_explored = astar_search(problem, heuristic=future_cost_relaxed)  # @inspect solution num_explored @stepover @animate",
+     "t": 4176
+    },
+    {
+     "code": "text(\"Note that A* does not provide a benefit in this case.\")",
+     "t": 4191
+    },
+    {
+     "code": "def search_fewer_states():",
+     "t": 4221
+    },
+    {
+     "code": "text(\"Recall the limited travel problem:\")",
+     "t": 4221
+    },
+    {
+     "code": "text(r\"- Travel from $1$ to $n$ via walking ($i \\to i+1$) or tram ($i \\to 2i$)\")",
+     "t": 4229
+    },
+    {
+     "code": "text(\"- Can take the tram only a limited number of times (`starting_tickets`)\")",
+     "t": 4229
+    },
+    {
+     "code": "problem = LimitedTravelSearchProblem(num_locs=10, starting_tickets=3)  # @stepover",
+     "t": 4276
+    },
+    {
+     "code": "graph(draw_limited_travel_graph(problem))  # @stepover",
+     "t": 4276
+    },
+    {
+     "code": "text(\"Relaxed problem: tram is free again!\")",
+     "t": 4276
+    },
+    {
+     "code": "relaxed_problem = TravelSearchProblem(num_locs=10)  # @stepover",
+     "t": 4276
+    },
+    {
+     "code": "graph(draw_travel_graph(relaxed_problem))  # @stepover",
+     "t": 4279
+    },
+    {
+     "code": "text(\"To define the heuristic, we need to compute future costs of the relaxed problem.\")",
+     "t": 4279
+    },
+    {
+     "code": "_, num_explored_relaxed, future_costs_relaxed = dynamic_programming(relaxed_problem)  # @stepover @inspect num_explored_relaxed future_costs_relaxed",
+     "t": 4283
+    },
+    {
+     "code": "def heuristic(state: TravelState) -> float:",
+     "t": 4296
+    },
+    {
+     "code": "state_relaxed = state.loc",
+     "t": 4331
+    },
+    {
+     "code": "return future_costs_relaxed[state_relaxed].cost",
+     "t": 4334
+    },
+    {
+     "code": "cost = heuristic(TravelState(loc=4, tickets=3))  # @inspect cost",
+     "t": 4301
+    },
+    {
+     "code": "text(\"Let's compare UCS and A*:\")",
+     "t": 4344
+    },
+    {
+     "code": "solution, num_explored = uniform_cost_search(problem)  # @inspect solution num_explored @stepover",
+     "t": 4349
+    },
+    {
+     "code": "solution, num_explored = astar_search(problem, heuristic=heuristic)  # @inspect solution num_explored @stepover",
+     "t": 4356
+    },
+    {
+     "code": "text(\"For accounting purposes, we need to include the cost of solving the relaxed problem!\")",
+     "t": 4356
+    },
+    {
+     "code": "num_explored += num_explored_relaxed  # @inspect num_explored",
+     "t": 4376
+    },
+    {
+     "code": "text(\"A* explores fewer states than UCS!\")",
+     "t": 4376
+    },
+    {
+     "code": "text(\"Note: dynamic programming cannot deal with cycles.\")",
+     "t": 4387
+    },
+    {
+     "code": "text(\"If we have cycles, what do we do?\")",
+     "t": 4411
+    },
+    {
+     "code": "text(\"Solution:\")",
+     "t": 4411
+    },
+    {
+     "code": "text(r\"- Define a reversed relaxed problem ($A \\to B$ becomes $B \\to A$)\")",
+     "t": 4419
+    },
+    {
+     "code": "text(\"- Past costs in the reversed relaxed problem = future costs in the relaxed problem\")",
+     "t": 4419
+    },
+    {
+     "code": "text(\"- Run UCS on the reversed relaxed problem to compute future costs in the relaxed problem\")",
+     "t": 4439
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 4448,
+     "copy": 1
+    },
+    {
+     "code": "text(\"- Still have to run search on the relaxed problems\")",
+     "t": 4456
+    },
+    {
+     "code": "text(\"- But the relaxed problems have fewer constraints and therefore fewer states\")",
+     "t": 4456
+    },
+    {
+     "code": "text(\"- Thus they are faster to solve than the original problem\")",
+     "t": 4456
+    },
+    {
+     "code": "def independent_subproblems():",
+     "t": 4470
+    },
+    {
+     "code": "text(\"Motivating example: solving the 8-puzzle\")",
+     "t": 4470
+    },
+    {
+     "code": "image(\"images/8-puzzle.svg\", width=520)",
+     "t": 4476
+    },
+    {
+     "code": "text(\"Original problem: tiles cannot overlap\")",
+     "t": 4484
+    },
+    {
+     "code": "text(\"Relaxed problem: tiles **can** overlap\")",
+     "t": 4489
+    },
+    {
+     "code": "text(\"As a result, this breaks up into 8 **independent** subproblems\")",
+     "t": 4494
+    },
+    {
+     "code": "text(\"...and in this case, each subproblem can be solved in closed form.\")",
+     "t": 4500
+    },
+    {
+     "code": "heuristic_value = 1 + 1 + 3 + 1 + 1 + 1 + 1 + 3  # how far it has to move @inspect heuristic_value",
+     "t": 4505
+    },
+    {
+     "code": "def unifying_principle():",
+     "t": 4530
+    },
+    {
+     "code": "text(\"Examples of relaxed problems so far:\")",
+     "t": 4551
+    },
+    {
+     "code": "text(\"- Knock down walls\")",
+     "t": 4551
+    },
+    {
+     "code": "text(\"- Free tram\")",
+     "t": 4551
+    },
+    {
+     "code": "text(\"- Tiles can overlap\")",
+     "t": 4551
+    },
+    {
+     "code": "text(\"These are all examples of removing constraints from the original problem.\")",
+     "t": 4551
+    },
+    {
+     "code": "text(r\"Removing constraints means reducing the cost of actions from $\\infty$ to a finite value.\")",
+     "t": 4555
+    },
+    {
+     "code": "text(\"A more general principle: **reducing costs**\")",
+     "t": 4555
+    },
+    {
+     "code": "text(\"Definition: A **relaxation** of a search problem is a modified problem where\")",
+     "t": 4572
+    },
+    {
+     "code": "text(r\"- $s_\\text{start}$, $\\text{Actions}(s)$, $\\text{Succ}(s, a)$, and $\\text{IsEnd}(s)$ are the same\")",
+     "t": 4581
+    },
+    {
+     "code": "text(r\"- $\\text{Cost}_\\text{relaxed}(s, a) \\le \\text{Cost}(s, a)$ for all $s, a$\")",
+     "t": 4589
+    },
+    {
+     "code": "text(r\"Theorem: Let $h(s) = \\text{FutureCost}_\\text{relaxed}(s)$ be the future cost of a relaxed problem. Then $h$ is a consistent heuristic.\")",
+     "t": 4599
+    },
+    {
+     "code": "text(\"Proof:\")",
+     "t": 4621,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"$\\qquad h(s)$\")",
+     "t": 4632
+    },
+    {
+     "code": "text(r\"$\\qquad \\rlap{\\le \\text{Cost}_\\text{relaxed}(s, a) + h(\\text{Succ}(s, a))}\\hspace{17em}$($h$ is the minimum future cost in the relaxed problem)\")",
+     "t": 4636
+    },
+    {
+     "code": "text(r\"$\\qquad \\rlap{\\le \\text{Cost}(s, a) + h(\\text{Succ}(s, a))}\\hspace{17em}$(definition of relaxation)\")",
+     "t": 4675
+    },
+    {
+     "code": "text(\"Of course, a relaxed problem isn't automatically easier to solve!\")",
+     "t": 4720
+    },
+    {
+     "code": "text(\"Costs are reduced in a **structured** way so that we can then:\")",
+     "t": 4727
+    },
+    {
+     "code": "text(\"- Reduce the number of states\")",
+     "t": 4750
+    },
+    {
+     "code": "text(\"- Get closed form solutions\")",
+     "t": 4759
+    },
+    {
+     "code": "text(\"- Break up into independent subproblems\")",
+     "t": 4765
+    },
+    {
+     "code": "def combining_heuristics():",
+     "t": 4781
+    },
+    {
+     "code": "text(\"We can use domain knowledge to come up with different relaxations:\")",
+     "t": 4781
+    },
+    {
+     "code": "text(r\"- $h_1(s)$: future cost if we knock down walls\")",
+     "t": 4791
+    },
+    {
+     "code": "text(r\"- $h_2(s)$: future cost if we can ride a free tram\")",
+     "t": 4791
+    },
+    {
+     "code": "text(\"Which one do you pick?\")",
+     "t": 4791
+    },
+    {
+     "code": "text(\"Answer: you don't have to—you can use all of them!\")",
+     "t": 4791
+    },
+    {
+     "code": "text(\"Theorem:\")",
+     "t": 4796
+    },
+    {
+     "code": "text(r\"- Suppose $h_1$ and $h_2$ are two consistent heuristics.\")",
+     "t": 4796
+    },
+    {
+     "code": "text(r\"- Then $h(s) = \\max(h_1(s), h_2(s))$ is a consistent heuristic.\")",
+     "t": 4796
+    },
+    {
+     "code": "text(\"Proof:\")",
+     "t": 4796,
+     "copy": 2
+    },
+    {
+     "code": "text(r\"$h(s)$\")",
+     "t": 4796
+    },
+    {
+     "code": "text(r\"$= \\max(h_1(s), h_2(s))$ (definition of $h$)\")",
+     "t": 4796
+    },
+    {
+     "code": "text(r\"$\\le \\max(\\text{Cost}(s, a) + h_1(\\text{Succ}(s, a)), \\text{Cost}(s, a) + h_2(\\text{Succ}(s, a)))$ ($h_1$ and $h_2$ are consistent)\")",
+     "t": 4804
+    },
+    {
+     "code": "text(r\"$= \\text{Cost}(s, a) + \\max(h_1(\\text{Succ}(s, a)), h_2(\\text{Succ}(s, a)))$ (pull out the common term)\")",
+     "t": 4804
+    },
+    {
+     "code": "text(r\"$= \\text{Cost}(s, a) + h(\\text{Succ}(s, a))$ (definition of $h$)\")",
+     "t": 4804
+    },
+    {
+     "code": "text(r\"Therefore, $h$ is consistent.\")",
+     "t": 4804
+    }
+   ]
+  }
+ ]
+}

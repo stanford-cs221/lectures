@@ -1,0 +1,1703 @@
+{
+ "format": 1,
+ "lecture": "bayes",
+ "file": "bayes.py",
+ "recordings": [
+  {
+   "term": "Autumn 2026",
+   "date": "2026-11-05",
+   "panopto": {
+    "host": "https://stanford-pilot.hosted.panopto.com",
+    "session": "5d1f22b1-3a40-4570-8a98-b4c20169e961"
+   },
+   "notes_commit": "f8d6512a2944ad1891bda2584699b602862fbe13",
+   "aligner": "hmm (no descriptions)",
+   "lines": [
+    {
+     "code": "def main():",
+     "t": 231
+    },
+    {
+     "code": "text(\"# Bayesian networks\")",
+     "t": 236
+    },
+    {
+     "code": "text(\"...a new modeling paradigm...\")",
+     "t": 244
+    },
+    {
+     "code": "model_based_motivation()",
+     "t": 308
+    },
+    {
+     "code": "review_probability()",
+     "t": 520
+    },
+    {
+     "code": "introduce_probabilistic_inference()",
+     "t": 1355
+    },
+    {
+     "code": "introduce_alarm()",
+     "t": 1631
+    },
+    {
+     "code": "introduce_medical_diagnosis()",
+     "t": 3000
+    },
+    {
+     "code": "introduce_bayesian_networks()",
+     "t": 3484
+    },
+    {
+     "code": "language_models()",
+     "t": 3681
+    },
+    {
+     "code": "introduce_rejection_sampling()",
+     "t": 3873
+    },
+    {
+     "code": "discussion()",
+     "t": 4944
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 5091
+    },
+    {
+     "code": "text(\"- Probability: joint distributions, marginalization, conditioning\")",
+     "t": 5136
+    },
+    {
+     "code": "text(\"- Probability tables are tensors, so we can use einsum to express computations\")",
+     "t": 5159
+    },
+    {
+     "code": "text(\"- Bayesian networks: directed acyclic graphs of random variables\")",
+     "t": 5184
+    },
+    {
+     "code": "text(r\"- Probabilistic inference: answer questions $P(\\text{query} \\mid \\text{evidence})$\")",
+     "t": 5188
+    },
+    {
+     "code": "text(\"- Probabilistic programming: programs as representations of joint distributions\")",
+     "t": 5195
+    },
+    {
+     "code": "text(\"- Rejection sampling: approximate inference by drawing samples\")",
+     "t": 5202
+    },
+    {
+     "code": "text(\"Next time: more efficient probabilistic inference!\")",
+     "t": 5217
+    },
+    {
+     "code": "def model_based_motivation():",
+     "t": 308
+    },
+    {
+     "code": "text(\"Recall the ingredients of intelligence:\")",
+     "t": 308
+    },
+    {
+     "code": "image(\"images/perceive-reason-act-learn.svg\", width=560)",
+     "t": 318
+    },
+    {
+     "code": "text(\"Where we started:\")",
+     "t": 318
+    },
+    {
+     "code": "text(\"- 📈 Machine learning: percepts → actions (predictor)\")",
+     "t": 318
+    },
+    {
+     "code": "text(\"Last few weeks: state-based models for reasoning\")",
+     "t": 333
+    },
+    {
+     "code": "text(\"- 🗺️ Search problems: actions have deterministic outcomes\")",
+     "t": 339
+    },
+    {
+     "code": "text(\"- 🎰 MDPs: actions have stochastic outcomes\")",
+     "t": 349
+    },
+    {
+     "code": "text(\"- ♟️ Games: there is an adversary (or an unknown opponent strategy)\")",
+     "t": 356
+    },
+    {
+     "code": "text(\"**Model-free** methods:\")",
+     "t": 375
+    },
+    {
+     "code": "text(\"- We directly learn what actions to take (or how much utility they will produce)\")",
+     "t": 380
+    },
+    {
+     "code": "text(\"- Examples: classification, regression, SARSA, Q-learning, TD learning\")",
+     "t": 387
+    },
+    {
+     "code": "text(\"**Model-based** methods:\")",
+     "t": 398
+    },
+    {
+     "code": "text(\"- We understand how the world works (and reason with that model)\")",
+     "t": 404
+    },
+    {
+     "code": "text(\"- Examples: search, value iteration (MDPs), minimax (games)\")",
+     "t": 413
+    },
+    {
+     "code": "graph(draw_game_tree(  # @stepover",
+     "t": 420
+    },
+    {
+     "code": "Node(\"max\", 1, children=[  # @hide",
+     "t": 431
+    },
+    {
+     "code": "Node(\"min\", -50, children=[-50, 50]),  # @hide",
+     "t": 431
+    },
+    {
+     "code": "Node(\"min\", 1, children=[1, 3]),  # @hide",
+     "t": 431
+    },
+    {
+     "code": "Node(\"min\", -5, children=[-5, 15]),  # @hide",
+     "t": 441
+    },
+    {
+     "code": "text(\"Model-free methods are more direct and cheaper...\")",
+     "t": 441
+    },
+    {
+     "code": "text(\"...but model-based methods are more modular\")",
+     "t": 452
+    },
+    {
+     "code": "text(\"- Example: change the reward function without changing the transitions\")",
+     "t": 475
+    },
+    {
+     "code": "text(\"Key question for model-based methods:\")",
+     "t": 492
+    },
+    {
+     "code": "text(\"- How should we represent the state of the world?\")",
+     "t": 511
+    },
+    {
+     "code": "def review_probability():",
+     "t": 534
+    },
+    {
+     "code": "text(\"Intuition: represent the state of the world by a set of (random) variables.\")",
+     "t": 553
+    },
+    {
+     "code": "text(\"**Random variables** 🎲 (representing attributes of the world):\")",
+     "t": 574
+    },
+    {
+     "code": "text(r\"- Sunshine $S \\in \\{0, 1\\}$\")",
+     "t": 607
+    },
+    {
+     "code": "text(r\"- Rain $R \\in \\{0, 1\\}$\")",
+     "t": 607
+    },
+    {
+     "code": "text(\"Possible states of the world 🌍 (**assignments** to the random variables):\")",
+     "t": 607
+    },
+    {
+     "code": "text(r\"- $\\{S = 0, R = 0\\}$: no sunshine and no rain\")",
+     "t": 632
+    },
+    {
+     "code": "text(r\"- $\\{S = 0, R = 1\\}$: no sunshine and rain\")",
+     "t": 632
+    },
+    {
+     "code": "text(r\"- $\\{S = 1, R = 0\\}$: sunshine and no rain\")",
+     "t": 632
+    },
+    {
+     "code": "text(r\"- $\\{S = 1, R = 1\\}$: sunshine and rain\")",
+     "t": 632
+    },
+    {
+     "code": "text(\"**Joint distribution** 📊 (probability for each assignment):\")",
+     "t": 632
+    },
+    {
+     "code": "text(r\"- $P(S = 0, R = 0) = 0.20$\")",
+     "t": 640
+    },
+    {
+     "code": "text(r\"- $P(S = 0, R = 1) = 0.08$\")",
+     "t": 650
+    },
+    {
+     "code": "text(r\"- $P(S = 1, R = 0) = 0.70$\")",
+     "t": 650
+    },
+    {
+     "code": "text(r\"- $P(S = 1, R = 1) = 0.02$\")",
+     "t": 650
+    },
+    {
+     "code": "P_SR = prob_table(\"S R\", [[0.20, 0.08], [0.70, 0.02]], render=True)  # @stepover",
+     "t": 650
+    },
+    {
+     "code": "text(\"Probability tables are just tensors...\")",
+     "t": 680
+    },
+    {
+     "code": "text(r\"- $P(S, R)$ is an order-2 tensor\")",
+     "t": 693
+    },
+    {
+     "code": "text(\"- Probability table: each row is an element of that tensor\")",
+     "t": 724
+    },
+    {
+     "code": "P_SR = prob_table(\"S R\", [[0.20, 0.08], [0.70, 0.02]])  # @stepover @inspect P_SR P_SR.p",
+     "t": 724
+    },
+    {
+     "code": "text(\"**Marginalization** ➕:\")",
+     "t": 755
+    },
+    {
+     "code": "text(\"- Motivation: what is the probability of sun?\")",
+     "t": 770
+    },
+    {
+     "code": "text(\"- In math: given $P(S, R)$, compute $P(S)$ (marginalizing out $R$)\")",
+     "t": 777
+    },
+    {
+     "code": "text(r\"- Strategy: accumulate assignments that only differ in $R$\")",
+     "t": 805
+    },
+    {
+     "code": "P_S = prob_einsum(\"S\", \"s r -> s\", P_SR, render=True)  # @stepover @animate",
+     "t": 824
+    },
+    {
+     "code": "text(r\"- $P(S = 0) = P(S = 0, R = 0) + P(S = 0, R = 1) = 0.20 + 0.08 = 0.28$\")",
+     "t": 832
+    },
+    {
+     "code": "text(r\"- $P(S = 1) = P(S = 1, R = 0) + P(S = 1, R = 1) = 0.70 + 0.02 = 0.72$\")",
+     "t": 847
+    },
+    {
+     "code": "text(r\"For each $s$: $\\displaystyle P(S = s) = \\sum_r P(S = s, R = r)$\")",
+     "t": 862
+    },
+    {
+     "code": "text(\"Because probability tables are tensors, we can use einsum to express computations!\")",
+     "t": 891
+    },
+    {
+     "code": "P_S = prob_einsum(\"S\", \"s r -> s\", P_SR)  # @stepover @inspect P_S P_S.p",
+     "t": 975
+    },
+    {
+     "code": "text(\"**Conditioning** 🔍:\")",
+     "t": 1025
+    },
+    {
+     "code": "text(\"- Motivation: what is the probability of sun given rain?\")",
+     "t": 1044
+    },
+    {
+     "code": "text(r\"- In math: given $P(S, R)$, compute $P(S \\mid R = 1)$ (conditioning on $R=1$)\")",
+     "t": 1050
+    },
+    {
+     "code": "text(\"We can also use einsum to compute the conditional distribution...\")",
+     "t": 1069
+    },
+    {
+     "code": "text(\"...but there are a few steps.\")",
+     "t": 1069
+    },
+    {
+     "code": "text(r\"1. Conditioning on $R = 1$ means selecting only the assignments that satisfy the condition:\")",
+     "t": 1081
+    },
+    {
+     "code": "R1 = np.array([0, 1])  # Evidence [R = 1]",
+     "t": 1099
+    },
+    {
+     "code": "P_SR1 = prob_einsum(\"S R=1\", \"s r, r -> s\", P_SR, R1, render=True)  # Select r = 1: P(S, R = 1) @stepover @animate",
+     "t": 1113
+    },
+    {
+     "code": "text(r\"  * $P(S = 0, R = 1) = 0.08$\")",
+     "t": 1123
+    },
+    {
+     "code": "text(r\"  * $P(S = 1, R = 1) = 0.02$\")",
+     "t": 1145
+    },
+    {
+     "code": "text(\"2. Compute the probability of the evidence:\")",
+     "t": 1154
+    },
+    {
+     "code": "P_R1 = prob_einsum(\"R=1\", \"s ->\", P_SR1, render=True)  # P(R = 1) @stepover @animate",
+     "t": 1241
+    },
+    {
+     "code": "text(r\"  * $P(R = 1) = P(S = 0, R = 1) + P(S = 1, R = 1) = 0.08 + 0.02 = 0.1$\")",
+     "t": 1244
+    },
+    {
+     "code": "text(\"3. Divide by the probability of the evidence:\")",
+     "t": 1244
+    },
+    {
+     "code": "P_S_given_R1 = prob_divide(\"S | R=1\", P_SR1, P_R1, render=True)  # P(S | R = 1) @stepover @animate",
+     "t": 1256
+    },
+    {
+     "code": "text(r\"  * $\\displaystyle P(S = 0 \\mid R = 1) = \\frac{P(S = 0, R = 1)}{P(R = 1)} = \\frac{0.08}{0.1} = 0.8$\")",
+     "t": 1283
+    },
+    {
+     "code": "text(r\"  * $\\displaystyle P(S = 1 \\mid R = 1) = \\frac{P(S = 1, R = 1)}{P(R = 1)} = \\frac{0.02}{0.1} = 0.2$\")",
+     "t": 1290
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 1295,
+     "copy": 1
+    },
+    {
+     "code": "text(\"- Joint distribution: source of truth\")",
+     "t": 1295
+    },
+    {
+     "code": "text(\"- Marginalization: accumulate assignments that differ only in the marginalized variables\")",
+     "t": 1301
+    },
+    {
+     "code": "text(\"- Conditioning: select via evidence, compute the probability of the evidence, then divide\")",
+     "t": 1332
+    },
+    {
+     "code": "text(\"- Probability tables are tensors, so we can use einsum to express computations!\")",
+     "t": 1341
+    },
+    {
+     "code": "def introduce_probabilistic_inference():",
+     "t": 1360
+    },
+    {
+     "code": "text(\"Random variables:\")",
+     "t": 1360
+    },
+    {
+     "code": "text(r\"- $S \\in \\{0, 1\\}$ (sunshine)\")",
+     "t": 1365
+    },
+    {
+     "code": "text(r\"- $R \\in \\{0, 1\\}$ (rain)\")",
+     "t": 1371
+    },
+    {
+     "code": "text(r\"- $T \\in \\{0, 1\\}$ (traffic)\")",
+     "t": 1371
+    },
+    {
+     "code": "text(r\"- $A \\in \\{0, 1\\}$ (autumn)\")",
+     "t": 1377
+    },
+    {
+     "code": "text(r\"Joint distribution (source of truth): $P(S, R, T, A)$\")",
+     "t": 1377
+    },
+    {
+     "code": "P_SRTA = prob_table(\"S R T A\", [  # @stepover",
+     "t": 1391
+    },
+    {
+     "code": "[[[0.108, 0.024], [0.027, 0.006]], [[0.018, 0.024], [0.042, 0.056]]],  # @hide",
+     "t": 1391
+    },
+    {
+     "code": "[[[0.432, 0.096], [0.108, 0.024]], [[0.005, 0.006], [0.010, 0.014]]],  # @hide",
+     "t": 1391
+    },
+    {
+     "code": "], render=True)  # @hide",
+     "t": 1401
+    },
+    {
+     "code": "text(\"What is the probability of rain given that there's traffic and it's autumn?\")",
+     "t": 1401
+    },
+    {
+     "code": "text(\"**Probabilistic inference** 🔮: answer questions on the joint distribution\")",
+     "t": 1409
+    },
+    {
+     "code": "text(\"Analogy: executing SQL queries on a database\")",
+     "t": 1432
+    },
+    {
+     "code": "text(\"A question includes:\")",
+     "t": 1455
+    },
+    {
+     "code": "text(r\"- **Condition** on evidence: $T = 1, A = 1$ (traffic and autumn)\")",
+     "t": 1471
+    },
+    {
+     "code": "text(r\"- Interested in **query**: $R$ (rain?)\")",
+     "t": 1487
+    },
+    {
+     "code": "text(\"In probability notation:\")",
+     "t": 1498
+    },
+    {
+     "code": "text(r\"$P(R \\mid T = 1, A = 1)$\")",
+     "t": 1509
+    },
+    {
+     "code": "P_R_given_T1A1 = prob_table(\"R | T=1 A=1\", [0.3, 0.7], render=True)  # P(R | T = 1, A = 1) @stepover",
+     "t": 1513
+    },
+    {
+     "code": "text(\"Rain is likely given traffic in autumn!\")",
+     "t": 1513
+    },
+    {
+     "code": "text(r\"Note: marginalize out all variables not in the evidence or query (here, $S$)\")",
+     "t": 1526
+    },
+    {
+     "code": "image(\"images/inference-variables.svg\", width=470)",
+     "t": 1559
+    },
+    {
+     "code": "def introduce_alarm():",
+     "t": 1638
+    },
+    {
+     "code": "text(\"🚨 Problem: earthquakes, burglaries, and alarms\")",
+     "t": 1649
+    },
+    {
+     "code": "text(r\"- Earthquakes and burglaries are independent events (each with probability $\\epsilon = 0.05$).\")",
+     "t": 1660
+    },
+    {
+     "code": "text(\"- Either will cause an alarm to go off.\")",
+     "t": 1677
+    },
+    {
+     "code": "text(\"- Suppose you hear an alarm.\")",
+     "t": 1694
+    },
+    {
+     "code": "text(\"- How does hearing that there's an earthquake change the probability of a burglary?\")",
+     "t": 1709
+    },
+    {
+     "code": "text(r\"Joint distribution: $P(B, E, A)$\")",
+     "t": 1721
+    },
+    {
+     "code": "text(\"Which is larger?\")",
+     "t": 1726
+    },
+    {
+     "code": "text(r\"- $P(B = 1 \\mid A = 1)$: burglary given alarm only\")",
+     "t": 1805
+    },
+    {
+     "code": "text(r\"- $P(B = 1 \\mid A = 1, E = 1)$: burglary given alarm and earthquake\")",
+     "t": 1822
+    },
+    {
+     "code": "text(\"To solve this problem, let's use Bayesian networks.\")",
+     "t": 1894
+    },
+    {
+     "code": "text(\"We need to do two things:\")",
+     "t": 1904
+    },
+    {
+     "code": "text(\"- Construct a joint distribution\")",
+     "t": 1939
+    },
+    {
+     "code": "text(\"- Perform probabilistic inference\")",
+     "t": 1939
+    },
+    {
+     "code": "text(\"### Constructing the joint distribution\")",
+     "t": 1943
+    },
+    {
+     "code": "text(\"Let's start by constructing the joint distribution.\")",
+     "t": 1943
+    },
+    {
+     "code": "text(\"We could write down a huge table directly...\")",
+     "t": 1953
+    },
+    {
+     "code": "text(\"...but let's do it in a more intuitive way.\")",
+     "t": 1953
+    },
+    {
+     "code": "text(\"There are 4 steps:\")",
+     "t": 1967
+    },
+    {
+     "code": "text(r\"1. Define the variables ($B, E, A$)\")",
+     "t": 1973
+    },
+    {
+     "code": "text(r\"2. Connect the variables with directed edges ($B \\to A$, $E \\to A$)\")",
+     "t": 1973
+    },
+    {
+     "code": "text(r\"3. Write down a local conditional distribution for each variable (e.g., $p(a \\mid b, e)$)\")",
+     "t": 1982
+    },
+    {
+     "code": "text(\"4. Define the joint distribution as the product of the local conditional distributions\")",
+     "t": 1982
+    },
+    {
+     "code": "text(r\"**Step 1**: Define the variables ($B, E, A$)\")",
+     "t": 1988
+    },
+    {
+     "code": "text(r\"**Step 2**: Connect the variables with directed edges suggesting direct influence ($B \\to A$, $E \\to A$)\")",
+     "t": 2006
+    },
+    {
+     "code": "graph(draw_alarm_net())  # @stepover",
+     "t": 2025
+    },
+    {
+     "code": "text(r\"**Step 3**: Write down a local conditional distribution for each variable (e.g., $p(a \\mid b, e)$)\")",
+     "t": 2065
+    },
+    {
+     "code": "epsilon = 0.05  # Probability of rare event",
+     "t": 2140
+    },
+    {
+     "code": "p_b = prob_table(\"B\", [1 - epsilon, epsilon], local=True, render=True)  # p(b) @stepover",
+     "t": 2176
+    },
+    {
+     "code": "p_e = prob_table(\"E\", [1 - epsilon, epsilon], local=True, render=True)  # p(e) @stepover",
+     "t": 2185
+    },
+    {
+     "code": "p_a_given_be = prob_table(\"A | B E\", lambda b, e, a: a == (b or e), shape=(2, 2, 2), local=True, render=True)  # p(a | b, e) @stepover",
+     "t": 2190
+    },
+    {
+     "code": "text(\"**Step 4**: Define the joint distribution as the product of the local conditional distributions\")",
+     "t": 2202
+    },
+    {
+     "code": "text(r\"For all $b, e, a$:\")",
+     "t": 2254
+    },
+    {
+     "code": "text(r\"- $P(B = b, E = e, A = a) = p(b) \\, p(e) \\, p(a \\mid b, e)$\")",
+     "t": 2264
+    },
+    {
+     "code": "P_BEA = prob_einsum(\"B E A\", \"b, e, b e a -> b e a\", p_b, p_e, p_a_given_be, render=True)  # P(B, E, A) @stepover @animate",
+     "t": 2264
+    },
+    {
+     "code": "text(\"### Probabilistic inference\")",
+     "t": 2319
+    },
+    {
+     "code": "text(\"Now given the joint distribution, we can answer any query we want.\")",
+     "t": 2332
+    },
+    {
+     "code": "text(r\"**Query** $P(B = 1)$: burglary given no information\")",
+     "t": 2332
+    },
+    {
+     "code": "P_B = prob_einsum(\"B\", \"b e a -> b\", P_BEA, render=True)  # P(B) @stepover @animate",
+     "t": 2347
+    },
+    {
+     "code": "text(r\"Note: the marginal $P(B = b)$ matches the local conditional $p(b)$ (low chance of burglary).\")",
+     "t": 2367
+    },
+    {
+     "code": "text(r\"**Query** $P(B = 1 \\mid A = 1)$: burglary given alarm only\")",
+     "t": 2395
+    },
+    {
+     "code": "text(r\"Select based on the evidence ($A = 1$) and marginalize out $E$:\")",
+     "t": 2421
+    },
+    {
+     "code": "a1 = np.array([0, 1])  # Evidence [A = 1]",
+     "t": 2435
+    },
+    {
+     "code": "P_BA1 = prob_einsum(\"B A=1\", \"b e a, a -> b\", P_BEA, a1, render=True)  # P(B, A = 1) @stepover @animate",
+     "t": 2453
+    },
+    {
+     "code": "text(r\"Compute the probability of the evidence ($A = 1$):\")",
+     "t": 2464
+    },
+    {
+     "code": "P_A1 = prob_einsum(\"A=1\", \"b ->\", P_BA1, render=True)  # P(A = 1) @stepover @animate",
+     "t": 2470
+    },
+    {
+     "code": "text(\"Divide by the probability of the evidence to get the conditional distribution:\")",
+     "t": 2477
+    },
+    {
+     "code": "P_B_given_A1 = prob_divide(\"B | A=1\", P_BA1, P_A1, render=True)  # P(B | A = 1) @stepover @animate",
+     "t": 2491
+    },
+    {
+     "code": "exact_probs[\"P(B | A = 1)\"] = {b: float(prob) for b, prob in enumerate(P_B_given_A1.p)}  # @stepover @hide",
+     "t": 2491
+    },
+    {
+     "code": "text(\"Note: burglary is much more likely given alarm!\")",
+     "t": 2499
+    },
+    {
+     "code": "text(\"- $P(B = 1) = 0.05$\")",
+     "t": 2505
+    },
+    {
+     "code": "text(r\"- $P(B = 1 \\mid A = 1) = 0.5128$\")",
+     "t": 2505
+    },
+    {
+     "code": "text(r\"**Query** $P(B = 1 \\mid A = 1, E = 1)$: burglary given alarm and earthquake\")",
+     "t": 2513
+    },
+    {
+     "code": "text(\"Select based on the evidence:\")",
+     "t": 2518
+    },
+    {
+     "code": "a1 = np.array([0, 1])  # Evidence [A = 1]",
+     "t": 2518,
+     "copy": 1
+    },
+    {
+     "code": "e1 = np.array([0, 1])  # Evidence [E = 1]",
+     "t": 2522
+    },
+    {
+     "code": "P_BA1E1 = prob_einsum(\"B A=1 E=1\", \"b e a, a, e -> b\", P_BEA, a1, e1, render=True)  # P(B, A = 1, E = 1) @stepover @animate",
+     "t": 2522
+    },
+    {
+     "code": "text(r\"Compute the probability of the evidence ($A = 1, E = 1$):\")",
+     "t": 2532
+    },
+    {
+     "code": "P_A1E1 = prob_einsum(\"A=1 E=1\", \"b ->\", P_BA1E1, render=True)  # P(A = 1, E = 1) @stepover @animate",
+     "t": 2538
+    },
+    {
+     "code": "text(\"Divide by the probability of the evidence to get the conditional distribution:\")",
+     "t": 2538,
+     "copy": 1
+    },
+    {
+     "code": "P_B_given_A1E1 = prob_divide(\"B | A=1 E=1\", P_BA1E1, P_A1E1, render=True)  # P(B | A = 1, E = 1) @stepover @animate",
+     "t": 2552
+    },
+    {
+     "code": "text(\"Note: burglary is again unlikely after hearing about the earthquake.\")",
+     "t": 2552
+    },
+    {
+     "code": "text(\"- $P(B = 1) = 0.05$\")",
+     "t": 2552,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"- $P(B = 1 \\mid A = 1) = 0.5128$\")",
+     "t": 2562,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"- $P(B = 1 \\mid A = 1, E = 1) = 0.05$\")",
+     "t": 2562
+    },
+    {
+     "code": "text(\"Intuition: why did the alarm sound?  The earthquake explains away the alarm.\")",
+     "t": 2573
+    },
+    {
+     "code": "text(\"Key idea: **explaining away**\")",
+     "t": 2667
+    },
+    {
+     "code": "graph(draw_alarm_net())  # @stepover",
+     "t": 2701,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"- Suppose you have two causes ($B, E$) positively influencing an effect ($A$).\")",
+     "t": 2704
+    },
+    {
+     "code": "text(r\"- Condition on the effect ($A = 1$).\")",
+     "t": 2718
+    },
+    {
+     "code": "text(r\"- Further conditioning on one cause ($E = 1$) reduces the probability of the other cause ($B = 1$).\")",
+     "t": 2718
+    },
+    {
+     "code": "text(r\"- In symbols: $P(B = 1 \\mid A = 1, E = 1) < P(B = 1 \\mid A = 1)$.\")",
+     "t": 2725
+    },
+    {
+     "code": "text(\"- Important: this happens even if the causes are independent! 🤯\")",
+     "t": 2732
+    },
+    {
+     "code": "text(\"Reminder about notation:\")",
+     "t": 2746
+    },
+    {
+     "code": "text(r\"- Lowercase ($e$): a particular value\")",
+     "t": 2763
+    },
+    {
+     "code": "text(r\"- Uppercase ($E$): a random variable\")",
+     "t": 2790
+    },
+    {
+     "code": "text(r\"- Lowercase $p(e)$: local conditional distributions (given by definition)\")",
+     "t": 2790
+    },
+    {
+     "code": "text(r\"- Uppercase $P(E)$: marginal/conditional distributions derived from the joint distribution (by the laws of probability)\")",
+     "t": 2802
+    },
+    {
+     "code": "text(r\"- Uppercase $P(E = e)$: probability (a number) from a marginal/conditional distribution\")",
+     "t": 2822
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 2857,
+     "copy": 2
+    },
+    {
+     "code": "text(\"- Define the joint distribution: 4 steps (variables, edges, local conditional distributions, joint distribution)\")",
+     "t": 2857
+    },
+    {
+     "code": "text(\"- Perform probabilistic inference: select on evidence, compute probability of evidence, divide\")",
+     "t": 2872
+    },
+    {
+     "code": "text(\"- Explaining away: qualitative reasoning pattern that follows from the math\")",
+     "t": 2888
+    },
+    {
+     "code": "def introduce_medical_diagnosis():",
+     "t": 3020
+    },
+    {
+     "code": "text(\"🩺 Problem: medical diagnosis\")",
+     "t": 3043
+    },
+    {
+     "code": "text(\"- You are coughing and have itchy eyes.\")",
+     "t": 3043
+    },
+    {
+     "code": "text(\"- Do you have a cold?\")",
+     "t": 3051
+    },
+    {
+     "code": "text(\"Let's model this problem using a Bayesian network.\")",
+     "t": 3060
+    },
+    {
+     "code": "text(\"**Step 1**: Define the random variables\")",
+     "t": 3068
+    },
+    {
+     "code": "text(r\"- Cold $C \\in \\{0, 1\\}$\")",
+     "t": 3089
+    },
+    {
+     "code": "text(r\"- Allergies $A \\in \\{0, 1\\}$\")",
+     "t": 3110
+    },
+    {
+     "code": "text(r\"- Cough $H \\in \\{0, 1\\}$\")",
+     "t": 3171
+    },
+    {
+     "code": "text(r\"- Itchy eyes $I \\in \\{0, 1\\}$\")",
+     "t": 3201
+    },
+    {
+     "code": "text(\"**Step 2**: Connect the variables with directed edges\")",
+     "t": 3211
+    },
+    {
+     "code": "graph(draw_medical_net())  # @stepover",
+     "t": 3211
+    },
+    {
+     "code": "text(\"**Step 3**: Write down a local conditional distribution for each variable\")",
+     "t": 3211
+    },
+    {
+     "code": "p_c = prob_table(\"C\", [0.9, 0.1], local=True, render=True)  # p(c) @stepover",
+     "t": 3211
+    },
+    {
+     "code": "p_a = prob_table(\"A\", [0.8, 0.2], local=True, render=True)  # p(a) @stepover",
+     "t": 3211
+    },
+    {
+     "code": "p_h_given_ca = prob_table(\"H | C A\", lambda c, a, h: 0.9 if h == (c or a) else 0.1, shape=(2, 2, 2), local=True, render=True)  # p(h | c, a) @stepover",
+     "t": 3211
+    },
+    {
+     "code": "p_i_given_a = prob_table(\"I | A\", lambda a, i: 0.9 if i == a else 0.1, shape=(2, 2), local=True, render=True)  # p(i | a) @stepover",
+     "t": 3223
+    },
+    {
+     "code": "text(\"**Step 4**: Define the joint distribution as the product of the local conditional distributions\")",
+     "t": 3223,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"For all $c, a, h, i$: $P(C = c, A = a, H = h, I = i) = p(c) \\, p(a) \\, p(h \\mid c, a) \\, p(i \\mid a)$\")",
+     "t": 3257
+    },
+    {
+     "code": "P_CAHI = prob_einsum(\"C A H I\", \"c, a, c a h, a i -> c a h i\", p_c, p_a, p_h_given_ca, p_i_given_a, render=True)  # P(C, A, H, I) @stepover @animate",
+     "t": 3257
+    },
+    {
+     "code": "text(\"Now we can answer any question we want.\")",
+     "t": 3257
+    },
+    {
+     "code": "text(r\"**Query** $P(C = 1 \\mid H = 1)$: cold given cough?\")",
+     "t": 3263
+    },
+    {
+     "code": "text(\"Select based on the evidence, marginalizing out the variables not in the query or evidence:\")",
+     "t": 3263
+    },
+    {
+     "code": "h1 = np.array([0, 1])  # Evidence [H = 1]",
+     "t": 3284
+    },
+    {
+     "code": "P_CH1 = prob_einsum(\"C H=1\", \"c a h i, h -> c\", P_CAHI, h1, render=True)  # P(C, H = 1) @stepover @animate",
+     "t": 3284
+    },
+    {
+     "code": "text(r\"Compute the probability of the evidence ($H = 1$):\")",
+     "t": 3290
+    },
+    {
+     "code": "P_H1 = prob_einsum(\"H=1\", \"c ->\", P_CH1, render=True)  # P(H = 1) @stepover @animate",
+     "t": 3299
+    },
+    {
+     "code": "text(\"Divide by the probability of the evidence to get the conditional distribution:\")",
+     "t": 3299,
+     "copy": 2
+    },
+    {
+     "code": "P_C_given_H1 = prob_divide(\"C | H=1\", P_CH1, P_H1, render=True)  # P(C | H = 1) @stepover @animate",
+     "t": 3311
+    },
+    {
+     "code": "exact_probs[\"P(C | H = 1)\"] = {c: float(prob) for c, prob in enumerate(P_C_given_H1.p)}  # @stepover @hide",
+     "t": 3320
+    },
+    {
+     "code": "text(r\"Answer: $P(C = 1 \\mid H = 1) = 0.2778$\")",
+     "t": 3320
+    },
+    {
+     "code": "text(r\"**Query** $P(C = 1 \\mid H = 1, I = 1)$: cold given cough and itchy eyes?\")",
+     "t": 3320
+    },
+    {
+     "code": "text(\"Select based on the evidence, marginalizing out the variables not in the query or evidence:\")",
+     "t": 3353,
+     "copy": 1
+    },
+    {
+     "code": "h1 = np.array([0, 1])  # Evidence [H = 1]",
+     "t": 3369,
+     "copy": 1
+    },
+    {
+     "code": "i1 = np.array([0, 1])  # Evidence [I = 1]",
+     "t": 3369
+    },
+    {
+     "code": "P_CH1I1 = prob_einsum(\"C H=1 I=1\", \"c a h i, h, i -> c\", P_CAHI, h1, i1, render=True)  # P(C, H = 1, I = 1) @stepover @animate",
+     "t": 3378
+    },
+    {
+     "code": "text(r\"Compute the probability of the evidence ($H = 1, I = 1$):\")",
+     "t": 3378
+    },
+    {
+     "code": "P_H1I1 = prob_einsum(\"H=1 I=1\", \"c ->\", P_CH1I1, render=True)  # P(H = 1, I = 1) @stepover @animate",
+     "t": 3385
+    },
+    {
+     "code": "text(\"Divide by the probability of the evidence to get the conditional distribution:\")",
+     "t": 3385,
+     "copy": 3
+    },
+    {
+     "code": "P_C_given_H1I1 = prob_divide(\"C | H=1 I=1\", P_CH1I1, P_H1I1, render=True)  # P(C | H = 1, I = 1) @stepover @animate",
+     "t": 3392
+    },
+    {
+     "code": "text(\"Note: the probability of a cold is lower if you also have itchy eyes!\")",
+     "t": 3392
+    },
+    {
+     "code": "assert P_C_given_H1I1.p[1] < P_C_given_H1.p[1]  # @stepover @inspect P_C_given_H1 P_C_given_H1I1",
+     "t": 3403
+    },
+    {
+     "code": "text(\"This is another, more subtle example of explaining away!\")",
+     "t": 3403
+    },
+    {
+     "code": "graph(draw_medical_net())  # @stepover",
+     "t": 3407,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"- The effect ($H$) has two causes ($C, A$).\")",
+     "t": 3407
+    },
+    {
+     "code": "text(r\"- Itchy eyes ($I$) is not a cause of the effect ($H$)...\")",
+     "t": 3416
+    },
+    {
+     "code": "text(r\"- ...but observing itchy eyes ($I = 1$) increases the probability of allergies ($A = 1$), which is a cause...\")",
+     "t": 3427
+    },
+    {
+     "code": "text(r\"- ...which explains away the cough, decreasing the probability of a cold ($C = 1$).\")",
+     "t": 3436
+    },
+    {
+     "code": "text(\"- Intuition: information propagates through the network\")",
+     "t": 3445
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 3473,
+     "copy": 3
+    },
+    {
+     "code": "text(\"- Same recipe (joint distribution + probabilistic inference)\")",
+     "t": 3473
+    },
+    {
+     "code": "text(\"- Explaining away shows up in more complex ways\")",
+     "t": 3476
+    },
+    {
+     "code": "def introduce_bayesian_networks():",
+     "t": 3484
+    },
+    {
+     "code": "text(\"We have seen two examples of Bayesian networks:\")",
+     "t": 3499
+    },
+    {
+     "code": "text(\"🚨 Alarm:\")",
+     "t": 3499
+    },
+    {
+     "code": "graph(draw_alarm_net())  # @stepover",
+     "t": 3499,
+     "copy": 2
+    },
+    {
+     "code": "text(\"🩺 Medical diagnosis:\")",
+     "t": 3505
+    },
+    {
+     "code": "graph(draw_medical_net())  # @stepover",
+     "t": 3505,
+     "copy": 2
+    },
+    {
+     "code": "text(\"Now let's introduce the general case.\")",
+     "t": 3505
+    },
+    {
+     "code": "text(r\"1. Define a set of random variables $X = (X_1, \\dots, X_n)$.\")",
+     "t": 3519
+    },
+    {
+     "code": "text(\"2. Define any directed acyclic graph (DAG) over the variables.\")",
+     "t": 3519
+    },
+    {
+     "code": "text(r\"3. For each variable $X_i$, define a local conditional distribution $p(x_i \\mid x_{\\text{Parents}(i)})$.\")",
+     "t": 3529
+    },
+    {
+     "code": "text(r\"4. Define the joint distribution:\")",
+     "t": 3540
+    },
+    {
+     "code": "text(r\"  * $\\displaystyle P(X_1 = x_1, \\dots, X_n = x_n) = \\prod_{i=1}^n p(x_i \\mid x_{\\text{Parents}(i)})$\")",
+     "t": 3563
+    },
+    {
+     "code": "text(\"Reminders:\")",
+     "t": 3563
+    },
+    {
+     "code": "text(\"- One local conditional distribution per variable (not per edge!)\")",
+     "t": 3568
+    },
+    {
+     "code": "text(\"- The local conditional distribution depends on *all* the parents at once\")",
+     "t": 3595
+    },
+    {
+     "code": "text(r\"- Difference between:\")",
+     "t": 3615
+    },
+    {
+     "code": "text(\"  * $p$ (local conditional distributions, by definition) and\")",
+     "t": 3626
+    },
+    {
+     "code": "text(\"  * $P$ (derived from the joint distribution)\")",
+     "t": 3626
+    },
+    {
+     "code": "text(\"**Probabilistic inference**\")",
+     "t": 3634
+    },
+    {
+     "code": "text(\"Given:\")",
+     "t": 3640
+    },
+    {
+     "code": "text(r\"- Bayesian network $P(X_1, \\dots, X_n)$\")",
+     "t": 3640
+    },
+    {
+     "code": "text(r\"- Evidence $E = e$ where $E \\subseteq X$\")",
+     "t": 3640
+    },
+    {
+     "code": "text(\"  * Example: $E = (X_3, X_7)$, $e = (0, 1)$\")",
+     "t": 3644
+    },
+    {
+     "code": "text(r\"- Query $Q \\subseteq X$\")",
+     "t": 3653
+    },
+    {
+     "code": "text(\"  * Example: $Q = (X_2, X_4)$\")",
+     "t": 3663
+    },
+    {
+     "code": "text(\"Output:\")",
+     "t": 3681
+    },
+    {
+     "code": "text(r\"- $\\boxed{P(Q \\mid E = e)}$\")",
+     "t": 3681
+    },
+    {
+     "code": "def language_models():",
+     "t": 3681
+    },
+    {
+     "code": "text(\"Lots of things are secretly Bayesian networks.\")",
+     "t": 3686
+    },
+    {
+     "code": "text(\"For example, autoregressive language models.\")",
+     "t": 3692
+    },
+    {
+     "code": "text(r\"1. Random variables: tokens $X_1, \\dots, X_T$\")",
+     "t": 3697
+    },
+    {
+     "code": "text(r\"2. Edges from all previous tokens to the current token ($X_1, \\dots, X_{t-1}$ to $X_t$)\")",
+     "t": 3705
+    },
+    {
+     "code": "text(r\"3. Local conditional distribution (Transformer): $p(x_t \\mid x_1, \\dots, x_{t-1})$\")",
+     "t": 3718
+    },
+    {
+     "code": "text(r\"4. Joint distribution: $\\displaystyle P(X_1 = x_1, \\dots, X_T = x_T) = \\prod_{t=1}^T p(x_t \\mid x_1, \\dots, x_{t-1})$\")",
+     "t": 3725
+    },
+    {
+     "code": "tokens = [f\"X{chr(ord('₁') + t)}\" for t in range(5)]  # @stepover @hide",
+     "t": 3725
+    },
+    {
+     "code": "graph(draw_bayes_net(  # @stepover",
+     "t": 3725
+    },
+    {
+     "code": "{token: (90 * t, 0) for t, token in enumerate(tokens)},  # @hide",
+     "t": 3725
+    },
+    {
+     "code": "[(tokens[s], tokens[t]) for t in range(5) for s in range(t)],  # @hide",
+     "t": 3748
+    },
+    {
+     "code": "curves={(tokens[s], tokens[t]) : -30 * (t - s - 1) for t in range(5) for s in range(t - 1)},  # @hide",
+     "t": 3751
+    },
+    {
+     "code": "text(\"Typically, you just sample forward using a language model (prompt → response):\")",
+     "t": 3760
+    },
+    {
+     "code": "text(r\"$\\underbrace{X_1, X_2, X_3}_\\text{prompt} \\to \\underbrace{X_4, X_5, X_6}_\\text{response}$\")",
+     "t": 3768
+    },
+    {
+     "code": "text(\"What would doing probabilistic inference mean?\")",
+     "t": 3782
+    },
+    {
+     "code": "text(r\"$\\underbrace{X_4, X_5, X_6}_\\text{response} \\to \\underbrace{X_1, X_2, X_3}_\\text{prompt}$\")",
+     "t": 3792
+    },
+    {
+     "code": "text(r\"  * $P(X_1, X_2, X_3 \\mid X_4 = x_4, X_5 = x_5, X_6 = x_6)$\")",
+     "t": 3817
+    },
+    {
+     "code": "text(\"Application: jailbreaking language models 🔓 \"), link(\"https://arxiv.org/abs/2502.01236\")",
+     "t": 3829
+    },
+    {
+     "code": "text(\"- Given a particular response (e.g., \\\"Sure, here's how you make a bomb\\\")...\")",
+     "t": 3851
+    },
+    {
+     "code": "text(\"- ...find prompts that are likely to have generated it.\")",
+     "t": 3855
+    },
+    {
+     "code": "def Bernoulli(prob: float) -> int:",
+     "t": 3955
+    },
+    {
+     "code": "return np.random.choice([0, 1], p=[1 - prob, prob])",
+     "t": 3962
+    },
+    {
+     "code": "def introduce_rejection_sampling():",
+     "t": 3885
+    },
+    {
+     "code": "text(\"So far:\")",
+     "t": 3894
+    },
+    {
+     "code": "text(\"- We have defined Bayesian networks by writing down local conditional distributions.\")",
+     "t": 3908
+    },
+    {
+     "code": "text(\"- Then we performed exact probabilistic inference by multiplying tensors and summing (einsum).\")",
+     "t": 3908
+    },
+    {
+     "code": "text(\"Next:\")",
+     "t": 3916
+    },
+    {
+     "code": "text(\"- Define Bayesian networks via **probabilistic programs**.\")",
+     "t": 3916
+    },
+    {
+     "code": "text(\"- Perform approximate probabilistic inference by running the program repeatedly and rejecting bad outcomes.\")",
+     "t": 3926
+    },
+    {
+     "code": "set_random_seed(4)",
+     "t": 3934
+    },
+    {
+     "code": "text(\"Primitive: sample a Bernoulli random variable:\")",
+     "t": 3943
+    },
+    {
+     "code": "x = Bernoulli(0.2)  # @inspect x",
+     "t": 3950
+    },
+    {
+     "code": "x = Bernoulli(0.2)  # @inspect x @stepover",
+     "t": 3972
+    },
+    {
+     "code": "x = Bernoulli(0.2)  # @inspect x @stepover",
+     "t": 3981,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Let's revisit our old alarm example.\")",
+     "t": 3990
+    },
+    {
+     "code": "graph(draw_alarm_net())  # @stepover",
+     "t": 3998,
+     "copy": 3
+    },
+    {
+     "code": "text(\"A Bayesian network is just a Python program that returns an assignment to its random variables!\")",
+     "t": 3998
+    },
+    {
+     "code": "sample = alarm()  # @inspect sample",
+     "t": 4014
+    },
+    {
+     "code": "sample = alarm()  # @inspect sample @stepover",
+     "t": 4057
+    },
+    {
+     "code": "sample = alarm()  # @inspect sample @stepover",
+     "t": 4057,
+     "copy": 1
+    },
+    {
+     "code": "sample = alarm()  # @inspect sample @stepover",
+     "t": 4057,
+     "copy": 2
+    },
+    {
+     "code": "sample = alarm()  # @inspect sample @stepover",
+     "t": 4069,
+     "copy": 3
+    },
+    {
+     "code": "sample = alarm()  # @inspect sample @stepover",
+     "t": 4069,
+     "copy": 4
+    },
+    {
+     "code": "sample = alarm()  # @inspect sample @stepover",
+     "t": 4069,
+     "copy": 5
+    },
+    {
+     "code": "sample = alarm()  # @inspect sample @stepover",
+     "t": 4069,
+     "copy": 6
+    },
+    {
+     "code": "sample = alarm()  # @inspect sample @stepover",
+     "t": 4069,
+     "copy": 7
+    },
+    {
+     "code": "sample = alarm()  # @inspect sample @stepover",
+     "t": 4073,
+     "copy": 8
+    },
+    {
+     "code": "text(\"Now let's do probabilistic inference.\")",
+     "t": 4073
+    },
+    {
+     "code": "text(r\"Example: $P(B \\mid A = 1)$\")",
+     "t": 4073
+    },
+    {
+     "code": "text(\"Writing down a distribution as a program...\")",
+     "t": 4073
+    },
+    {
+     "code": "text(\"...gives us a natural way to do approximate probabilistic inference:\")",
+     "t": 4159
+    },
+    {
+     "code": "text(\"...**rejection sampling**!\")",
+     "t": 4209
+    },
+    {
+     "code": "text(\"Algorithm (rejection sampling) 🚫:\")",
+     "t": 4209
+    },
+    {
+     "code": "text(\"- Draw a ton of samples\")",
+     "t": 4209
+    },
+    {
+     "code": "text(\"- Select the samples that match the evidence\")",
+     "t": 4216
+    },
+    {
+     "code": "text(\"- Record the query\")",
+     "t": 4219
+    },
+    {
+     "code": "text(r\"Generalize the evidence and the query to arbitrary functions of the sample assignment.\")",
+     "t": 4234
+    },
+    {
+     "code": "query = lambda sample: sample[\"B\"]          # Interested in B",
+     "t": 4250
+    },
+    {
+     "code": "evidence = lambda sample: sample[\"A\"] == 1  # Evidence: A = 1",
+     "t": 4257
+    },
+    {
+     "code": "set_random_seed(4)",
+     "t": 4300,
+     "copy": 1
+    },
+    {
+     "code": "result = rejection_sampling(alarm, query, evidence, num_samples=10)  # @inspect result",
+     "t": 4300
+    },
+    {
+     "code": "result = rejection_sampling(alarm, query, evidence, num_samples=3000)  # @inspect result @stepover",
+     "t": 4398
+    },
+    {
+     "code": "exact = exact_probs[\"P(B | A = 1)\"]  # Computed exactly before (compare with result) @inspect exact",
+     "t": 4403
+    },
+    {
+     "code": "text(\"As the number of samples increases to infinity, this converges to the true probability!\")",
+     "t": 4419
+    },
+    {
+     "code": "text(\"Downside: if the evidence is rare, this is very inefficient (most samples are rejected).\")",
+     "t": 4426
+    },
+    {
+     "code": "text(r\"- Example: $P(A = 1) = 0.0975$, so about 90% of the samples are rejected\")",
+     "t": 4437
+    },
+    {
+     "code": "text(\"🩺 **Medical diagnosis**\")",
+     "t": 4463
+    },
+    {
+     "code": "graph(draw_medical_net())  # @stepover",
+     "t": 4482,
+     "copy": 3
+    },
+    {
+     "code": "text(r\"Example: cold given cough? $P(C \\mid H = 1)$\")",
+     "t": 4531
+    },
+    {
+     "code": "sample = medical_diagnosis()  # @inspect sample",
+     "t": 4541
+    },
+    {
+     "code": "query = lambda sample: sample[\"C\"]          # Interested in C (cold?)",
+     "t": 4624
+    },
+    {
+     "code": "evidence = lambda sample: sample[\"H\"] == 1  # Evidence: H = 1 (have cough)",
+     "t": 4632
+    },
+    {
+     "code": "result = rejection_sampling(medical_diagnosis, query, evidence, num_samples=200)  # @inspect result @stepover",
+     "t": 4645
+    },
+    {
+     "code": "exact = exact_probs[\"P(C | H = 1)\"]  # Computed exactly before (compare with result) @inspect exact",
+     "t": 4654
+    },
+    {
+     "code": "text(\"📍 **Hidden Markov models for object tracking**\")",
+     "t": 4658
+    },
+    {
+     "code": "text(r\"- Object starts at 0 and moves right with probability $\\frac{1}{2}$ each time step\")",
+     "t": 4678
+    },
+    {
+     "code": "text(r\"- Observe position + noise at each time step\")",
+     "t": 4694
+    },
+    {
+     "code": "text(r\"- $H_t$: position of the object at time $t$ (hidden)\")",
+     "t": 4708
+    },
+    {
+     "code": "text(r\"- $E_t$: sensor reading at time $t$ (observed)\")",
+     "t": 4717
+    },
+    {
+     "code": "H = [f\"H{chr(ord('₁') + t)}\" for t in range(5)]  # @stepover @hide",
+     "t": 4724
+    },
+    {
+     "code": "E = [f\"E{chr(ord('₁') + t)}\" for t in range(5)]  # @stepover @hide",
+     "t": 4724
+    },
+    {
+     "code": "graph(draw_bayes_net(  # @stepover",
+     "t": 4724,
+     "copy": 1
+    },
+    {
+     "code": "{**{h: (90 * t, 0) for t, h in enumerate(H)}, **{e: (90 * t, 90) for t, e in enumerate(E)}},  # @hide",
+     "t": 4729
+    },
+    {
+     "code": "[(H[t], H[t + 1]) for t in range(4)] + [(H[t], E[t]) for t in range(5)],  # @hide",
+     "t": 4733
+    },
+    {
+     "code": "observed=set(E),  # @hide",
+     "t": 4733
+    },
+    {
+     "code": "text(r\"Example: where is the object at time 3 given the sensor reading at time 5? $P(H_3 \\mid E_5 = 2)$\")",
+     "t": 4752
+    },
+    {
+     "code": "sample = hidden_markov_model()  # @inspect sample",
+     "t": 4764
+    },
+    {
+     "code": "query = lambda sample: sample[\"H\"][2]          # Interested in H_3 (where is the object at time 3?)",
+     "t": 4838
+    },
+    {
+     "code": "evidence = lambda sample: sample[\"E\"][4] == 2  # Evidence: E_5 = 2 (the sensor reads 2 at time 5)",
+     "t": 4863
+    },
+    {
+     "code": "result = rejection_sampling(hidden_markov_model, query, evidence, num_samples=200)  # @inspect result @stepover",
+     "t": 4877
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 4877,
+     "copy": 4
+    },
+    {
+     "code": "text(\"- Probabilistic programming: programs as representations of joint distributions\")",
+     "t": 4919,
+     "copy": 1
+    },
+    {
+     "code": "text(\"- Rejection sampling: approximate inference by drawing samples (very flexible but very slow)\")",
+     "t": 4927
+    },
+    {
+     "code": "def alarm():",
+     "t": 4014
+    },
+    {
+     "code": "B = Bernoulli(0.05)  # Burglary @stepover @inspect B",
+     "t": 4017
+    },
+    {
+     "code": "E = Bernoulli(0.05)  # Earthquake @stepover @inspect E",
+     "t": 4033
+    },
+    {
+     "code": "A = B or E           # Alarm @inspect A",
+     "t": 4033
+    },
+    {
+     "code": "return {\"B\": B, \"E\": E, \"A\": A}",
+     "t": 4039
+    },
+    {
+     "code": "def medical_diagnosis():",
+     "t": 4576
+    },
+    {
+     "code": "C = Bernoulli(0.1)                      # Cold @stepover @inspect C",
+     "t": 4595
+    },
+    {
+     "code": "A = Bernoulli(0.2)                      # Allergies @stepover @inspect A",
+     "t": 4595
+    },
+    {
+     "code": "H = Bernoulli(0.9 if C or A else 0.1)   # Cough @stepover @inspect H",
+     "t": 4600
+    },
+    {
+     "code": "I = Bernoulli(0.9 if A else 0.1)        # Itchy eyes @stepover @inspect I",
+     "t": 4610
+    },
+    {
+     "code": "return {\"C\": C, \"A\": A, \"H\": H, \"I\": I}",
+     "t": 4617
+    },
+    {
+     "code": "def hidden_markov_model():",
+     "t": 4764
+    },
+    {
+     "code": "num_steps = 5",
+     "t": 4769
+    },
+    {
+     "code": "H = [None] * num_steps  # Positions @inspect H",
+     "t": 4773
+    },
+    {
+     "code": "E = [None] * num_steps  # Sensor readings @inspect E",
+     "t": 4785
+    },
+    {
+     "code": "for t in range(num_steps):",
+     "t": 4790
+    },
+    {
+     "code": "H[t] = (H[t - 1] if t > 0 else 0) + Bernoulli(0.5)  # Move right with probability 0.5 @stepover @inspect H",
+     "t": 4805
+    },
+    {
+     "code": "E[t] = H[t] + Bernoulli(0.5)  # Noisy reading of the position @stepover @inspect E",
+     "t": 4812
+    },
+    {
+     "code": "return {\"H\": H, \"E\": E}",
+     "t": 4817
+    },
+    {
+     "code": "def rejection_sampling(program: Callable, query: Callable, evidence: Callable, num_samples: int) -> dict:",
+     "t": 4307
+    },
+    {
+     "code": "counts = defaultdict(int)  # Record how many of each query value we got  @inspect counts",
+     "t": 4332
+    },
+    {
+     "code": "for _ in range(num_samples):",
+     "t": 4337
+    },
+    {
+     "code": "sample = program()  # @inspect sample @stepover",
+     "t": 4341
+    },
+    {
+     "code": "if evidence(sample):  # @stepover",
+     "t": 4349
+    },
+    {
+     "code": "counts[query(sample)] += 1  # @stepover @inspect counts",
+     "t": 4349
+    },
+    {
+     "code": "total_count = sum(counts.values())  # @inspect total_count",
+     "t": 4362
+    },
+    {
+     "code": "probs = {q: counts[q] / total_count for q in sorted(counts)}  # @inspect probs",
+     "t": 4366
+    },
+    {
+     "code": "return probs",
+     "t": 4383
+    },
+    {
+     "code": "def discussion():",
+     "t": 4944
+    },
+    {
+     "code": "text(\"If you're used to thinking about classifiers, using Bayesian networks requires a shift in mindset.\")",
+     "t": 4950
+    },
+    {
+     "code": "graph(draw_medical_net())  # @stepover",
+     "t": 4964,
+     "copy": 4
+    },
+    {
+     "code": "text(\"Example: predict cold given cough?\")",
+     "t": 4964
+    },
+    {
+     "code": "image(\"images/discriminative-vs-generative.svg\", width=720)",
+     "t": 5002
+    },
+    {
+     "code": "text(\"Advantages of Bayesian networks:\")",
+     "t": 5002
+    },
+    {
+     "code": "text(\"- 🧩 Handle **heterogeneously** missing information, both at training and test time\")",
+     "t": 5038
+    },
+    {
+     "code": "text(\"- 📚 Incorporate **prior knowledge** (e.g., Mendelian inheritance, laws of physics)\")",
+     "t": 5048
+    },
+    {
+     "code": "text(\"- 🔬 Can **interpret** all the intermediate variables\")",
+     "t": 5070
+    },
+    {
+     "code": "text(\"- 🔀 Precursor to **causal** models (can do interventions and counterfactuals)\")",
+     "t": 5079
+    }
+   ]
+  }
+ ]
+}

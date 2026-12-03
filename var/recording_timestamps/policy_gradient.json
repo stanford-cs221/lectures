@@ -1,0 +1,681 @@
+{
+ "format": 1,
+ "lecture": "policy_gradient",
+ "file": "policy_gradient.py",
+ "recordings": [
+  {
+   "term": "Autumn 2026",
+   "date": "2026-10-20",
+   "panopto": {
+    "host": "https://stanford-pilot.hosted.panopto.com",
+    "session": "f84d385a-47f1-4a23-8b87-b4c20169e8ef"
+   },
+   "notes_commit": "671532680c861e3bca6b3d61dd462b2e246735bd",
+   "aligner": "hmm (no descriptions)",
+   "lines": [
+    {
+     "code": "def main():",
+     "t": 2922
+    },
+    {
+     "code": "text(\"# Policy gradient\")",
+     "t": 2922
+    },
+    {
+     "code": "text(r\"So far: learn the Q-values, then derive the policy\")",
+     "t": 2933
+    },
+    {
+     "code": "text(\"This unit: learn the policy directly\")",
+     "t": 2940
+    },
+    {
+     "code": "policy_gradient_motivation()",
+     "t": 2944
+    },
+    {
+     "code": "imitation_learning()",
+     "t": 3063
+    },
+    {
+     "code": "policy_gradient_math()",
+     "t": 3395
+    },
+    {
+     "code": "policy_gradient_implementation()",
+     "t": 4680
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 5069
+    },
+    {
+     "code": "text(\"- Model-based: estimate the MDP\")",
+     "t": 5069
+    },
+    {
+     "code": "text(\"- Value-based: estimate Q-values\")",
+     "t": 5083
+    },
+    {
+     "code": "text(\"- Policy-based: estimate the policy\")",
+     "t": 5083
+    },
+    {
+     "code": "text(\"General form of the algorithms:\")",
+     "t": 5087
+    },
+    {
+     "code": "text(\"1. Generate rollouts from the agent's acting policy\")",
+     "t": 5094
+    },
+    {
+     "code": "text(\"2. Define a loss function in terms of the parameters (of the MDP, Q-values, or policy)\")",
+     "t": 5106
+    },
+    {
+     "code": "text(\"3. Update the parameters (e.g., by taking a gradient step)\")",
+     "t": 5116
+    },
+    {
+     "code": "text(\"Next time: enhancements to reduce the variance of policy gradient\")",
+     "t": 5123
+    },
+    {
+     "code": "def policy_gradient_motivation():",
+     "t": 2944
+    },
+    {
+     "code": "text(r\"Model-based: estimate the MDP $\\to$ $\\hat Q(s, a)$ $\\to$ policy $\\pi(s)$\")",
+     "t": 2944
+    },
+    {
+     "code": "image(\"images/rl-model-based.svg\", width=600)",
+     "t": 2952
+    },
+    {
+     "code": "text(r\"Value-based: estimate Q-values $\\hat Q(s, a)$ $\\to$ policy $\\pi(s)$\")",
+     "t": 2952
+    },
+    {
+     "code": "image(\"images/rl-q-learning.svg\", width=600)",
+     "t": 2970
+    },
+    {
+     "code": "text(r\"Policy-based: estimate the $\\pi_\\theta(a \\mid s)$ directly\")",
+     "t": 2970
+    },
+    {
+     "code": "image(\"images/rl-policy-gradient.svg\", width=600)",
+     "t": 2986
+    },
+    {
+     "code": "text(r\"Think of the policy as a classifier (input $s$ $\\to$ output $a$).\")",
+     "t": 2986
+    },
+    {
+     "code": "text(\"Recall that a classifier is hard to optimize directly (the zero-one loss has zero gradient almost everywhere)\")",
+     "t": 3026
+    },
+    {
+     "code": "text(r\"...so we instead optimize a probabilistic classifier $\\pi_\\theta(a \\mid s)$ (a distribution over actions $a$ given state $s$).\")",
+     "t": 3040
+    },
+    {
+     "code": "def imitation_learning():",
+     "t": 3063
+    },
+    {
+     "code": "text(\"If we had demonstrations of a good policy, it'd be easy.\")",
+     "t": 3071
+    },
+    {
+     "code": "text(\"Example: flaky tram MDP\")",
+     "t": 3088
+    },
+    {
+     "code": "mdp = FlakyTramMDP(num_locs=6, failure_prob=0.1)  # @stepover",
+     "t": 3102
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp))  # @stepover",
+     "t": 3102
+    },
+    {
+     "code": "text(r\"Suppose we have a demonstration rollout $\\tau$:\")",
+     "t": 3108
+    },
+    {
+     "code": "rollout = Rollout(steps=[  # @inspect rollout",
+     "t": 3112
+    },
+    {
+     "code": "Step(action=\"walk\", prob=1, reward=-1, state=2),",
+     "t": 3112
+    },
+    {
+     "code": "Step(action=\"walk\", prob=1, reward=-1, state=3),",
+     "t": 3112
+    },
+    {
+     "code": "Step(action=\"tram\", prob=1, reward=-2, state=6),",
+     "t": 3122
+    },
+    {
+     "code": "], discount=1)",
+     "t": 3122
+    },
+    {
+     "code": "text(r\"We create the following examples $(s_t, a_t)$:\")",
+     "t": 3122
+    },
+    {
+     "code": "examples = [  # @inspect examples",
+     "t": 3140
+    },
+    {
+     "code": "Example(input=1, output=\"walk\"),",
+     "t": 3133
+    },
+    {
+     "code": "Example(input=2, output=\"walk\"),",
+     "t": 3133
+    },
+    {
+     "code": "Example(input=3, output=\"tram\"),",
+     "t": 3133
+    },
+    {
+     "code": "text(r\"Train the classifier to maximize the log-likelihood: $\\displaystyle J(\\theta) = \\sum_t \\log \\pi_\\theta(a_t \\mid s_t)$\")",
+     "t": 3140
+    },
+    {
+     "code": "text(\"This is called **imitation learning**.\")",
+     "t": 3172
+    },
+    {
+     "code": "text(\"Examples:\")",
+     "t": 3187
+    },
+    {
+     "code": "text(\"- Robotics: teleoperation\")",
+     "t": 3191
+    },
+    {
+     "code": "image(\"https://news.stanford.edu/__data/assets/image/0028/134857/mobilealoha_2.jpg\", width=200)",
+     "t": 3206
+    },
+    {
+     "code": "text(\"- Math: human-written solutions to math problems\")",
+     "t": 3206
+    },
+    {
+     "code": "text(\"  * Problem: *What is the sum of the first 100 positive integers?*\")",
+     "t": 3226
+    },
+    {
+     "code": "text(r\"  * Solution: *Pair up the numbers: $1 + 100 = 2 + 99 = \\cdots = 50 + 51 = 101$. There are $50$ pairs, so the sum is $50 \\cdot 101 = 5050$.*\")",
+     "t": 3364
+    },
+    {
+     "code": "def policy_gradient_math():",
+     "t": 3428
+    },
+    {
+     "code": "text(\"But in reinforcement learning, we don't have demonstrations.\")",
+     "t": 3446
+    },
+    {
+     "code": "text(\"We only have rewards...\")",
+     "t": 3450
+    },
+    {
+     "code": "text(\"So what do we do?\")",
+     "t": 3473
+    },
+    {
+     "code": "text(\"Suppose we have a rollout (trajectory, episode):\")",
+     "t": 3495
+    },
+    {
+     "code": "text(r\"$\\tau = (s_0, a_0, r_0, s_1, a_1, r_1, s_2, a_2, r_2, s_3)$\")",
+     "t": 3567
+    },
+    {
+     "code": "rollout = Rollout(steps=[  # @inspect rollout",
+     "t": 3567,
+     "copy": 1
+    },
+    {
+     "code": "Step(action=\"walk\", prob=1, reward=-1, state=2),",
+     "t": 3577,
+     "copy": 1
+    },
+    {
+     "code": "Step(action=\"walk\", prob=1, reward=-1, state=3),",
+     "t": 3577,
+     "copy": 1
+    },
+    {
+     "code": "Step(action=\"tram\", prob=1, reward=-2, state=6),",
+     "t": 3583,
+     "copy": 1
+    },
+    {
+     "code": "], discount=1)",
+     "t": 3583,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"Each rollout has a utility $u(\\tau) = r_0 + \\gamma r_1 + \\gamma^2 r_2$.\")",
+     "t": 3583
+    },
+    {
+     "code": "text(\"What is the probability of a rollout?\")",
+     "t": 3583
+    },
+    {
+     "code": "text(r\"$p_\\theta(\\tau) = \\pi_\\theta(a_0 \\mid s_0) \\, T(s_0, a_0, s_1) \\, \\pi_\\theta(a_1 \\mid s_1) \\, T(s_1, a_1, s_2) \\, \\pi_\\theta(a_2 \\mid s_2) \\, T(s_2, a_2, s_3)$\")",
+     "t": 3767
+    },
+    {
+     "code": "text(\"Components:\")",
+     "t": 3767
+    },
+    {
+     "code": "text(r\"- $s_0 = s_\\text{start}$: start state\")",
+     "t": 3767
+    },
+    {
+     "code": "text(r\"- $\\pi_\\theta(a_t \\mid s_t)$: policy (depends on $\\theta$)\")",
+     "t": 3773
+    },
+    {
+     "code": "text(r\"- $T(s_t, a_t, s_{t+1})$: transition probabilities (doesn't depend on $\\theta$)\")",
+     "t": 3773
+    },
+    {
+     "code": "text(\"Our goal is to maximize the expected utility of a rollout:\")",
+     "t": 3785
+    },
+    {
+     "code": "text(r\"$\\displaystyle V(\\theta) = \\mathbb E_{\\tau \\sim p_\\theta}[u(\\tau)] = \\sum_\\tau p_\\theta(\\tau) u(\\tau)$\")",
+     "t": 3797
+    },
+    {
+     "code": "text(r\"Let's just take the gradient of $V(\\theta)$ with respect to $\\theta$:\")",
+     "t": 3899
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\nabla_\\theta V(\\theta) = \\nabla_\\theta \\mathbb E_{\\tau \\sim p_\\theta}[u(\\tau)]$\")",
+     "t": 3919
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\phantom{\\nabla_\\theta V(\\theta)} = \\nabla_\\theta \\sum_\\tau p_\\theta(\\tau) u(\\tau)$\")",
+     "t": 3923
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\phantom{\\nabla_\\theta V(\\theta)} = \\sum_\\tau \\nabla_\\theta p_\\theta(\\tau) u(\\tau)$\")",
+     "t": 3953
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\phantom{\\nabla_\\theta V(\\theta)} = \\sum_\\tau p_\\theta(\\tau) \\nabla_\\theta \\log p_\\theta(\\tau) u(\\tau)$ (since $\\nabla_\\theta \\log p_\\theta(\\tau) = \\frac{\\nabla_\\theta p_\\theta(\\tau)}{p_\\theta(\\tau)}$)\")",
+     "t": 3972
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\phantom{\\nabla_\\theta V(\\theta)} = \\mathbb E_{\\tau \\sim p_\\theta}[\\nabla_\\theta \\log p_\\theta(\\tau) u(\\tau)]$\")",
+     "t": 4026
+    },
+    {
+     "code": "text(\"This is the **policy gradient theorem (identity)**.\")",
+     "t": 4056
+    },
+    {
+     "code": "text(r\"Whenever you see $\\mathbb E_{\\tau \\sim p_\\theta}[\\cdots]$, you can replace it with a sample $\\tau \\sim p_\\theta$ (i.e., do a rollout)...\")",
+     "t": 4079
+    },
+    {
+     "code": "text(r\"...define the objective function $J(\\theta, \\tau) = \\log p_\\theta(\\tau) u(\\tau)$\")",
+     "t": 4195
+    },
+    {
+     "code": "text(r\"...and update $\\theta$ by taking a step in the direction of $\\nabla_\\theta J(\\theta, \\tau)$.\")",
+     "t": 4221
+    },
+    {
+     "code": "text(\"Breaking down the gradient:\")",
+     "t": 4275
+    },
+    {
+     "code": "text(r\"- $\\displaystyle \\log p_\\theta(\\tau) = \\sum_t \\log \\pi_\\theta(a_t \\mid s_t) + \\sum_t \\log T(s_t, a_t, s_{t+1})$\")",
+     "t": 4293
+    },
+    {
+     "code": "text(r\"- The transitions $T$ don't depend on $\\theta$, so their gradient is zero (we don't need to know the MDP!):\")",
+     "t": 4328
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\nabla_\\theta J(\\theta, \\tau) = u(\\tau) \\sum_t \\nabla_\\theta \\log \\pi_\\theta(a_t \\mid s_t)$\")",
+     "t": 4417
+    },
+    {
+     "code": "text(\"This is the REINFORCE algorithm \"), link(\"https://link.springer.com/article/10.1007/BF00992696\", title=\"Williams, 1992\")",
+     "t": 4436
+    },
+    {
+     "code": "text(\"Intuition:\")",
+     "t": 4452
+    },
+    {
+     "code": "text(\"- Imitation learning on the agent's own rollouts, weighted by their utility.\")",
+     "t": 4457
+    },
+    {
+     "code": "text(r\"- If $u(\\tau) \\in \\\\{0, 1\\\\}$ (failure/success), then this is just imitation learning on the agent's own successful rollouts.\")",
+     "t": 4485
+    },
+    {
+     "code": "text(\"For the example rollout:\")",
+     "t": 4506
+    },
+    {
+     "code": "mdp = FlakyTramMDP(num_locs=6, failure_prob=0.1)  # @stepover",
+     "t": 4506,
+     "copy": 1
+    },
+    {
+     "code": "graph(draw_rollout_graph(mdp, rollout))  # @stepover",
+     "t": 4506
+    },
+    {
+     "code": "text(r\"$u(\\tau) = -1 - 1 - 2 = -4$\")",
+     "t": 4506
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\nabla_\\theta J(\\theta, \\tau) = -4 \\big(\\nabla_\\theta \\log \\pi_\\theta(\\text{walk} \\mid 1) + \\nabla_\\theta \\log \\pi_\\theta(\\text{walk} \\mid 2) + \\nabla_\\theta \\log \\pi_\\theta(\\text{tram} \\mid 3)\\big)$\")",
+     "t": 4515
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 4592,
+     "copy": 1
+    },
+    {
+     "code": "text(\"- Objective: optimize policy directly to maximize expected utility\")",
+     "t": 4598
+    },
+    {
+     "code": "text(\"- Policy gradient theorem: we can compute an unbiased estimate of the gradient from a rollout\")",
+     "t": 4639
+    },
+    {
+     "code": "text(r\"- Algorithm: sample a rollout $\\tau$ (on-policy), update using each $(s_t, a_t)$ in $\\tau$, weighted by $u(\\tau)$\")",
+     "t": 4659
+    },
+    {
+     "code": "def policy_gradient_implementation():",
+     "t": 4680
+    },
+    {
+     "code": "mdp = FlakyTramMDP(num_locs=6, failure_prob=0.1)  # @stepover",
+     "t": 4686,
+     "copy": 2
+    },
+    {
+     "code": "set_random_seed(1)",
+     "t": 4686
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp))  # @stepover",
+     "t": 4686,
+     "copy": 1
+    },
+    {
+     "code": "agent = Reinforce(num_locs=mdp.num_locs, actions=[\"walk\", \"tram\"], valid_actions=mdp.actions, discount=1, learning_rate=0.01)",
+     "t": 4686
+    },
+    {
+     "code": "text(\"Note that we don't need an explicit exploration policy...\")",
+     "t": 4704
+    },
+    {
+     "code": "text(r\"...because the stochastic policy $\\pi_\\theta(a \\mid s)$ gives us exploration.\")",
+     "t": 4717
+    },
+    {
+     "code": "text(\"Let's try a rollout:\")",
+     "t": 4727
+    },
+    {
+     "code": "agent.get_action(state=1)",
+     "t": 4730
+    },
+    {
+     "code": "agent.incorporate_feedback(state=1, action=\"walk\", reward=-1, next_state=2, is_end=False)",
+     "t": 4784
+    },
+    {
+     "code": "agent.get_action(state=2)",
+     "t": 4825
+    },
+    {
+     "code": "agent.incorporate_feedback(state=2, action=\"tram\", reward=-2, next_state=2, is_end=False)  # Tram broke down",
+     "t": 4825
+    },
+    {
+     "code": "agent.get_action(state=2)",
+     "t": 4825,
+     "copy": 1
+    },
+    {
+     "code": "agent.incorporate_feedback(state=2, action=\"walk\", reward=-1, next_state=3, is_end=False)",
+     "t": 4837
+    },
+    {
+     "code": "agent.get_action(state=3)",
+     "t": 4837
+    },
+    {
+     "code": "agent.incorporate_feedback(state=3, action=\"tram\", reward=-2, next_state=6, is_end=True)",
+     "t": 4837
+    },
+    {
+     "code": "text(\"Now let's run this agent for multiple rollouts:\")",
+     "t": 4996
+    },
+    {
+     "code": "value = generate_rollouts_rl(mdp, agent, num_trials=50)  # @inspect value agent @stepover",
+     "t": 5004
+    },
+    {
+     "code": "text(r\"We can extract the agent's current policy $\\pi_\\theta(a \\mid s)$:\")",
+     "t": 5004
+    },
+    {
+     "code": "states = [state for state in range(1, mdp.num_locs + 1) if not mdp.is_end(state)]  # No actions in end states",
+     "t": 5019
+    },
+    {
+     "code": "pi = {state: agent.pi(state) for state in states}  # @inspect pi @stepover",
+     "t": 5029
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 5041,
+     "copy": 2
+    },
+    {
+     "code": "text(r\"- `get_action`: sample from the policy $\\pi_\\theta(a \\mid s)$\")",
+     "t": 5048
+    },
+    {
+     "code": "text(r\"- `incorporate_feedback`: at the end of the rollout $\\tau$, update the parameters on each $(s_t, a_t)$, weighted by $u(\\tau)$\")",
+     "t": 5052
+    },
+    {
+     "code": "def __init__(self, num_locs: int, actions: list[str], valid_actions: Callable[[Any], list[str]], discount: float, learning_rate: float):",
+     "t": 4689
+    },
+    {
+     "code": "self.num_locs = num_locs",
+     "t": 4689
+    },
+    {
+     "code": "self.actions = actions  # All actions",
+     "t": 4689
+    },
+    {
+     "code": "self.valid_actions = valid_actions  # The actions available in a given state (told by the environment)",
+     "t": 4689
+    },
+    {
+     "code": "self.discount = discount",
+     "t": 4689
+    },
+    {
+     "code": "self.learning_rate = learning_rate",
+     "t": 4689
+    },
+    {
+     "code": "self.model = nn.Linear(self.num_locs, len(actions))",
+     "t": 4689
+    },
+    {
+     "code": "self.optimizer = torch.optim.SGD(self.model.parameters(), lr=learning_rate)",
+     "t": 4704
+    },
+    {
+     "code": "self.start_state = None",
+     "t": 4704
+    },
+    {
+     "code": "self.rollout: list[Step] = []",
+     "t": 4704
+    },
+    {
+     "code": "self.utility = 0",
+     "t": 4704
+    },
+    {
+     "code": "def get_action(self, state: int) -> str:  # @inspect state",
+     "t": 4735
+    },
+    {
+     "code": "phi = self.phi(state)  # @inspect phi @stepover",
+     "t": 4744
+    },
+    {
+     "code": "logits = self.model(phi)  # @inspect logits",
+     "t": 4744
+    },
+    {
+     "code": "logits = self.mask_invalid_actions(state, logits)  # @inspect logits @stepover",
+     "t": 4750
+    },
+    {
+     "code": "probs = torch.softmax(logits, dim=0)  # @inspect probs",
+     "t": 4755
+    },
+    {
+     "code": "index = torch.multinomial(probs, num_samples=1).item()  # @inspect index",
+     "t": 4767
+    },
+    {
+     "code": "action = self.actions[index]  # @inspect action",
+     "t": 4772
+    },
+    {
+     "code": "return action",
+     "t": 4776
+    },
+    {
+     "code": "def incorporate_feedback(self, state: int, action: str, reward: float, next_state: int, is_end: bool) -> None:",
+     "t": 4784
+    },
+    {
+     "code": "if self.start_state is None:",
+     "t": 4784
+    },
+    {
+     "code": "self.start_state = state",
+     "t": 4787
+    },
+    {
+     "code": "self.utility += reward * self.discount ** len(self.rollout)  # @inspect self.utility",
+     "t": 4787
+    },
+    {
+     "code": "self.rollout.append(Step(action=action, prob=1, reward=reward, state=next_state))  # @inspect self.rollout",
+     "t": 4804
+    },
+    {
+     "code": "if is_end:",
+     "t": 4804
+    },
+    {
+     "code": "loss = 0  # @inspect loss",
+     "t": 4837
+    },
+    {
+     "code": "for t in range(len(self.rollout)):",
+     "t": 4837
+    },
+    {
+     "code": "state = self.start_state if t == 0 else self.rollout[t - 1].state  # @inspect state",
+     "t": 4837
+    },
+    {
+     "code": "action = self.rollout[t].action  # @inspect action",
+     "t": 4837
+    },
+    {
+     "code": "phi = self.phi(state)  # @inspect phi @stepover",
+     "t": 4837,
+     "copy": 1
+    },
+    {
+     "code": "logits = self.mask_invalid_actions(state, self.model(phi))  # @inspect logits @stepover",
+     "t": 4843
+    },
+    {
+     "code": "cross_entropy = nn.CrossEntropyLoss()  # @inspect cross_entropy",
+     "t": 4843
+    },
+    {
+     "code": "target = one_hot(self.actions.index(action), len(self.actions))  # @inspect target",
+     "t": 4843
+    },
+    {
+     "code": "loss += self.utility * cross_entropy(logits, target)  # Minimizing this maximizes J(θ, τ) @inspect self.utility loss",
+     "t": 4870
+    },
+    {
+     "code": "self.optimizer.zero_grad()",
+     "t": 4906
+    },
+    {
+     "code": "loss.backward()",
+     "t": 4927
+    },
+    {
+     "code": "self.optimizer.step()  # @inspect self",
+     "t": 4927
+    },
+    {
+     "code": "self.start_state = None",
+     "t": 4936,
+     "copy": 1
+    },
+    {
+     "code": "self.rollout = []",
+     "t": 4962
+    },
+    {
+     "code": "self.utility = 0",
+     "t": 4967,
+     "copy": 1
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,738 @@
+{
+ "format": 1,
+ "lecture": "td_learning",
+ "file": "td_learning.py",
+ "recordings": [
+  {
+   "term": "Autumn 2026",
+   "date": "2026-10-29",
+   "panopto": {
+    "host": "https://stanford-pilot.hosted.panopto.com",
+    "session": "46f07758-d124-4cad-b8b3-b4c20169e930"
+   },
+   "notes_commit": "701f2e03bb1d4c451691467f1ad962fa41ccb6f8",
+   "aligner": "hmm (no descriptions)",
+   "lines": [
+    {
+     "code": "def main():",
+     "t": 185
+    },
+    {
+     "code": "text(\"# TD learning\")",
+     "t": 185
+    },
+    {
+     "code": "text(\"Last unit: two-player zero-sum games, minimax + evaluation function\")",
+     "t": 191
+    },
+    {
+     "code": "text(\"This unit: use reinforcement learning (TD learning) to learn the evaluation function\")",
+     "t": 204
+    },
+    {
+     "code": "review_games()",
+     "t": 219
+    },
+    {
+     "code": "td_learning_motivation()",
+     "t": 474
+    },
+    {
+     "code": "td_learning()",
+     "t": 1173
+    },
+    {
+     "code": "td_learning_for_games()",
+     "t": 1901
+    },
+    {
+     "code": "historical_examples()",
+     "t": 2351
+    },
+    {
+     "code": "text(\"Next:\")",
+     "t": 2582
+    },
+    {
+     "code": "text(\"- Turn-based → simultaneous games\")",
+     "t": 2603
+    },
+    {
+     "code": "text(\"- Zero-sum → non-zero-sum games\")",
+     "t": 2614
+    },
+    {
+     "code": "def review_games():",
+     "t": 231
+    },
+    {
+     "code": "text(\"Recall the definition of a (two-player zero-sum) game:\")",
+     "t": 239
+    },
+    {
+     "code": "text(r\"- $s_\\text{start} \\in \\text{States}$: where the game starts\")",
+     "t": 243
+    },
+    {
+     "code": "text(r\"- $\\text{Actions}(s)$: the actions that can be taken in state $s$\")",
+     "t": 243
+    },
+    {
+     "code": "text(r\"- $\\text{Succ}(s, a)$: the state we end up in if action $a$ is taken in state $s$\")",
+     "t": 247
+    },
+    {
+     "code": "text(r\"- $\\text{Player}(s) \\in \\text{Players} = \\{\\text{agent}, \\text{opp}\\}$: the player in control of state $s$\")",
+     "t": 256
+    },
+    {
+     "code": "text(r\"- $\\text{IsEnd}(s)$: whether $s$ is an end state (game over)\")",
+     "t": 261
+    },
+    {
+     "code": "text(r\"- $\\text{Utility}(s)$: the agent's utility at end state $s$ (the opponent's is $-\\text{Utility}(s)$)\")",
+     "t": 271
+    },
+    {
+     "code": "text(\"Minimax value: value of the game when an optimal agent (max) plays an optimal opponent (min)\")",
+     "t": 290
+    },
+    {
+     "code": "text(r\"$\\displaystyle V_\\text{minmax}(s) = \\begin{cases} \\text{Utility}(s) & \\text{if } \\text{IsEnd}(s) \\\\ \\max_{a \\in \\text{Actions}(s)} V_\\text{minmax}(\\text{Succ}(s, a)) & \\text{if } \\text{Player}(s) = \\text{agent} \\\\ \\min_{a \\in \\text{Actions}(s)} V_\\text{minmax}(\\text{Succ}(s, a)) & \\text{if } \\text{Player}(s) = \\text{opp} \\end{cases}$\")",
+     "t": 335
+    },
+    {
+     "code": "graph(draw_game_tree(  # @stepover",
+     "t": 346
+    },
+    {
+     "code": "Node(\"max\", 1, children=[  # @hide",
+     "t": 346
+    },
+    {
+     "code": "Node(\"min\", -50, children=[-50, 50]),  # @hide",
+     "t": 350
+    },
+    {
+     "code": "Node(\"min\", 1, children=[1, 3]),  # @hide",
+     "t": 350
+    },
+    {
+     "code": "Node(\"min\", -5, children=[-5, 15]),  # @hide",
+     "t": 350
+    },
+    {
+     "code": "text(\"Speeding up minimax:\")",
+     "t": 384
+    },
+    {
+     "code": "text(\"- Alpha-beta pruning (exact)\")",
+     "t": 394
+    },
+    {
+     "code": "text(r\"- Evaluation functions (approximate): stop at depth $d_\\text{max}$ and use $\\text{Eval}(s)$\")",
+     "t": 404
+    },
+    {
+     "code": "image(\"images/limited-depth.svg\", width=500)",
+     "t": 414
+    },
+    {
+     "code": "text(\"Example: chess\")",
+     "t": 423
+    },
+    {
+     "code": "image(\"images/chess-board.svg\", width=300)",
+     "t": 439
+    },
+    {
+     "code": "text(r\"$\\text{Eval}(s) = \\text{material} + \\text{mobility} + \\text{king-safety} + \\text{center-control}$\")",
+     "t": 439
+    },
+    {
+     "code": "text(r\"$\\text{material} = 10^{100}(K - K') + 9(Q - Q') + 5(R - R') + 3(B - B' + N - N') + 1(P - P')$\")",
+     "t": 447
+    },
+    {
+     "code": "text(r\"$\\text{mobility} = 0.1(\\text{num-legal-moves} - \\text{num-legal-moves}')$\")",
+     "t": 447
+    },
+    {
+     "code": "text(\"This is a manually designed heuristic...can we learn the evaluation function?\")",
+     "t": 447
+    },
+    {
+     "code": "def td_learning_motivation():",
+     "t": 480
+    },
+    {
+     "code": "text(\"Recall the flaky tram MDP:\")",
+     "t": 489
+    },
+    {
+     "code": "mdp = FlakyTramMDP(num_locs=6, failure_prob=0.1)  # @stepover",
+     "t": 510
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp))  # @stepover",
+     "t": 518
+    },
+    {
+     "code": "text(r\"- $V_\\pi(s)$ (value): expected utility of starting in state $s$ and following policy $\\pi$\")",
+     "t": 526
+    },
+    {
+     "code": "text(r\"- $Q_\\pi(s, a)$ (Q-value): expected utility of taking action $a$ in state $s$, and then following policy $\\pi$\")",
+     "t": 535
+    },
+    {
+     "code": "text(\"Recall SARSA from reinforcement learning:\")",
+     "t": 577
+    },
+    {
+     "code": "text(r\"- On-policy: estimates the Q-values of the current policy, $\\hat Q_\\text{act}(s, a)$\")",
+     "t": 584
+    },
+    {
+     "code": "text(\"- Bootstrapping: target is the immediate reward + the estimated future utility\")",
+     "t": 617
+    },
+    {
+     "code": "text(r\"- On each $(s_t, a_t, r_t, s_{t+1}, a_{t+1})$ (where $a_{t+1}$ is the action the agent takes next):\")",
+     "t": 635
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\hat Q_\\text{act}(s_t, a_t) \\leftarrow \\hat Q_\\text{act}(s_t, a_t) - \\eta \\Big(\\underbrace{\\hat Q_\\text{act}(s_t, a_t)}_\\text{prediction} - \\underbrace{\\big(r_t + \\gamma \\hat Q_\\text{act}(s_{t+1}, a_{t+1})\\big)}_\\text{target}\\Big)$\")",
+     "t": 645
+    },
+    {
+     "code": "agent = SARSA(exploration_policy=partial(walk_tram_policy, 6), epsilon=0.4, discount=1)",
+     "t": 677
+    },
+    {
+     "code": "agent.get_action(state=1)",
+     "t": 690
+    },
+    {
+     "code": "agent.incorporate_feedback(state=1, action=\"walk\", reward=-1, next_state=2, is_end=False)",
+     "t": 704
+    },
+    {
+     "code": "agent.get_action(state=2)",
+     "t": 704
+    },
+    {
+     "code": "agent.incorporate_feedback(state=2, action=\"walk\", reward=-1, next_state=3, is_end=False)",
+     "t": 719
+    },
+    {
+     "code": "agent.get_action(state=3)",
+     "t": 727
+    },
+    {
+     "code": "agent.incorporate_feedback(state=3, action=\"tram\", reward=-2, next_state=6, is_end=True)",
+     "t": 727
+    },
+    {
+     "code": "text(\"From Q-values, you can read out a (greedy) policy:\")",
+     "t": 748
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\pi(s) = \\arg\\max_{a \\in \\text{Actions}(s)} Q_\\pi(s, a)$\")",
+     "t": 769
+    },
+    {
+     "code": "text(r\"Question: if you only knew $V_\\pi(s)$, could you compute a policy?\")",
+     "t": 769
+    },
+    {
+     "code": "text(\"Recall policy evaluation from MDPs:\")",
+     "t": 808
+    },
+    {
+     "code": "image(\"images/q-value.svg\", width=560)",
+     "t": 827
+    },
+    {
+     "code": "text(r\"- $\\displaystyle V_\\pi(s) = \\begin{cases} 0 & \\text{if } \\text{IsEnd}(s) \\\\ Q_\\pi(s, \\pi(s)) & \\text{otherwise} \\end{cases}$\")",
+     "t": 827
+    },
+    {
+     "code": "text(r\"- $\\displaystyle Q_\\pi(s, a) = \\sum_{s'} T(s, a, s') [\\text{Reward}(s, a, s') + \\gamma V_\\pi(s')]$\")",
+     "t": 845
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\pi(s) = \\arg\\max_{a \\in \\text{Actions}(s)} \\sum_{s'} T(s, a, s') [\\text{Reward}(s, a, s') + \\gamma V_\\pi(s')]$\")",
+     "t": 891
+    },
+    {
+     "code": "text(r\"Note that this requires knowing the MDP (transitions $T$ and rewards $\\text{Reward}$)\")",
+     "t": 894
+    },
+    {
+     "code": "text(\"...so the answer is no!\")",
+     "t": 931
+    },
+    {
+     "code": "text(r\"However, for games, we do know $T$ and $\\text{Reward}$!\")",
+     "t": 942
+    },
+    {
+     "code": "text(r\"- Transitions are deterministic ($s' = \\text{Succ}(s, a)$)\")",
+     "t": 1009
+    },
+    {
+     "code": "text(r\"- Rewards are captured by $\\text{Utility}(s)$ of end states\")",
+     "t": 1018
+    },
+    {
+     "code": "text(r\"So we can compute a policy from just $V_\\pi$:\")",
+     "t": 1044
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\pi(s) = \\arg\\max_{a \\in \\text{Actions}(s)} V_\\pi(\\text{Succ}(s, a))$\")",
+     "t": 1059
+    },
+    {
+     "code": "text(\"Wait, if we already know the MDP, why don't we just solve it via value iteration?\")",
+     "t": 1066
+    },
+    {
+     "code": "text(\"Because it's too expensive (the number of states is exponential)!\")",
+     "t": 1113
+    },
+    {
+     "code": "text(\"So we'll have to fall back on reinforcement learning...\")",
+     "t": 1118
+    },
+    {
+     "code": "text(\"...not because the MDP is unknown (the original motivation),\")",
+     "t": 1118
+    },
+    {
+     "code": "text(\"...but because the number of states is exponential!\")",
+     "t": 1165
+    },
+    {
+     "code": "def td_learning():",
+     "t": 1206
+    },
+    {
+     "code": "text(r\"TD learning is to values as SARSA is to Q-values:\")",
+     "t": 1210
+    },
+    {
+     "code": "text(r\"- SARSA: Q-values tell us how good each action is\")",
+     "t": 1237
+    },
+    {
+     "code": "text(r\"- TD learning: values tell us how good each state is (enough when we know where each action leads)\")",
+     "t": 1253
+    },
+    {
+     "code": "text(r\"Use function approximation: $V_\\theta(s)$ with parameters $\\theta$ (as with $Q_\\theta(s, a)$ last week)\")",
+     "t": 1258
+    },
+    {
+     "code": "text(r\"In deep reinforcement learning, a neural network $V_\\theta(s)$ is called a **value network**.\")",
+     "t": 1268
+    },
+    {
+     "code": "text(r\"On each piece of experience $(s_t, a_t, r_t, s_{t+1})$:\")",
+     "t": 1287
+    },
+    {
+     "code": "text(r\"- Prediction: $V_\\theta(s_t)$\")",
+     "t": 1299
+    },
+    {
+     "code": "text(r\"- Target (bootstrapping): $\\text{target} = r_t + \\gamma V_\\theta(s_{t+1})$ (just $r_t$ if $s_{t+1}$ is an end state)\")",
+     "t": 1313
+    },
+    {
+     "code": "text(r\"- Squared loss: $\\text{Loss}(\\theta) = \\frac{1}{2} \\big(V_\\theta(s_t) - \\text{sg}(\\text{target})\\big)^2$\")",
+     "t": 1335
+    },
+    {
+     "code": "text(r\"  * $\\text{sg}$ (stop-gradient): treat the target as a constant (don't differentiate through $V_\\theta(s_{t+1})$)\")",
+     "t": 1344
+    },
+    {
+     "code": "text(r\"- Gradient step: $\\theta \\leftarrow \\theta - \\eta \\nabla_\\theta \\text{Loss}(\\theta)$\")",
+     "t": 1353
+    },
+    {
+     "code": "text(r\"TD learning update, on each $(s_t, a_t, r_t, s_{t+1})$:\")",
+     "t": 1371
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\theta \\leftarrow \\theta - \\eta \\Big(\\underbrace{V_\\theta(s_t)}_\\text{prediction} - \\underbrace{\\text{sg}\\big(r_t + \\gamma V_\\theta(s_{t+1})\\big)}_\\text{target}\\Big) \\nabla_\\theta V_\\theta(s_t)$\")",
+     "t": 1382
+    },
+    {
+     "code": "text(r\"With indicator features ($V_\\theta(s) = \\theta_s$), this is:\")",
+     "t": 1394
+    },
+    {
+     "code": "text(r\"- $\\hat V(s_t) \\leftarrow \\hat V(s_t) - \\eta \\big(\\hat V(s_t) - (r_t + \\gamma \\hat V(s_{t+1}))\\big)$\")",
+     "t": 1408
+    },
+    {
+     "code": "text(\"Let's implement TD learning (with a lookup table for the values) for the flaky tram MDP:\")",
+     "t": 1425
+    },
+    {
+     "code": "set_random_seed(1)",
+     "t": 1435
+    },
+    {
+     "code": "mdp = FlakyTramMDP(num_locs=6, failure_prob=0.1)",
+     "t": 1435
+    },
+    {
+     "code": "policy = partial(walk_tram_policy, 6)",
+     "t": 1435
+    },
+    {
+     "code": "text(\"Suppose the agent walks from 1 to 2 to 3, and then takes the tram to 6:\")",
+     "t": 1435
+    },
+    {
+     "code": "rollout = Rollout(steps=[Step(action=\"walk\", prob=1, reward=-1, state=2), Step(action=\"walk\", prob=1, reward=-1, state=3), Step(action=\"tram\", prob=0.9, reward=-2, state=6)], discount=1)  # @stepover @hide",
+     "t": 1440
+    },
+    {
+     "code": "graph(draw_rollout_graph(mdp, rollout))  # @stepover",
+     "t": 1440
+    },
+    {
+     "code": "agent = TDLearning(mdp=mdp, exploration_policy=policy, epsilon=0.2, discount=1, learning_rate=0.1)  # @stepover",
+     "t": 1440
+    },
+    {
+     "code": "agent.get_action(state=1)",
+     "t": 1440,
+     "copy": 1
+    },
+    {
+     "code": "agent.incorporate_feedback(state=1, action=\"walk\", reward=-1, next_state=2, is_end=False)",
+     "t": 1537,
+     "copy": 1
+    },
+    {
+     "code": "agent.get_action(state=2)  # @stepover",
+     "t": 1771
+    },
+    {
+     "code": "agent.incorporate_feedback(state=2, action=\"walk\", reward=-1, next_state=3, is_end=False)  # @stepover",
+     "t": 1789
+    },
+    {
+     "code": "agent.get_action(state=3)  # @stepover",
+     "t": 1812
+    },
+    {
+     "code": "agent.incorporate_feedback(state=3, action=\"tram\", reward=-2, next_state=6, is_end=True)  # @stepover",
+     "t": 1819
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 1830
+    },
+    {
+     "code": "text(r\"- TD learning estimates $V_\\pi(s)$ from experience $(s_t, a_t, r_t, s_{t+1})$\")",
+     "t": 1844
+    },
+    {
+     "code": "text(\"- On-policy (estimates the value of the policy that's acting)\")",
+     "t": 1857
+    },
+    {
+     "code": "text(\"- Uses bootstrapping (target = immediate reward + estimated discounted future utility)\")",
+     "t": 1879
+    },
+    {
+     "code": "text(\"- Needs to know the MDP to act (to see where each action leads)\")",
+     "t": 1892
+    },
+    {
+     "code": "def get_action(self, state: Any) -> Any:",
+     "t": 1444
+    },
+    {
+     "code": "if np.random.random() < self.epsilon:",
+     "t": 1448
+    },
+    {
+     "code": "return self.pi(state)",
+     "t": 1459
+    },
+    {
+     "code": "def pi(self, state: Any) -> Any:",
+     "t": 1459
+    },
+    {
+     "code": "q_values = {}  # action -> Q-value  @inspect q_values",
+     "t": 1459
+    },
+    {
+     "code": "for action, successors in get_action_successors(self.mdp, state).items():",
+     "t": 1468
+    },
+    {
+     "code": "q_values[action] = sum(succ.prob * (succ.reward + self.discount * self.V[succ.state]) for succ in successors)  # @inspect q_values",
+     "t": 1482
+    },
+    {
+     "code": "action = max(q_values.keys(), key=lambda action: q_values[action])  # @inspect action",
+     "t": 1496
+    },
+    {
+     "code": "return action",
+     "t": 1507
+    },
+    {
+     "code": "def incorporate_feedback(self, state: Any, action: Any, reward: Any, next_state: Any, is_end: bool) -> None:",
+     "t": 1537
+    },
+    {
+     "code": "predicted = self.V[state]  # @inspect predicted",
+     "t": 1541
+    },
+    {
+     "code": "target = reward + self.discount * self.V[next_state]  # @inspect target",
+     "t": 1573
+    },
+    {
+     "code": "self.V[state] += self.learning_rate * (target - predicted)  # @inspect self.V",
+     "t": 1730
+    },
+    {
+     "code": "def td_learning_for_games():",
+     "t": 1916
+    },
+    {
+     "code": "text(\"TD learning works for arbitrary MDPs.\")",
+     "t": 1916
+    },
+    {
+     "code": "text(\"Now we adapt it to games:\")",
+     "t": 1927
+    },
+    {
+     "code": "text(r\"- $\\text{Succ}(s, a)$ captures the transition (deterministically)\")",
+     "t": 1927
+    },
+    {
+     "code": "text(r\"- No utility until the end of the game (all rewards are 0 except at the end)\")",
+     "t": 1927
+    },
+    {
+     "code": "text(\"- Two players: agent and opponent\")",
+     "t": 1934
+    },
+    {
+     "code": "text(r\"Both agent and opponent use the same value function $V_\\theta(s)$ (**self-play**)...\")",
+     "t": 1937
+    },
+    {
+     "code": "text(\"...but the agent maximizes and the opponent minimizes:\")",
+     "t": 1945
+    },
+    {
+     "code": "text(r\"- $\\displaystyle \\pi_\\text{agent}(s) = \\arg\\max_{a \\in \\text{Actions}(s)} V_\\theta(\\text{Succ}(s, a))$\")",
+     "t": 2008
+    },
+    {
+     "code": "text(r\"- $\\displaystyle \\pi_\\text{opp}(s) = \\arg\\min_{a \\in \\text{Actions}(s)} V_\\theta(\\text{Succ}(s, a))$\")",
+     "t": 2022
+    },
+    {
+     "code": "text(\"### Backgammon\")",
+     "t": 2035
+    },
+    {
+     "code": "text(\"Each player tries to move all their pieces off the board:\")",
+     "t": 2051
+    },
+    {
+     "code": "image(\"images/backgammon1.jpg\", width=300)",
+     "t": 2074
+    },
+    {
+     "code": "text(\"Dice determine how many places the player can move:\")",
+     "t": 2074
+    },
+    {
+     "code": "image(\"images/backgammon2.jpg\", width=300)",
+     "t": 2099
+    },
+    {
+     "code": "text(\"Other rules:\")",
+     "t": 2107
+    },
+    {
+     "code": "text(\"- If you land on a point with 1 opponent piece, that piece is moved to the bar\")",
+     "t": 2113
+    },
+    {
+     "code": "text(\"- You cannot land on a point with more than 1 opponent piece\")",
+     "t": 2124
+    },
+    {
+     "code": "text(\"Note that this game has randomness (dice).\")",
+     "t": 2138
+    },
+    {
+     "code": "text(\"Roll out the policies:\")",
+     "t": 2166
+    },
+    {
+     "code": "graph(draw_policy_chain([\"circle\", \"max\", \"circle\", \"min\", \"circle\", \"max\"], [\"π_dice\", \"π_agent\", \"π_dice\", \"π_opp\", \"π_dice\"]))  # @stepover",
+     "t": 2166
+    },
+    {
+     "code": "text(r\"We are learning $\\pi_\\text{agent}$ and $\\pi_\\text{opp}$, but $\\pi_\\text{dice}$ is fixed.\")",
+     "t": 2181
+    },
+    {
+     "code": "text(\"Let's define the parameterized value function.\")",
+     "t": 2224
+    },
+    {
+     "code": "text(r\"First, define a feature vector $\\phi(s)$ for each state $s$, for example:\")",
+     "t": 2235
+    },
+    {
+     "code": "image(\"images/backgammon-state.svg\", width=280)",
+     "t": 2245
+    },
+    {
+     "code": "text(r\"- $\\mathbf 1[\\text{number of o in column 0} = 1] = 1$\")",
+     "t": 2251
+    },
+    {
+     "code": "text(r\"- $\\text{number of o on the bar} = 1$\")",
+     "t": 2255
+    },
+    {
+     "code": "text(r\"- $\\text{fraction of o removed} = \\frac12$\")",
+     "t": 2259
+    },
+    {
+     "code": "text(r\"- $\\mathbf 1[\\text{number of x in column 1} = 1] = 1$\")",
+     "t": 2266
+    },
+    {
+     "code": "text(r\"- $\\mathbf 1[\\text{number of x in column 3} = 3] = 1$\")",
+     "t": 2276
+    },
+    {
+     "code": "text(r\"- $\\mathbf 1[\\text{it is o's turn}] = 1$\")",
+     "t": 2287
+    },
+    {
+     "code": "text(r\"Then define a linear value function $V_\\theta(s) = \\theta \\cdot \\phi(s)$...\")",
+     "t": 2296
+    },
+    {
+     "code": "text(r\"...or an MLP value function $V_\\theta(s) = \\text{MLP}_\\theta(\\phi(s))$\")",
+     "t": 2338
+    },
+    {
+     "code": "text(\"Then just apply TD learning!\")",
+     "t": 2344
+    },
+    {
+     "code": "def historical_examples():",
+     "t": 2365
+    },
+    {
+     "code": "text(\"### Checkers\")",
+     "t": 2370
+    },
+    {
+     "code": "image(\"images/checkers.jpg\", width=200)",
+     "t": 2377
+    },
+    {
+     "code": "text(\"Arthur Samuel's checkers program [1959]:\")",
+     "t": 2377
+    },
+    {
+     "code": "text(\"- Learned by playing itself repeatedly (self-play)\")",
+     "t": 2392
+    },
+    {
+     "code": "text(\"- Smart features, linear evaluation function, intermediate rewards\")",
+     "t": 2392
+    },
+    {
+     "code": "text(\"- Used alpha-beta pruning + search heuristics\")",
+     "t": 2407
+    },
+    {
+     "code": "text(\"- Reached human amateur level of play\")",
+     "t": 2416
+    },
+    {
+     "code": "text(\"- Ran on the IBM 701: 9K of memory!\")",
+     "t": 2416
+    },
+    {
+     "code": "text(\"### Backgammon\")",
+     "t": 2423,
+     "copy": 1
+    },
+    {
+     "code": "image(\"images/backgammon1.jpg\", width=200)",
+     "t": 2423
+    },
+    {
+     "code": "text(\"Gerald Tesauro's TD-Gammon [1992]:\")",
+     "t": 2423
+    },
+    {
+     "code": "text(\"- Learned weights by playing itself repeatedly (1 million times)\")",
+     "t": 2439
+    },
+    {
+     "code": "text(\"- Dumb features, neural network, no intermediate rewards\")",
+     "t": 2445
+    },
+    {
+     "code": "text(\"- Reached human expert level of play, provided new insights into openings\")",
+     "t": 2459
+    },
+    {
+     "code": "text(\"### Go\")",
+     "t": 2478
+    },
+    {
+     "code": "image(\"images/go.jpg\", width=200)",
+     "t": 2484
+    },
+    {
+     "code": "text(\"AlphaGo Zero [2017]:\")",
+     "t": 2494
+    },
+    {
+     "code": "text(\"- Learned by self-play (4.9 million games)\")",
+     "t": 2500
+    },
+    {
+     "code": "text(\"- Dumb features (stone positions), neural network, no intermediate rewards, Monte Carlo Tree Search\")",
+     "t": 2509
+    },
+    {
+     "code": "text(\"- Beat AlphaGo, which beat Lee Sedol in 2016\")",
+     "t": 2518
+    },
+    {
+     "code": "text(\"- Provided new insights into the game\")",
+     "t": 2518
+    }
+   ]
+  }
+ ]
+}

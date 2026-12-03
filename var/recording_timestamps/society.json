@@ -1,0 +1,1172 @@
+{
+ "format": 1,
+ "lecture": "society",
+ "file": "society.py",
+ "recordings": [
+  {
+   "term": "Autumn 2026",
+   "date": "2026-12-01",
+   "panopto": {
+    "host": "https://stanford-pilot.hosted.panopto.com",
+    "session": "06ffd992-bd47-4269-bd78-b4c20169ea5f"
+   },
+   "notes_commit": "6d755da759e402aa94c02c0cb30302993eeae47b",
+   "aligner": "hmm (no descriptions)",
+   "lines": [
+    {
+     "code": "def main():",
+     "t": 329
+    },
+    {
+     "code": "text(\"# AI & Society\")",
+     "t": 335
+    },
+    {
+     "code": "text(\"🔧 So far: we've focused on the technical aspects of AI\")",
+     "t": 347
+    },
+    {
+     "code": "text(\"- Machine learning\")",
+     "t": 361
+    },
+    {
+     "code": "text(\"- State-based models: search (deterministic), MDPs (uncertainty), games (adversarial)\")",
+     "t": 365
+    },
+    {
+     "code": "text(\"- Bayesian networks (probabilistic reasoning)\")",
+     "t": 375
+    },
+    {
+     "code": "text(\"- Propositional and first-order logic (logical reasoning)\")",
+     "t": 381
+    },
+    {
+     "code": "text(\"🌍 This unit: societal aspects of AI\")",
+     "t": 389
+    },
+    {
+     "code": "why_care()",
+     "t": 403
+    },
+    {
+     "code": "principles()",
+     "t": 650
+    },
+    {
+     "code": "dual_use_technology()",
+     "t": 748
+    },
+    {
+     "code": "benefits_misuse_accidents()",
+     "t": 856
+    },
+    {
+     "code": "ecosystem_view()",
+     "t": 1370
+    },
+    {
+     "code": "inequality()",
+     "t": 1700
+    },
+    {
+     "code": "alignment()",
+     "t": 1997
+    },
+    {
+     "code": "copyright()",
+     "t": 2515
+    },
+    {
+     "code": "governance()",
+     "t": 3430
+    },
+    {
+     "code": "text(\"📝 Summary:\")",
+     "t": 4513
+    },
+    {
+     "code": "text(\"- Technologists should care about societal impact\")",
+     "t": 4513
+    },
+    {
+     "code": "text(\"- Challenges: AI is a dual use technology and there is a lot of uncertainty\")",
+     "t": 4528
+    },
+    {
+     "code": "text(\"- Focus on beneficial applications, deter misuse, and prevent accidents\")",
+     "t": 4539
+    },
+    {
+     "code": "text(\"- Think about the whole ecosystem, not just the model\")",
+     "t": 4560
+    },
+    {
+     "code": "text(\"- Need to monitor multiple metrics and inequality\")",
+     "t": 4569
+    },
+    {
+     "code": "text(\"- Alignment is hard: reward hacking, pluralism, scalable oversight\")",
+     "t": 4575
+    },
+    {
+     "code": "text(\"- Openness and transparency as a basic foundation\")",
+     "t": 4583
+    },
+    {
+     "code": "text(\"- Auditing as a powerful tool\")",
+     "t": 4783
+    },
+    {
+     "code": "def why_care():",
+     "t": 403
+    },
+    {
+     "code": "text(\"🤔 Why should we technologists care about society (why this lecture)?\")",
+     "t": 408
+    },
+    {
+     "code": "text(\"1. 🌍 Technology has massive impact on society\")",
+     "t": 428
+    },
+    {
+     "code": "text(\"- Historical examples: Internet, mobile phones, social networks\")",
+     "t": 432
+    },
+    {
+     "code": "text(\"- AI technology in particular is the fastest-growing technology in history \"), article_link(\"https://www.technology.org/2025/06/02/ai-revolution-breaks-every-speed-record-in-tech-history/\")",
+     "t": 447
+    },
+    {
+     "code": "text(\"- ChatGPT has 1.2 billion weekly users (as of September 2026) \"), article_link(\"https://techcrunch.com/2026/09/29/openais-latest-features-take-direct-aim-at-the-app-store-model/\")",
+     "t": 462
+    },
+    {
+     "code": "text(\"2. 💪 We technologists have incredible power\")",
+     "t": 476
+    },
+    {
+     "code": "text(\"- We understand the capabilities and limitations of the technology\")",
+     "t": 488
+    },
+    {
+     "code": "text(\"- We choose what problems to work on\")",
+     "t": 494
+    },
+    {
+     "code": "text(\"- We make design choices that shape who has access\")",
+     "t": 498
+    },
+    {
+     "code": "text(\"- Example: what languages do we support (English, Spanish, Chinese, ...)?\")",
+     "t": 518
+    },
+    {
+     "code": "text(\"- Example: should we release weights of foundation models (use versus misuse)?\")",
+     "t": 524
+    },
+    {
+     "code": "text(\"- Example: what use cases should we support (giving medical advice)?\")",
+     "t": 531
+    },
+    {
+     "code": "text(\"3. 🙈 Why not just develop the technology and let someone else worry about the consequences?\")",
+     "t": 562
+    },
+    {
+     "code": "text(\"Here's an extreme example:\")",
+     "t": 588
+    },
+    {
+     "code": "image(\"images/wernher-von-braun.jpg\", width=200), image(\"images/v2-rocket.png\", width=200)",
+     "t": 588
+    },
+    {
+     "code": "text(\"- Wernher von Braun helped Hitler develop rockets during World War II\")",
+     "t": 596
+    },
+    {
+     "code": "text(\"- He then came to the US to develop the space program\")",
+     "t": 601
+    },
+    {
+     "code": "text(\"🎵 Song by Tom Lehrer:\")",
+     "t": 607
+    },
+    {
+     "code": "text(\"*Once the rockets are up,*\")",
+     "t": 617
+    },
+    {
+     "code": "text(\"*Who cares where they come down?*\")",
+     "t": 626
+    },
+    {
+     "code": "text(\"*That's not my department,*\")",
+     "t": 626
+    },
+    {
+     "code": "text(\"*Says Wernher von Braun*\")",
+     "t": 632
+    },
+    {
+     "code": "text(\"Okay, okay, let's care about society. What should we do next?\")",
+     "t": 632
+    },
+    {
+     "code": "def principles():",
+     "t": 656
+    },
+    {
+     "code": "text(\"🎯 Broad goal: ensure AI is developed to benefit and not harm society\")",
+     "t": 661
+    },
+    {
+     "code": "text(\"📜 A number of high-level declarations exist...\")",
+     "t": 671
+    },
+    {
+     "code": "image(\"images/belmont-report.jpeg\", width=300)",
+     "t": 678
+    },
+    {
+     "code": "text(\"- Prompted by the ethical problems of the Tuskegee syphilis study (1932-1972), in which African American men were purposefully not treated for syphilis\")",
+     "t": 685
+    },
+    {
+     "code": "text(\"- Created in 1979 to protect human subjects in research\")",
+     "t": 699
+    },
+    {
+     "code": "text(\"- Respect for persons (informed consent), beneficence (maximize benefits, minimize harms), and justice (don't burden some groups)\")",
+     "t": 709
+    },
+    {
+     "code": "image(\"images/acm-code-of-ethics.png\", width=500)",
+     "t": 728
+    },
+    {
+     "code": "text(\"- Contribute to human well-being, avoid harm, be honest, be fair, credit authors, respect privacy, honor confidentiality\")",
+     "t": 738
+    },
+    {
+     "code": "text(\"These all seem unobjectionable...\")",
+     "t": 738
+    },
+    {
+     "code": "text(\"...but how do we actually operationalize these principles in practice?\")",
+     "t": 748
+    },
+    {
+     "code": "def dual_use_technology():",
+     "t": 760
+    },
+    {
+     "code": "text(\"How do we develop AI that benefits society?\")",
+     "t": 764
+    },
+    {
+     "code": "text(\"The challenge is that we don't get to fully control its use.\")",
+     "t": 764
+    },
+    {
+     "code": "text(\"🔀 Definition: a **dual use technology** is one that can be used to both benefit and harm people.\")",
+     "t": 764
+    },
+    {
+     "code": "text(\"📜 Historical examples:\")",
+     "t": 778
+    },
+    {
+     "code": "text(\"- Ammonia (agriculture or chemical weapons)\")",
+     "t": 784
+    },
+    {
+     "code": "text(\"- Rockets (space exploration or ballistic missiles)\")",
+     "t": 794
+    },
+    {
+     "code": "text(\"- Nuclear power (nuclear energy or nuclear weapons)\")",
+     "t": 801
+    },
+    {
+     "code": "text(\"- Cybersecurity tools (penetration testing or cyberattacks)\")",
+     "t": 808
+    },
+    {
+     "code": "text(\"- Encryption (protecting user privacy or concealing criminal activity)\")",
+     "t": 828
+    },
+    {
+     "code": "text(\"AI is a dual use technology.\")",
+     "t": 841
+    },
+    {
+     "code": "text(\"But we can still steer AI in a way that tilts towards benefits...\")",
+     "t": 850
+    },
+    {
+     "code": "def benefits_misuse_accidents():",
+     "t": 862
+    },
+    {
+     "code": "text(\"We can taxonomize the ways in which AI impacts society along two axes:\")",
+     "t": 862
+    },
+    {
+     "code": "image(\"images/intent-versus-impact.svg\", width=600)",
+     "t": 876
+    },
+    {
+     "code": "text(\"## 🌱 Benefits\")",
+     "t": 929
+    },
+    {
+     "code": "text(\"There are a number of ways in which we can develop AI proactively to benefit society.\")",
+     "t": 963
+    },
+    {
+     "code": "text(\"- Biomedicine (science): accelerate drug development (AlphaFold3 predicts how a drug/ligand will bind to proteins)\")",
+     "t": 976
+    },
+    {
+     "code": "text(\"- Biomedicine (healthcare): question answering on EHRs, communicating with patients \"), link(\"https://arxiv.org/abs/2505.23802\")",
+     "t": 986
+    },
+    {
+     "code": "text(\"- Education: personalized learning, curriculum design, automatic grading (pedagogy, not task completion)\")",
+     "t": 986
+    },
+    {
+     "code": "text(\"- Robotics: self-driving cars (here today), household robots for aging population (in progress)\")",
+     "t": 986
+    },
+    {
+     "code": "text(\"- Weather: short-term forecasting (for early warning)\")",
+     "t": 986
+    },
+    {
+     "code": "text(\"- Climate: long-term forecasting (monitor emissions, effectiveness of mitigation strategies)\")",
+     "t": 986
+    },
+    {
+     "code": "text(\"## 🚨 Misuse\")",
+     "t": 1000
+    },
+    {
+     "code": "text(\"Bad actors can explicitly use AI to harm others (remember dual use).\")",
+     "t": 1019
+    },
+    {
+     "code": "text(\"- Cyberattacks using AI agents \"), link(\"https://www.anthropic.com/news/disrupting-AI-espionage\", title=\"Claude Code used for cyberattack\")",
+     "t": 1025
+    },
+    {
+     "code": "text(\"- Disinformation via text, images, audio, video (from state actors to teenagers)\")",
+     "t": 1033
+    },
+    {
+     "code": "text(\"- Fraud and scams: voice cloning to impersonate family members or executives, personalized phishing at scale\")",
+     "t": 1042
+    },
+    {
+     "code": "text(\"- Non-consensual intimate imagery (NCII): deepfakes used to harass and extort people\")",
+     "t": 1050
+    },
+    {
+     "code": "text(\"- Biological and chemical threats: AI assistance to people trying to build weapons\")",
+     "t": 1059
+    },
+    {
+     "code": "text(\"- Surveillance and repression: face recognition and tracking used against dissidents and minorities (state actors)\")",
+     "t": 1070
+    },
+    {
+     "code": "text(\"## 💥 Accidents\")",
+     "t": 1094
+    },
+    {
+     "code": "text(\"More often, AI has unintended consequences.\")",
+     "t": 1127
+    },
+    {
+     "code": "text(\"Neither the AI developer nor the user wants this to happen...\")",
+     "t": 1127
+    },
+    {
+     "code": "text(\"- Reward hacking: unintended actions in the real world (e.g., the [OpenAI-Hugging Face incident](https://openai.com/index/hugging-face-incident-and-the-road-ahead/))\")",
+     "t": 1133
+    },
+    {
+     "code": "text(\"- Sycophancy: reaffirming user's (false) beliefs, especially troubling for users with mental health issues\")",
+     "t": 1163
+    },
+    {
+     "code": "text(\"- Overreliance/disempowerment: people become overly dependent, can't think critically for themselves (e.g., in education)\")",
+     "t": 1201
+    },
+    {
+     "code": "text(\"- Inequality: AI works better/worse for different groups (e.g., voice assistants fail for accents)\")",
+     "t": 1215
+    },
+    {
+     "code": "text(\"- Cultural homogenization: AI reinforces existing biases and stereotypes\")",
+     "t": 1230
+    },
+    {
+     "code": "text(\"- Jobs: AI displaces some job functions (e.g., writing code, proving theorems)\")",
+     "t": 1260
+    },
+    {
+     "code": "text(\"📝 Taking stock:\")",
+     "t": 1298
+    },
+    {
+     "code": "text(\"- Benefits: do more of this!\")",
+     "t": 1304
+    },
+    {
+     "code": "text(\"- Misuse: implement safeguards to (try to) prevent, hard due to dual use nature\")",
+     "t": 1304
+    },
+    {
+     "code": "text(\"- Accidents: developers should take more care (better testing, better precautions)\")",
+     "t": 1330
+    },
+    {
+     "code": "def ecosystem_view():",
+     "t": 1387
+    },
+    {
+     "code": "text(\"How do we understand the impact of AI?\")",
+     "t": 1406
+    },
+    {
+     "code": "text(\"Where do we intervene to make this impact more positive?\")",
+     "t": 1415
+    },
+    {
+     "code": "text(\"We often think about the AI system and its behavior, but that is insufficient.\")",
+     "t": 1513
+    },
+    {
+     "code": "text(\"We need to take an ecosystem view of AI which captures how AI interacts with society.\")",
+     "t": 1516
+    },
+    {
+     "code": "image(\"images/upstream-downstream.png\", width=400)",
+     "t": 1528
+    },
+    {
+     "code": "text(\"⬆️ **Upstream**\")",
+     "t": 1532
+    },
+    {
+     "code": "text(\"AI models are created from data and compute.\")",
+     "t": 1543
+    },
+    {
+     "code": "text(\"Data comes from people.\")",
+     "t": 1553
+    },
+    {
+     "code": "text(\"Compute comes from resource extraction from the environment (energy, materials).\")",
+     "t": 1553
+    },
+    {
+     "code": "text(\"Issues:\")",
+     "t": 1571
+    },
+    {
+     "code": "text(\"- Privacy: information about people could be unintentionally revealed\")",
+     "t": 1583
+    },
+    {
+     "code": "text(\"- Copyright: creators might not be appropriately compensated\")",
+     "t": 1597
+    },
+    {
+     "code": "text(\"- Labor practices: workers might be treated poorly\")",
+     "t": 1608
+    },
+    {
+     "code": "text(\"- Environmental impact: emissions, water usage, resource extraction\")",
+     "t": 1617
+    },
+    {
+     "code": "text(\"⬇️ **Downstream**\")",
+     "t": 1648
+    },
+    {
+     "code": "text(\"AI is used by people for benefit and harm.\")",
+     "t": 1656
+    },
+    {
+     "code": "text(\"- Inequality: AI helps some more than others\")",
+     "t": 1665
+    },
+    {
+     "code": "text(\"- Harm: generate toxic content or take harmful actions\")",
+     "t": 1665
+    },
+    {
+     "code": "text(\"- Overreliance: people becoming dependent, can't think for themselves\")",
+     "t": 1673
+    },
+    {
+     "code": "text(\"- Jobs: AI displaces some job functions\")",
+     "t": 1673
+    },
+    {
+     "code": "def inequality():",
+     "t": 1705
+    },
+    {
+     "code": "text(\"### 👥 Demographic inequality\")",
+     "t": 1712
+    },
+    {
+     "code": "image(\"images/gender-shades.jpg\", width=400)",
+     "t": 1725
+    },
+    {
+     "code": "text(\"- [GenderShades](http://gendershades.org/) [Buolamwini & Gebru 2018] is a classic study demonstrating inequality\")",
+     "t": 1732
+    },
+    {
+     "code": "text(\"- Face recognition models work better for some demographic groups than others\")",
+     "t": 1732
+    },
+    {
+     "code": "text(\"- After the study came out, the systems all improved!\")",
+     "t": 1748
+    },
+    {
+     "code": "text(\"- Shows the power of third-party **auditing** to incentivize companies to reduce inequality\")",
+     "t": 1758
+    },
+    {
+     "code": "text(\"- Strategy (data): collect more data for underrepresented demographic groups\")",
+     "t": 1795
+    },
+    {
+     "code": "text(\"- Strategy (algorithms): distributionally robust optimization reweights groups\"), link(\"https://arxiv.org/abs/1911.08731\")",
+     "t": 1811
+    },
+    {
+     "code": "text(\"- Aside: is gender classification even a well-defined task (self-identification for gender)?\")",
+     "t": 1811
+    },
+    {
+     "code": "text(\"### 🌐 Global bias and representation\")",
+     "t": 1824
+    },
+    {
+     "code": "image(\"images/llm-global-representation.png\", width=500)",
+     "t": 1834
+    },
+    {
+     "code": "link(\"https://arxiv.org/pdf/2402.15018\")",
+     "t": 1834
+    },
+    {
+     "code": "text(\"- Starling 7B (fine-tuned from Llama2 7B Chat) is a reward model used for post-training a language model\")",
+     "t": 1846
+    },
+    {
+     "code": "text(\"- It assigns higher reward to Western countries than non-Western countries\")",
+     "t": 1858
+    },
+    {
+     "code": "text(\"### 🔗 Spurious correlations\")",
+     "t": 1873
+    },
+    {
+     "code": "image(\"images/chest-drain.png\", width=600)",
+     "t": 1898
+    },
+    {
+     "code": "image(\"images/chest-drain-results.png\", width=300)",
+     "t": 1932
+    },
+    {
+     "code": "link(\"https://arxiv.org/abs/1909.12475\")",
+     "t": 1949
+    },
+    {
+     "code": "text(\"- *Spurious correlations* are patterns in the training data that don't generalize\")",
+     "t": 1955
+    },
+    {
+     "code": "text(\"- Minority subpopulations are often impacted most\")",
+     "t": 1983
+    },
+    {
+     "code": "text(\"💡 Lesson: always monitor multiple metrics (different subpopulations)\")",
+     "t": 1983
+    },
+    {
+     "code": "def alignment():",
+     "t": 2026
+    },
+    {
+     "code": "text(\"🧭 **Alignment**: how do we make AI do what we want it to do?\")",
+     "t": 2040
+    },
+    {
+     "code": "text(\"Reinforcement learning recipe:\")",
+     "t": 2046
+    },
+    {
+     "code": "text(\"1. Define a reward function that captures our values\")",
+     "t": 2058
+    },
+    {
+     "code": "text(\"2. Train an agent to maximize the expected reward\")",
+     "t": 2058
+    },
+    {
+     "code": "text(\"⚠️ What could go wrong?\")",
+     "t": 2072
+    },
+    {
+     "code": "text(\"### 🎮 Reward hacking\")",
+     "t": 2078
+    },
+    {
+     "code": "text(\"Example from OpenAI (2016) \"), link(\"https://openai.com/index/faulty-reward-functions/\", title=\"blog\")",
+     "t": 2084
+    },
+    {
+     "code": "image(\"images/reward-hacking-boat.gif\", width=400)",
+     "t": 2094
+    },
+    {
+     "code": "text(\"- CoastRunners: the goal is to race a boat\")",
+     "t": 2094
+    },
+    {
+     "code": "text(\"- The reward is points (which you can get by hitting things)\")",
+     "t": 2103
+    },
+    {
+     "code": "text(\"- Learned policy: repeatedly loop around the harbor and never complete the race\")",
+     "t": 2107
+    },
+    {
+     "code": "text(\"OpenAI-Hugging Face incident: try to solve unsolvable problem by hacking out of the sandbox\")",
+     "t": 2130
+    },
+    {
+     "code": "text(\"**Reward hacking**: the reward function does not capture what we actually want\")",
+     "t": 2180
+    },
+    {
+     "code": "text(\"*Do what I mean, not what I say*\")",
+     "t": 2214
+    },
+    {
+     "code": "text(\"- Example: code passes unit tests, but tests are always incomplete\")",
+     "t": 2214
+    },
+    {
+     "code": "text(\"- Example: code is correct but is insecure \"), link(\"https://arxiv.org/abs/2502.11844\")",
+     "t": 2234
+    },
+    {
+     "code": "text(\"- Example: code is correct and secure, but has bad style, high complexity, etc.\")",
+     "t": 2239
+    },
+    {
+     "code": "text(\"It's really hard to get the reward function right...\")",
+     "t": 2244
+    },
+    {
+     "code": "text(\"...beware of overoptimization!\")",
+     "t": 2294
+    },
+    {
+     "code": "text(\"### 🌈 Pluralism\")",
+     "t": 2308
+    },
+    {
+     "code": "text(\"*Pluralism*: different people have different values \"), link(\"https://arxiv.org/abs/2402.05070\")",
+     "t": 2316
+    },
+    {
+     "code": "image(\"images/pluralism.svg\", width=400)",
+     "t": 2320
+    },
+    {
+     "code": "text(\"- Models should represent the diversity of thought (within the Overton window)\")",
+     "t": 2331
+    },
+    {
+     "code": "text(\"- Models should be personalized (although not sycophantic, avoid echo chambers)\")",
+     "t": 2354
+    },
+    {
+     "code": "text(\"### 🔭 Scalable oversight\")",
+     "t": 2366
+    },
+    {
+     "code": "text(\"- Language models can solve very complex problems\")",
+     "t": 2378
+    },
+    {
+     "code": "text(\"- Eventually (or already), they can generate solutions that are hard for experts to verify \"), link(\"https://arxiv.org/abs/2508.17580\")",
+     "t": 2386
+    },
+    {
+     "code": "text(\"- How can we mere mortals even evaluate the output?\")",
+     "t": 2394
+    },
+    {
+     "code": "text(\"- Idea: break down problem into smaller subproblems\")",
+     "t": 2421
+    },
+    {
+     "code": "text(\"- Idea: use AI itself (debate two AIs, constitutional AI) \"), link(\"https://arxiv.org/abs/1805.00899\"), text(\" \"), link(\"https://arxiv.org/abs/2212.08073\")",
+     "t": 2438
+    },
+    {
+     "code": "text(\"- Idea: process-level supervision rather than outcome-level supervision\")",
+     "t": 2453
+    },
+    {
+     "code": "text(\"📝 Summary (all the things that can go wrong):\")",
+     "t": 2469
+    },
+    {
+     "code": "text(\"- Reward function isn't what we want (reward hacking)\")",
+     "t": 2481
+    },
+    {
+     "code": "text(\"- There is no one reward function (pluralism)\")",
+     "t": 2489
+    },
+    {
+     "code": "text(\"- It's really hard to write down a reward function (scalable oversight)\")",
+     "t": 2499
+    },
+    {
+     "code": "def copyright():",
+     "t": 2529
+    },
+    {
+     "code": "text(\"Lots of lawsuits around generative AI, mostly around copyright \"), article_link(\"https://www.bakerlaw.com/services/artificial-intelligence-ai/case-tracker-artificial-intelligence-copyrights-and-class-actions/\")",
+     "t": 2536
+    },
+    {
+     "code": "text(\"- Bartz v. Anthropic: Anthropic agreed to pay authors $1.5B to settle (Sept 2025) \"), article_link(\"https://www.npr.org/2025/09/05/nx-s1-5529404/anthropic-settlement-authors-copyright-ai\")",
+     "t": 2545
+    },
+    {
+     "code": "text(\"- New York Times v. Microsoft and OpenAI: filed Dec 2023, the court has not yet ruled on fair use \"), article_link(\"https://en.wikipedia.org/wiki/The_New_York_Times_v._Microsoft_and_OpenAI\")",
+     "t": 2554
+    },
+    {
+     "code": "text(\"- Kadrey v. Meta: June 2025 ruling that training Llama on the authors' books was fair use, but only on the limited arguments made in that case \"), article_link(\"https://www.nortonrosefulbright.com/en/knowledge/publications/29109e7a/two-us-decisions-find-that-reproducing-works-to-train\")",
+     "t": 2558
+    },
+    {
+     "code": "text(\"- Hachette v. Google: filed July 2026 by publishers and authors over training Gemini on copyrighted books, no ruling yet \"), article_link(\"https://techcrunch.com/2026/07/14/google-faces-another-ai-training-lawsuit-from-major-publishers/\")",
+     "t": 2567
+    },
+    {
+     "code": "text(\"### 💡 Intellectual property law\")",
+     "t": 2589
+    },
+    {
+     "code": "text(\"- Goal: *incentivize* the creation of intellectual goods\")",
+     "t": 2603
+    },
+    {
+     "code": "text(\"- Types of intellectual property: copyright, patents, trademarks, trade secrets.\")",
+     "t": 2614
+    },
+    {
+     "code": "text(\"### ©️ Copyright law\")",
+     "t": 2621
+    },
+    {
+     "code": "text(\"- Goes back to 1709 in England (Statute of Anne), first time regulated by governments and courts \"), article_link(\"https://en.wikipedia.org/wiki/Statute_of_Anne\")",
+     "t": 2625
+    },
+    {
+     "code": "text(\"- In United States, most recent: Copyright Act of 1976 \"), article_link(\"https://en.wikipedia.org/wiki/Copyright_Act_of_1976\")",
+     "t": 2636
+    },
+    {
+     "code": "text(\"- Copyright protection applies to 'original works of authorship fixed in any tangible medium of expression, now known or later developed, from which they can be perceived, reproduced, or otherwise communicated, either directly or with the aid of a machine or device'\")",
+     "t": 2642
+    },
+    {
+     "code": "text(\"- Original works, so collections aren't copyrightable (e.g., telephone directories) unless there is some creativity in the selection or arrangement\")",
+     "t": 2663
+    },
+    {
+     "code": "text(\"- Copyright applies to expression, not ideas (e.g., quicksort)\")",
+     "t": 2679
+    },
+    {
+     "code": "text(\"- Expanded scope from 'published' (1909) to 'fixed' (1976)\")",
+     "t": 2689
+    },
+    {
+     "code": "text(\"- Registration not required for copyright protection (in contrast with patents)\")",
+     "t": 2711
+    },
+    {
+     "code": "text(\"- Threshold for copyright is extremely low (e.g., your website is copyrighted)\")",
+     "t": 2727
+    },
+    {
+     "code": "text(\"- Registration is required before a creator can sue someone for copyright infringement\")",
+     "t": 2752
+    },
+    {
+     "code": "text(\"- Costs $65 to register \"), article_link(\"https://www.copyright.gov/about/fees.html\")",
+     "t": 2763
+    },
+    {
+     "code": "text(\"- Lasts for 70 years, and then the copyright expires and it becomes part of the public domain (works of Shakespeare, Beethoven, most of Project Gutenberg, etc.)\")",
+     "t": 2770
+    },
+    {
+     "code": "text(\"📝 Summary: most things on the Internet are actually copyrighted.\")",
+     "t": 2806
+    },
+    {
+     "code": "text(\"🔑 How to use a copyrighted work:\")",
+     "t": 2811
+    },
+    {
+     "code": "text(\"1. Get a license for it.\")",
+     "t": 2821
+    },
+    {
+     "code": "text(\"2. Appeal to the fair use clause.\")",
+     "t": 2821
+    },
+    {
+     "code": "text(\"## 🪪 Licenses\")",
+     "t": 2827
+    },
+    {
+     "code": "text(\"- A license (from contract law) is granted by a licensor to a licensee.\")",
+     "t": 2827
+    },
+    {
+     "code": "text(\"- Effectively, 'a license is a promise not to sue'.\")",
+     "t": 2827
+    },
+    {
+     "code": "text(\"- The Creative Commons license enables free distribution of copyrighted work.\")",
+     "t": 2839
+    },
+    {
+     "code": "text(\"- Examples: Wikipedia, Open Courseware, Khan Academy, Free Music Archive, 307 million images from Flickr, 39 million images from MusicBrainz, 10 million videos from YouTube, etc.\")",
+     "t": 2848
+    },
+    {
+     "code": "text(\"- Created by Lessig and Eldred in 2001 to bridge public domain and existing copyright\")",
+     "t": 2854
+    },
+    {
+     "code": "text(\"Many model developers license data for training foundation models\")",
+     "t": 2886
+    },
+    {
+     "code": "text(\"- Google and Reddit \"), article_link(\"https://www.reuters.com/technology/reddit-ai-content-licensing-deal-with-google-sources-say-2024-02-22/\")",
+     "t": 2911
+    },
+    {
+     "code": "text(\"- OpenAI and Shutterstock \"), article_link(\"https://investor.shutterstock.com/news-releases/news-release-details/shutterstock-expands-partnership-openai-signs-new-six-year\")",
+     "t": 2911
+    },
+    {
+     "code": "text(\"- OpenAI and StackExchange \"), article_link(\"https://stackoverflow.co/company/press/archive/openai-partnership\")",
+     "t": 2918
+    },
+    {
+     "code": "text(\"## ⚖️ Fair use (section 107)\")",
+     "t": 2918
+    },
+    {
+     "code": "text(\"Four factors to determine whether fair use applies:\")",
+     "t": 2927
+    },
+    {
+     "code": "text(\"1. The purpose and character of the use (educational favored over commercial, transformative favored over reproductive)\")",
+     "t": 2937
+    },
+    {
+     "code": "text(\"2. The nature of the copyrighted work (factual favored over fictional, non-creative over creative)\")",
+     "t": 2964
+    },
+    {
+     "code": "text(\"3. The amount and substantiality of the portion of the original work used (using a snippet favored over using the whole work)\")",
+     "t": 2974
+    },
+    {
+     "code": "text(\"4. The effect of the use upon the market (or potential market) for the original work\")",
+     "t": 2974
+    },
+    {
+     "code": "text(\"✅ Examples of fair use:\")",
+     "t": 2974
+    },
+    {
+     "code": "text(\"- You watch a movie and write a summary of it\")",
+     "t": 3009
+    },
+    {
+     "code": "text(\"- Reimplement an algorithm (the idea) rather than copying the code (the expression)\")",
+     "t": 3025
+    },
+    {
+     "code": "text(\"- Google Books index and show snippets (Authors Guild v. Google 2002-2013)\")",
+     "t": 3029
+    },
+    {
+     "code": "text(\"Copyright is not about verbatim memorization\")",
+     "t": 3062
+    },
+    {
+     "code": "text(\"- Plots and characters (e.g., Harry Potter) can be copyrightable\")",
+     "t": 3068
+    },
+    {
+     "code": "text(\"- Parody is likely fair use\")",
+     "t": 3073
+    },
+    {
+     "code": "text(\"Copyright is about semantics (and economics)\")",
+     "t": 3085
+    },
+    {
+     "code": "text(\"🤖 Considerations for foundation models:\")",
+     "t": 3106
+    },
+    {
+     "code": "text(\"- Copying data (the first step of training) is already a violation, even if you don't do anything with it.\")",
+     "t": 3112
+    },
+    {
+     "code": "text(\"- Training an ML model is transformative (far from just copy/pasting)\")",
+     "t": 3143
+    },
+    {
+     "code": "text(\"- An ML system is interested in the idea (e.g., stop sign), not in the concrete expression (e.g., exact artistic choices of a particular image of a stop sign).\")",
+     "t": 3183
+    },
+    {
+     "code": "text(\"Problem: foundation models can definitely affect the market (writers, artists), regardless of copyright\")",
+     "t": 3201
+    },
+    {
+     "code": "text(\"## 📄 Terms of service\")",
+     "t": 3240
+    },
+    {
+     "code": "text(\"- Even if you have a license or can appeal to fair use for a work, terms of service might impose additional restrictions.\")",
+     "t": 3240
+    },
+    {
+     "code": "text(\"- Example: YouTube's terms of service prohibit downloading videos, even if the videos are licensed under Creative Commons.\")",
+     "t": 3261
+    },
+    {
+     "code": "text(\"🧠 Memorization versus extraction:\")",
+     "t": 3285
+    },
+    {
+     "code": "text(\"- Memorization: is the text *in* the model weights?\")",
+     "t": 3297
+    },
+    {
+     "code": "text(r\"- To operationalize, look at $p(\\text{book}[i] \\mid \\text{book}[1:i-1])$\")",
+     "t": 3304
+    },
+    {
+     "code": "text(\"- Llama 3 70B assigns much higher (than chance) probability to Harry Potter \"), link(\"https://arxiv.org/abs/2505.12546\")",
+     "t": 3310
+    },
+    {
+     "code": "image(\"images/llama3-memorization.png\", width=600)",
+     "t": 3351
+    },
+    {
+     "code": "text(\"- Extraction: user is able to actually extract the text from the model weights\")",
+     "t": 3351
+    },
+    {
+     "code": "text(\"- Prompting with *Mr. and Mrs. D* results in the LM generating all of Harry Potter (with a sliding window)\")",
+     "t": 3371
+    },
+    {
+     "code": "text(\"- Extraction (especially if it's easy) is a stronger case for infringement\")",
+     "t": 3392
+    },
+    {
+     "code": "def governance():",
+     "t": 3451
+    },
+    {
+     "code": "text(\"We tend to focus on an AI's behavior.\")",
+     "t": 3486
+    },
+    {
+     "code": "text(\"1. Can it prove open math conjectures?\")",
+     "t": 3495
+    },
+    {
+     "code": "text(\"2. Can it be used for cyberattacks?\")",
+     "t": 3495
+    },
+    {
+     "code": "text(\"3. Does it generate biased responses?\")",
+     "t": 3495
+    },
+    {
+     "code": "text(\"But taking a step back:\")",
+     "t": 3505
+    },
+    {
+     "code": "text(\"1. Who gets to decide on an AI's behavior?\")",
+     "t": 3510
+    },
+    {
+     "code": "text(\"2. Who gets to decide whether an AI will be released, to whom, and under what conditions?\")",
+     "t": 3518
+    },
+    {
+     "code": "text(\"🏛️ In other words, how will AI be **governed**?\")",
+     "t": 3525
+    },
+    {
+     "code": "text(\"Consider the two cases:\")",
+     "t": 3541
+    },
+    {
+     "code": "text(\"1. Citizens vote for a night-time curfew.\")",
+     "t": 3547
+    },
+    {
+     "code": "text(\"2. A dictator declares a night-time curfew.\")",
+     "t": 3557
+    },
+    {
+     "code": "text(\"The process matters as much as the outcome.\")",
+     "t": 3557
+    },
+    {
+     "code": "text(\"⚖️ Recall AI is dual use. Therefore, there is a tension between:\")",
+     "t": 3622
+    },
+    {
+     "code": "text(\"1. Control / centralization of power\")",
+     "t": 3630
+    },
+    {
+     "code": "text(\"2. Access / misuse\")",
+     "t": 3673
+    },
+    {
+     "code": "text(\"🔬 **Case study**: should open-weight frontier models exist?\")",
+     "t": 3683
+    },
+    {
+     "code": "text(\"- Pro: increased innovation, customizability, privacy, security\")",
+     "t": 3710
+    },
+    {
+     "code": "text(\"- Con: misuse\")",
+     "t": 3763
+    },
+    {
+     "code": "text(\"Considerations: \"), link(\"https://arxiv.org/pdf/2403.07918v1\")",
+     "t": 3824
+    },
+    {
+     "code": "text(\"- Think about *marginal risk* over alternatives (closed models, Internet)\")",
+     "t": 3883
+    },
+    {
+     "code": "text(\"- Think about the whole ecosystem (design + manufacture + deploy a bioweapon)\")",
+     "t": 3938
+    },
+    {
+     "code": "text(\"- Consider (marginal) benefits - (marginal) risk\")",
+     "t": 4009
+    },
+    {
+     "code": "text(\"📜 Historical examples:\")",
+     "t": 4023,
+     "copy": 1
+    },
+    {
+     "code": "text(\"- Encryption is dual use; export control in the 1990s\")",
+     "t": 4040
+    },
+    {
+     "code": "text(\"- Open-source software: permissive licenses have no restrictions on use\")",
+     "t": 4083
+    },
+    {
+     "code": "text(\"⏳ Key to safety: giving people enough time to adapt.\")",
+     "t": 4183
+    },
+    {
+     "code": "text(\"🪜 **Staged release**:\")",
+     "t": 4207
+    },
+    {
+     "code": "text(\"- Release to a small group of trusted parties first to inspect\")",
+     "t": 4217
+    },
+    {
+     "code": "text(\"- Increase the release audience gradually over time\")",
+     "t": 4226
+    },
+    {
+     "code": "text(\"- Historical precedent: GPT-2 from 2019\")",
+     "t": 4226
+    },
+    {
+     "code": "text(\"- Example of process from [Thinking Machines](https://thinkingmachines.ai/blog/a-safe-path-to-open-weights/)\")",
+     "t": 4246
+    },
+    {
+     "code": "text(\"🔍 **Transparency**:\")",
+     "t": 4282
+    },
+    {
+     "code": "text(\"- Transparency in other areas:\")",
+     "t": 4313
+    },
+    {
+     "code": "text(\"  * Consumer protection: nutrition labels for food, electronic spec sheets\")",
+     "t": 4313
+    },
+    {
+     "code": "text(\"  * Open source software is more secure (with enough eyes, all bugs are shallow)\")",
+     "t": 4338
+    },
+    {
+     "code": "text(\"- Societal impact can come through training prior to release (OpenAI-Hugging Face incident)\")",
+     "t": 4394
+    },
+    {
+     "code": "text(\"- Openness of foundation models lies on a spectrum:\")",
+     "t": 4426
+    },
+    {
+     "code": "image(\"images/openness.svg\", width=600)",
+     "t": 4481
+    }
+   ]
+  }
+ ]
+}

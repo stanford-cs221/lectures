@@ -1,0 +1,1441 @@
+{
+ "format": 1,
+ "lecture": "gibbs_sampling",
+ "file": "gibbs_sampling.py",
+ "recordings": [
+  {
+   "term": "Autumn 2026",
+   "date": "2026-11-10",
+   "panopto": {
+    "host": "https://stanford-pilot.hosted.panopto.com",
+    "session": "8abf0968-dedd-4834-b2e6-b4c20169e979"
+   },
+   "notes_commit": "e1430afed63a8dd04a1570a4391dc1795dc24cec",
+   "aligner": "hmm (no descriptions)",
+   "lines": [
+    {
+     "code": "def main():",
+     "t": 212
+    },
+    {
+     "code": "text(\"# Gibbs sampling\")",
+     "t": 212
+    },
+    {
+     "code": "text(\"Last unit: Bayesian networks, exact probabilistic inference, rejection sampling\")",
+     "t": 212
+    },
+    {
+     "code": "text(\"This unit: faster probabilistic inference (Gibbs sampling) + conditional independence\")",
+     "t": 216
+    },
+    {
+     "code": "review_bayesian_networks()",
+     "t": 216
+    },
+    {
+     "code": "introduce_gibbs_sampling()",
+     "t": 1328
+    },
+    {
+     "code": "introduce_conditional_independence()",
+     "t": 4241
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 5191
+    },
+    {
+     "code": "text(\"- Exact probabilistic inference: form the joint distribution, then select, marginalize, and normalize (einsum)\")",
+     "t": 5267
+    },
+    {
+     "code": "text(\"- Approximate probabilistic inference: rejection sampling, Gibbs sampling\")",
+     "t": 5304
+    },
+    {
+     "code": "text(\"- Markov blanket: what a variable's conditional distribution depends on\")",
+     "t": 5317
+    },
+    {
+     "code": "text(\"- Conditional independence: read off from the graph structure\")",
+     "t": 5322
+    },
+    {
+     "code": "text(\"Next unit: learning the parameters of Bayesian networks\")",
+     "t": 5332
+    },
+    {
+     "code": "def review_bayesian_networks():",
+     "t": 253
+    },
+    {
+     "code": "text(\"📊 **Joint distribution**: like a database that specifies how the world works\")",
+     "t": 288
+    },
+    {
+     "code": "text(r\"1. Define a set of random variables $X = (X_1, \\dots, X_n)$\")",
+     "t": 311
+    },
+    {
+     "code": "text(r\"  * Example: Burglary $B$, Earthquake $E$, Alarm $A$\")",
+     "t": 338
+    },
+    {
+     "code": "text(\"2. Define a directed acyclic graph (DAG) over the variables\")",
+     "t": 338
+    },
+    {
+     "code": "graph(draw_alarm_net())  # @stepover",
+     "t": 344
+    },
+    {
+     "code": "text(r\"3. For each variable, define a local conditional distribution $p(x_i \\mid x_{\\text{Parents}(i)})$\")",
+     "t": 353
+    },
+    {
+     "code": "text(r\"  * Example: $p(b)$, $p(e)$, $p(a \\mid b, e)$\")",
+     "t": 374
+    },
+    {
+     "code": "p_b = prob_table(\"B\", [0.95, 0.05], local=True, render=True)  # p(b) @stepover @hide",
+     "t": 380
+    },
+    {
+     "code": "p_e = prob_table(\"E\", [0.95, 0.05], local=True, render=True)  # p(e) @stepover @hide",
+     "t": 386
+    },
+    {
+     "code": "p_a_given_be = prob_table(\"A | B E\", lambda b, e, a: a == (b or e), shape=(2, 2, 2), local=True, render=True)  # p(a | b, e) @stepover @hide",
+     "t": 395
+    },
+    {
+     "code": "graph(draw_alarm_net(tables={\"B\": p_b, \"E\": p_e, \"A\": p_a_given_be}))  # @stepover",
+     "t": 399
+    },
+    {
+     "code": "text(\"4. Define the joint distribution:\")",
+     "t": 407
+    },
+    {
+     "code": "text(r\"$\\displaystyle P(X_1 = x_1, \\dots, X_n = x_n) = \\prod_{i=1}^n p(x_i \\mid x_{\\text{Parents}(i)})$\")",
+     "t": 426
+    },
+    {
+     "code": "text(r\"  * Example: $P(B = b, E = e, A = a) = p(b) \\, p(e) \\, p(a \\mid b, e)$\")",
+     "t": 431
+    },
+    {
+     "code": "P_BEA = prob_einsum(\"B E A\", \"b, e, b e a -> b e a\", p_b, p_e, p_a_given_be, render=True)  # P(B, E, A) @stepover @animate",
+     "t": 464
+    },
+    {
+     "code": "text(\"🔮 **Probabilistic inference**: answer questions (like SQL queries) on the joint distribution\")",
+     "t": 486
+    },
+    {
+     "code": "text(r\"Example: given $P(B, E, A)$, compute $P(B \\mid A = 1)$\")",
+     "t": 512
+    },
+    {
+     "code": "text(\"Two steps:\")",
+     "t": 549
+    },
+    {
+     "code": "text(\"1. Focus on relevant variables/values\")",
+     "t": 557
+    },
+    {
+     "code": "text(r\"  * Example: compute $P(B, A = 1)$\")",
+     "t": 567
+    },
+    {
+     "code": "text(\"2. Normalize distribution\")",
+     "t": 578
+    },
+    {
+     "code": "text(r\"  * Example: compute $P(B \\mid A = 1)$\")",
+     "t": 601
+    },
+    {
+     "code": "text(\"Step 1: focus on relevant variables/values\")",
+     "t": 610
+    },
+    {
+     "code": "text(r\"a. Condition on evidence: $P(B, E, A = 1)$\")",
+     "t": 617
+    },
+    {
+     "code": "a1 = np.array([0, 1])  # Evidence [A = 1]",
+     "t": 626
+    },
+    {
+     "code": "P_BEA1 = prob_einsum(\"B E A=1\", \"b e a, a -> b e\", P_BEA, a1, render=True)  # @stepover @animate",
+     "t": 644
+    },
+    {
+     "code": "text(r\"b. Marginalize out other variables: $\\displaystyle P(B, A = 1) = \\sum_e P(B, E = e, A = 1)$\")",
+     "t": 664
+    },
+    {
+     "code": "P_BA1 = prob_einsum(\"B A=1\", \"b e -> b\", P_BEA1, render=True)  # @stepover @animate",
+     "t": 726
+    },
+    {
+     "code": "text(\"Step 2: Normalize distribution\")",
+     "t": 753
+    },
+    {
+     "code": "text(r\"a. Compute probability of evidence: $\\displaystyle P(A = 1) = \\sum_b P(B = b, A = 1)$\")",
+     "t": 777
+    },
+    {
+     "code": "P_A1 = prob_einsum(\"A=1\", \"b ->\", P_BA1, render=True)  # @stepover @animate",
+     "t": 795
+    },
+    {
+     "code": "text(r\"b. Divide: $\\displaystyle P(B \\mid A = 1) = \\frac{P(B, A = 1)}{P(A = 1)}$\")",
+     "t": 799
+    },
+    {
+     "code": "P_B_given_A1 = prob_divide(\"B | A=1\", P_BA1, P_A1, render=True)  # @stepover @animate",
+     "t": 902
+    },
+    {
+     "code": "text(\"Problem: the joint distribution is exponentially large in the number of variables...\")",
+     "t": 912
+    },
+    {
+     "code": "text(\"🎲 **Probabilistic programs**\")",
+     "t": 925
+    },
+    {
+     "code": "text(\"A probabilistic program returns a sample from the joint distribution...\")",
+     "t": 940
+    },
+    {
+     "code": "text(\"...thereby defining it.\")",
+     "t": 967
+    },
+    {
+     "code": "set_random_seed(3)",
+     "t": 980
+    },
+    {
+     "code": "def alarm():",
+     "t": 983
+    },
+    {
+     "code": "B = Bernoulli(0.05)  # Burglary @stepover @inspect B",
+     "t": 999
+    },
+    {
+     "code": "E = Bernoulli(0.05)  # Earthquake @stepover @inspect E",
+     "t": 1022
+    },
+    {
+     "code": "A = B or E           # Alarm @inspect A",
+     "t": 1032
+    },
+    {
+     "code": "return {\"B\": B, \"E\": E, \"A\": A}",
+     "t": 1039
+    },
+    {
+     "code": "sample = alarm()  # @inspect sample",
+     "t": 991
+    },
+    {
+     "code": "sample = alarm()  # @inspect sample @stepover",
+     "t": 1045
+    },
+    {
+     "code": "sample = alarm()  # @inspect sample @stepover",
+     "t": 1053,
+     "copy": 1
+    },
+    {
+     "code": "sample = alarm()  # @inspect sample @stepover",
+     "t": 1068,
+     "copy": 2
+    },
+    {
+     "code": "sample = alarm()  # @inspect sample @stepover",
+     "t": 1073,
+     "copy": 3
+    },
+    {
+     "code": "text(\"🚫 **Rejection sampling**: draw samples, keep the ones that match the evidence, record the query\")  # @clear sample",
+     "t": 1087
+    },
+    {
+     "code": "query = lambda sample: sample[\"B\"]           # Interested in B",
+     "t": 1117
+    },
+    {
+     "code": "evidence = lambda sample: sample[\"A\"] == 1   # Evidence: A = 1",
+     "t": 1140
+    },
+    {
+     "code": "result = rejection_sampling(alarm, query, evidence, num_samples=3000)  # @inspect result",
+     "t": 1156
+    },
+    {
+     "code": "exact = as_dict(P_B_given_A1)  # Exact answer (compare with result) @stepover @inspect exact",
+     "t": 1270
+    },
+    {
+     "code": "text(r\"But rejection sampling is slow if the evidence is rare ($P(A = 1) \\approx 0.1$, so ~90% of samples are wasted).\")",
+     "t": 1301
+    },
+    {
+     "code": "text(\"How can we perform probabilistic inference faster?\")",
+     "t": 1315
+    },
+    {
+     "code": "def introduce_gibbs_sampling():",
+     "t": 1332
+    },
+    {
+     "code": "text(\"🚫 **Rejection sampling**\")",
+     "t": 1332
+    },
+    {
+     "code": "text(\"sample ~~sample~~ sample ~~sample~~ ~~sample~~ sample\")",
+     "t": 1343
+    },
+    {
+     "code": "text(\"- ✅️ Each sample is independent\")",
+     "t": 1343
+    },
+    {
+     "code": "text(\"- ❌️ Have to start from scratch for every sample\")",
+     "t": 1348
+    },
+    {
+     "code": "text(\"- ❌️ Doesn't use the evidence while generating a sample, leading to rejections\")",
+     "t": 1374
+    },
+    {
+     "code": "text(\"🔁 **Gibbs sampling**: start from the previous sample (which always satisfies the evidence)\")",
+     "t": 1416
+    },
+    {
+     "code": "text(\"sample → sample → sample → sample\")",
+     "t": 1436
+    },
+    {
+     "code": "text(\"Basic idea:\")",
+     "t": 1436
+    },
+    {
+     "code": "text(\"- Start with an arbitrary assignment (that satisfies the evidence)\")",
+     "t": 1445
+    },
+    {
+     "code": "text(\"- Repeatedly resample one variable at a time conditioned on all the other variables\")",
+     "t": 1450
+    },
+    {
+     "code": "text(\"- ✅️ Every sample satisfies the evidence, so nothing is rejected\")",
+     "t": 1455
+    },
+    {
+     "code": "text(\"- ❌️ Samples are not independent, so we need more of them\")",
+     "t": 1464
+    },
+    {
+     "code": "gibbs_telephone()              # Gibbs sampling on the telephone example",
+     "t": 1511
+    },
+    {
+     "code": "markov_blanket()               # Introduce the Markov blanket to speed things up",
+     "t": 2938
+    },
+    {
+     "code": "gibbs_alarm()                  # Gibbs sampling on the alarm Bayesian network",
+     "t": 3420
+    },
+    {
+     "code": "compare_gibbs_and_rejection()  # When does each one work?",
+     "t": 3726
+    },
+    {
+     "code": "text(\"Further reading:\")",
+     "t": 4119
+    },
+    {
+     "code": "text(\"- [Gibbs sampling](https://en.wikipedia.org/wiki/Gibbs_sampling) is an example of a **Markov chain Monte Carlo (MCMC)** algorithm\")",
+     "t": 4135
+    },
+    {
+     "code": "text(\"- A more general MCMC algorithm is Metropolis-Hastings (uses a proposal distribution)\")",
+     "t": 4149
+    },
+    {
+     "code": "text(\"- Theory: mixing times measure how fast the samples forget the initialization\")",
+     "t": 4196
+    },
+    {
+     "code": "text(\"- Practice: simple and general, but can be slow to mix\")",
+     "t": 4225
+    },
+    {
+     "code": "def gibbs_telephone():",
+     "t": 1518
+    },
+    {
+     "code": "text(\"📞 **Example**: telephone\")",
+     "t": 1526
+    },
+    {
+     "code": "graph(draw_bayes_net(TELEPHONE_POSITIONS, TELEPHONE_EDGES))  # @stepover",
+     "t": 1529
+    },
+    {
+     "code": "text(\"Process:\")",
+     "t": 1544
+    },
+    {
+     "code": "text(r\"1. $A$ chooses a random bit\")",
+     "t": 1544
+    },
+    {
+     "code": "p_a = prob_table(\"A\", [0.5, 0.5], local=True, render=True)  # p(a) @stepover",
+     "t": 1554
+    },
+    {
+     "code": "text(r\"2. $B$ receives a bit from $A$ (corrupt with probability 0.2)\")",
+     "t": 1554
+    },
+    {
+     "code": "p_b_given_a = prob_table(\"B | A\", lambda a, b: 0.8 if b == a else 0.2, shape=(2, 2), local=True, render=True)  # p(b | a) @stepover",
+     "t": 1576
+    },
+    {
+     "code": "text(r\"3. $C$ receives a bit from $B$ (corrupt with probability 0.2)\")",
+     "t": 1576
+    },
+    {
+     "code": "p_c_given_b = prob_table(\"C | B\", lambda b, c: 0.8 if c == b else 0.2, shape=(2, 2), local=True, render=True)  # p(c | b) @stepover",
+     "t": 1586
+    },
+    {
+     "code": "graph(draw_bayes_net(TELEPHONE_POSITIONS, TELEPHONE_EDGES, tables={\"A\": p_a, \"B\": p_b_given_a, \"C\": p_c_given_b}))  # @stepover",
+     "t": 1591
+    },
+    {
+     "code": "text(\"Question: if $C$ receives 1, what was $A$'s original bit?\")",
+     "t": 1591
+    },
+    {
+     "code": "text(r\"Probabilistic inference: $P(A \\mid C = 1)$\")",
+     "t": 1615
+    },
+    {
+     "code": "text(r\"Intuition: $C = 1$ suggests $A = 1$, but only weakly (two steps of corruption)\")",
+     "t": 1635
+    },
+    {
+     "code": "c1 = np.array([0, 1])  # Evidence [C = 1]",
+     "t": 1661
+    },
+    {
+     "code": "exact = exact_inference(\"A | C=1\", \"a, a b, b c, c -> a\", p_a, p_b_given_a, p_c_given_b, c1, render=True)  # P(A | C = 1) (exact, via einsum) @stepover",
+     "t": 1666
+    },
+    {
+     "code": "text(\"Let's first run rejection sampling:\")  # @clear exact",
+     "t": 1672
+    },
+    {
+     "code": "set_random_seed(3)",
+     "t": 1684,
+     "copy": 1
+    },
+    {
+     "code": "def telephone():",
+     "t": 1684
+    },
+    {
+     "code": "A = Bernoulli(0.5)                      # @stepover @inspect A",
+     "t": 1684
+    },
+    {
+     "code": "B = Bernoulli(0.8 if A == 1 else 0.2)   # @stepover @inspect B",
+     "t": 1684
+    },
+    {
+     "code": "C = Bernoulli(0.8 if B == 1 else 0.2)   # @stepover @inspect C",
+     "t": 1684
+    },
+    {
+     "code": "return {\"A\": A, \"B\": B, \"C\": C}",
+     "t": 1684
+    },
+    {
+     "code": "sample = telephone()  # @inspect sample",
+     "t": 1684
+    },
+    {
+     "code": "query = lambda sample: sample[\"A\"]           # Interested in A",
+     "t": 1692
+    },
+    {
+     "code": "evidence = lambda sample: sample[\"C\"] == 1   # Evidence: C = 1",
+     "t": 1722
+    },
+    {
+     "code": "rejection_probs = rejection_sampling(telephone, query, evidence, num_samples=100)  # @stepover",
+     "t": 1722
+    },
+    {
+     "code": "as_table(\"A | C=1\", rejection_probs, render=True)  # Estimated P(A | C = 1) @stepover",
+     "t": 1746
+    },
+    {
+     "code": "text(\"**Gibbs sampling algorithm**\")  # @clear sample rejection_probs",
+     "t": 1753
+    },
+    {
+     "code": "text(\"- Start with an initialization (a full assignment that satisfies the evidence)\")",
+     "t": 1763
+    },
+    {
+     "code": "text(r\"- For each (non-evidence) variable $X_i$:\")",
+     "t": 1773
+    },
+    {
+     "code": "text(r\"  * Compute the conditional distribution of $X_i$ given all the other variables\")",
+     "t": 1780
+    },
+    {
+     "code": "text(r\"  * Sample $X_i$ from this conditional distribution\")",
+     "t": 1787
+    },
+    {
+     "code": "set_random_seed(3)",
+     "t": 1793,
+     "copy": 2
+    },
+    {
+     "code": "text(r\"Initialize with an arbitrary assignment that satisfies the evidence ($C = 1$):\")",
+     "t": 1799
+    },
+    {
+     "code": "x = {\"A\": 1, \"B\": 0, \"C\": 1}  # @inspect x",
+     "t": 1822
+    },
+    {
+     "code": "text(\"**Conditional distribution**\")",
+     "t": 1822
+    },
+    {
+     "code": "text(r\"- Suppose we're resampling $B$ given $A = a$ and $C = c$.\")",
+     "t": 1827
+    },
+    {
+     "code": "text(\"- Express the conditional probability in terms of the joint probability:\")",
+     "t": 1854
+    },
+    {
+     "code": "text(r\"$\\displaystyle P(B = b \\mid A = a, C = c) = \\frac{P(A = a, B = b, C = c)}{P(A = a, C = c)}$\")",
+     "t": 1879
+    },
+    {
+     "code": "text(r\"...where the normalizer only sums over the values of $B$:\")",
+     "t": 1885
+    },
+    {
+     "code": "text(r\"$\\displaystyle P(A = a, C = c) = \\sum_{b'} P(A = a, B = b', C = c)$\")",
+     "t": 1906
+    },
+    {
+     "code": "text(\"- Note: we never instantiate the joint distribution (which could be exponentially large)\")",
+     "t": 1912
+    },
+    {
+     "code": "text(\"The joint probability is the product of the local conditional probabilities:\")",
+     "t": 2000
+    },
+    {
+     "code": "text(r\"$P(A = a, B = b, C = c) = p(a) \\, p(b \\mid a) \\, p(c \\mid b)$\")",
+     "t": 2041
+    },
+    {
+     "code": "def joint_prob(x: dict, var: str, value: int) -> float:  # @inspect x var value",
+     "t": 2048
+    },
+    {
+     "code": "y = x | {var: value}  # e.g., {A: 1, B: 0, C: 1} with B = 1 -> {A: 1, B: 1, C: 1} @inspect y",
+     "t": 2098
+    },
+    {
+     "code": "return p_a.p[y[\"A\"]] * p_b_given_a.p[y[\"A\"], y[\"B\"]] * p_c_given_b.p[y[\"B\"], y[\"C\"]]  # p(a) p(b | a) p(c | b)",
+     "t": 2204
+    },
+    {
+     "code": "text(r\"One step: resample $B \\in \\{0, 1\\}$ given $A = 1, C = 1$:\")  # @inspect x",
+     "t": 2062
+    },
+    {
+     "code": "p_ab0c = joint_prob(x, \"B\", 0)  # P(A = 1, B = 0, C = 1) @inspect p_ab0c",
+     "t": 2074
+    },
+    {
+     "code": "p_ab1c = joint_prob(x, \"B\", 1)  # P(A = 1, B = 1, C = 1) @inspect p_ab1c @stepover",
+     "t": 2239
+    },
+    {
+     "code": "p_ac = p_ab0c + p_ab1c  # P(A = 1, C = 1) @inspect p_ac",
+     "t": 2259
+    },
+    {
+     "code": "p_b0_given_ac = p_ab0c / p_ac  # P(B = 0 | A = 1, C = 1) @inspect p_b0_given_ac",
+     "t": 2281
+    },
+    {
+     "code": "p_b1_given_ac = p_ab1c / p_ac  # P(B = 1 | A = 1, C = 1) @inspect p_b1_given_ac",
+     "t": 2317
+    },
+    {
+     "code": "x[\"B\"] = int(sample_dict({0: p_b0_given_ac, 1: p_b1_given_ac}))  # @inspect x",
+     "t": 2349
+    },
+    {
+     "code": "text(r\"Note: $B$ gets pulled toward 1 because $A = 1$ and $C = 1$.\")",
+     "t": 2378
+    },
+    {
+     "code": "text(\"Let's now define Gibbs sampling in general:\")  # @clear p_ab0c p_ab1c p_ac p_b0_given_ac p_b1_given_ac x",
+     "t": 2413
+    },
+    {
+     "code": "gibbs_probs = gibbs_sampling(x, variables=[\"A\", \"B\"], query=query, joint_prob=joint_prob, num_iterations=5)  # @inspect gibbs_probs",
+     "t": 2450
+    },
+    {
+     "code": "text(\"Run Gibbs sampling for more iterations:\")",
+     "t": 2762
+    },
+    {
+     "code": "set_random_seed(3)",
+     "t": 2790,
+     "copy": 3
+    },
+    {
+     "code": "x = {\"A\": 1, \"B\": 0, \"C\": 1}  # Same initialization as before @inspect x",
+     "t": 2790
+    },
+    {
+     "code": "gibbs_probs = gibbs_sampling(x, variables=[\"A\", \"B\"], query=query, joint_prob=joint_prob, num_iterations=100)  # @inspect gibbs_probs @stepover",
+     "t": 2790
+    },
+    {
+     "code": "text(\"Compare with rejection sampling and the exact answer:\")",
+     "t": 2803
+    },
+    {
+     "code": "exact = as_dict(exact_inference(\"A | C=1\", \"a, a b, b c, c -> a\", p_a, p_b_given_a, p_c_given_b, c1))  # @stepover @hide",
+     "t": 2811
+    },
+    {
+     "code": "text(\"All are in the same ballpark.\")  # @inspect rejection_probs exact",
+     "t": 2819
+    },
+    {
+     "code": "text(r\"Running time: $O(\\#\\text{iterations} \\cdot n \\cdot |\\text{Domain}| \\cdot n)$ for $n$ variables\")",
+     "t": 2819
+    },
+    {
+     "code": "text(\"- The last factor of $n$ comes from computing the joint probability\")",
+     "t": 2854
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 2869,
+     "copy": 1
+    },
+    {
+     "code": "text(\"- Update one variable at a time from its conditional distribution given all the other variables\")",
+     "t": 2869
+    },
+    {
+     "code": "text(\"- Compute the conditional distribution from the joint probability\")",
+     "t": 2876
+    },
+    {
+     "code": "text(\"- Only have to sum over the domain of the variable being resampled\")",
+     "t": 2881
+    },
+    {
+     "code": "text(\"Can we avoid touching the variables that we're not resampling?\")",
+     "t": 2912
+    },
+    {
+     "code": "def markov_blanket():",
+     "t": 2938
+    },
+    {
+     "code": "text(\"Consider a longer telephone chain:\")",
+     "t": 2945
+    },
+    {
+     "code": "chain_positions = {v: (90 * i, 0) for i, v in enumerate(\"ABCDE\")}  # @hide",
+     "t": 2954
+    },
+    {
+     "code": "chain_edges = [(s, t) for s, t in zip(\"ABCD\", \"BCDE\")]  # @hide",
+     "t": 2954
+    },
+    {
+     "code": "graph(draw_bayes_net(chain_positions, chain_edges))  # @stepover",
+     "t": 2954
+    },
+    {
+     "code": "text(r\"$P(A = a, B = b, C = c, D = d, E = e) = p(a) \\, p(b \\mid a) \\, p(c \\mid b) \\, p(d \\mid c) \\, p(e \\mid d)$\")",
+     "t": 2959
+    },
+    {
+     "code": "text(r\"When we resample $C$, only $c$ changes, so most of these factors are the same for every value of $c$...\")",
+     "t": 2959
+    },
+    {
+     "code": "text(r\"Suppose we're resampling $C$ given $A = a, B = b, D = d, E = e$:\")",
+     "t": 2969
+    },
+    {
+     "code": "text(r\"$\\displaystyle P(C = c \\mid A = a, B = b, D = d, E = e) = \\frac{p(a) \\, p(b \\mid a) \\, p(c \\mid b) \\, p(d \\mid c) \\, p(e \\mid d)}{\\sum_{c'} p(a) \\, p(b \\mid a) \\, p(c' \\mid b) \\, p(d \\mid c') \\, p(e \\mid d)} = \\frac{p(c \\mid b) \\, p(d \\mid c)}{\\sum_{c'} p(c' \\mid b) \\, p(d \\mid c')}$\")",
+     "t": 2969
+    },
+    {
+     "code": "text(r\"The factors $p(a)$, $p(b \\mid a)$, and $p(e \\mid d)$ don't depend on $c$, so they cancel: we can just ignore them!\")",
+     "t": 2969
+    },
+    {
+     "code": "text(\"In general, we only need the local conditional probabilities that mention the variable being resampled:\")",
+     "t": 3023
+    },
+    {
+     "code": "text(\"- its own local conditional distribution, and\")",
+     "t": 3062
+    },
+    {
+     "code": "text(\"- the local conditional distributions of its children.\")",
+     "t": 3067
+    },
+    {
+     "code": "text(\"Evaluating these requires knowing the variable's **Markov blanket**:\")",
+     "t": 3077
+    },
+    {
+     "code": "text(\"- its parents,\")",
+     "t": 3098
+    },
+    {
+     "code": "text(\"- its children, and\")",
+     "t": 3150
+    },
+    {
+     "code": "text(\"- the other parents of its children.\")",
+     "t": 3219
+    },
+    {
+     "code": "text(r\"Example (telephone chain): $\\text{MarkovBlanket}(C) = \\{B, D\\}$\")",
+     "t": 3239
+    },
+    {
+     "code": "graph(draw_bayes_net(chain_positions, chain_edges, classes={\"C\": \"query\", \"B\": \"blanket\", \"D\": \"blanket\"}))  # @stepover",
+     "t": 3239
+    },
+    {
+     "code": "text(r\"Question (medical diagnosis: Cold $C$, Allergies $A$, Cough $H$, Itchy eyes $I$): what is the Markov blanket of $A$?\")",
+     "t": 3239
+    },
+    {
+     "code": "graph(draw_bayes_net(MED_POSITIONS, MED_EDGES, classes={\"A\": \"query\"}))  # @stepover",
+     "t": 3246
+    },
+    {
+     "code": "text(r\"Answer: $\\text{MarkovBlanket}(A) = \\{C, H, I\\}$ ($H$ and $I$ are children of $A$; $C$ is the other parent of the child $H$)\")",
+     "t": 3246
+    },
+    {
+     "code": "graph(draw_bayes_net(MED_POSITIONS, MED_EDGES, classes={\"A\": \"query\", \"C\": \"blanket\", \"H\": \"blanket\", \"I\": \"blanket\"}))  # @stepover",
+     "t": 3251
+    },
+    {
+     "code": "p_a = prob_table(\"A\", [0.5, 0.5], local=True)  # p(a) @stepover",
+     "t": 3251
+    },
+    {
+     "code": "p_b_given_a = prob_table(\"B | A\", lambda a, b: 0.8 if b == a else 0.2, shape=(2, 2), local=True)  # p(b | a) @stepover",
+     "t": 3258
+    },
+    {
+     "code": "p_c_given_b = prob_table(\"C | B\", lambda b, c: 0.8 if c == b else 0.2, shape=(2, 2), local=True)  # p(c | b) @stepover",
+     "t": 3274
+    },
+    {
+     "code": "text(\"Instead of computing the joint probability...\")",
+     "t": 3284
+    },
+    {
+     "code": "text(\"...only multiply the factors that involve the variable being resampled:\")",
+     "t": 3286
+    },
+    {
+     "code": "def markov_blanket_prob(x: dict, var: str, value: int) -> float:  # @inspect x var value",
+     "t": 3297
+    },
+    {
+     "code": "text(r\"Now we can run Gibbs sampling with the Markov blanket on the telephone network (evidence $C = 1$):\")",
+     "t": 3302
+    },
+    {
+     "code": "graph(draw_bayes_net(TELEPHONE_POSITIONS, TELEPHONE_EDGES, observed={\"C\"}))  # @stepover",
+     "t": 3315
+    },
+    {
+     "code": "set_random_seed(3)",
+     "t": 3321,
+     "copy": 4
+    },
+    {
+     "code": "x = {\"A\": 1, \"B\": 0, \"C\": 1}  # Same initialization as before @inspect x",
+     "t": 3336,
+     "copy": 1
+    },
+    {
+     "code": "query = lambda sample: sample[\"A\"]",
+     "t": 3341
+    },
+    {
+     "code": "probs = gibbs_sampling(x, variables=[\"A\", \"B\"], query=query, joint_prob=markov_blanket_prob, num_iterations=100)  # @inspect probs @stepover",
+     "t": 3350
+    },
+    {
+     "code": "c1 = np.array([0, 1])  # Evidence [C = 1] @stepover @hide",
+     "t": 3350
+    },
+    {
+     "code": "exact = as_dict(exact_inference(\"A | C=1\", \"a, a b, b c, c -> a\", p_a, p_b_given_a, p_c_given_b, c1))  # P(A | C = 1) (exact) @stepover @inspect exact",
+     "t": 3360
+    },
+    {
+     "code": "text(\"Running time:\")",
+     "t": 3364
+    },
+    {
+     "code": "text(r\"- With the joint probability: $O(\\#\\text{iterations} \\cdot n \\cdot |\\text{Domain}| \\cdot n)$\")",
+     "t": 3381
+    },
+    {
+     "code": "text(r\"- With the Markov blanket: $O(\\#\\text{iterations} \\cdot n \\cdot |\\text{Domain}| \\cdot |\\text{MarkovBlanket}|)$\")",
+     "t": 3381
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 3384,
+     "copy": 2
+    },
+    {
+     "code": "text(\"- Markov blanket of a variable: its parents, children, and the other parents of its children\")",
+     "t": 3404
+    },
+    {
+     "code": "text(\"- Resampling a variable only requires the local conditional distributions of it and its children\")",
+     "t": 3404
+    },
+    {
+     "code": "text(\"- Much more efficient when Markov blankets are small\")",
+     "t": 3414
+    },
+    {
+     "code": "def gibbs_alarm():",
+     "t": 3428
+    },
+    {
+     "code": "text(\"🚨 Let's now run Gibbs sampling on the alarm Bayesian network.\")",
+     "t": 3436
+    },
+    {
+     "code": "p_b = prob_table(\"B\", [0.95, 0.05], local=True)  # p(b) @stepover @hide",
+     "t": 3436
+    },
+    {
+     "code": "p_e = prob_table(\"E\", [0.95, 0.05], local=True)  # p(e) @stepover @hide",
+     "t": 3444
+    },
+    {
+     "code": "p_a_given_be = prob_table(\"A | B E\", lambda b, e, a: a == (b or e), shape=(2, 2, 2), local=True)  # p(a | b, e) @stepover @hide",
+     "t": 3444
+    },
+    {
+     "code": "graph(draw_alarm_net(tables={\"B\": p_b, \"E\": p_e, \"A\": p_a_given_be}, observed={\"A\"}))  # @stepover",
+     "t": 3455
+    },
+    {
+     "code": "text(r\"Query: $P(B \\mid A = 1)$\")",
+     "t": 3455
+    },
+    {
+     "code": "text(r\"Initialize with an arbitrary assignment that satisfies the evidence ($A = 1$):\")",
+     "t": 3460
+    },
+    {
+     "code": "x = {\"B\": 1, \"E\": 1, \"A\": 1}  # @inspect x",
+     "t": 3460
+    },
+    {
+     "code": "text(r\"Both $B$ and $E$ have Markov blanket = all the other variables, so we just use the joint probability:\")",
+     "t": 3472
+    },
+    {
+     "code": "def joint_prob(x: dict, var: str, value: int) -> float:",
+     "t": 3497
+    },
+    {
+     "code": "query = lambda sample: sample[\"B\"]  # Interested in B",
+     "t": 3497
+    },
+    {
+     "code": "text(r\"Resample only the non-evidence variables ($B$ and $E$):\")",
+     "t": 3497
+    },
+    {
+     "code": "set_random_seed(1)",
+     "t": 3497
+    },
+    {
+     "code": "probs = gibbs_sampling(x, variables=[\"B\", \"E\"], query=query, joint_prob=joint_prob, num_iterations=100)  # @inspect probs @stepover",
+     "t": 3497
+    },
+    {
+     "code": "probs = gibbs_sampling(x, variables=[\"B\", \"E\"], query=query, joint_prob=joint_prob, num_iterations=1000)  # @inspect probs @stepover",
+     "t": 3512
+    },
+    {
+     "code": "a1 = np.array([0, 1])  # Evidence [A = 1] @stepover @hide",
+     "t": 3519
+    },
+    {
+     "code": "exact = as_dict(exact_inference(\"B | A=1\", \"b, e, b e a, a -> b\", p_b, p_e, p_a_given_be, a1))  # P(B | A = 1) (exact) @stepover @inspect exact",
+     "t": 3519
+    },
+    {
+     "code": "text(\"⚠️ The results aren't too accurate!\")",
+     "t": 3519
+    },
+    {
+     "code": "text(\"Plot the value of each variable over time (one point per iteration):\")",
+     "t": 3546
+    },
+    {
+     "code": "set_random_seed(1)",
+     "t": 3565,
+     "copy": 1
+    },
+    {
+     "code": "samples = gibbs_sampling_samples(x, variables=[\"B\", \"E\"], joint_prob=joint_prob, num_iterations=1000)  # @stepover",
+     "t": 3581
+    },
+    {
+     "code": "plot(make_time_series_plot(samples, [\"B\", \"E\"]))  # @stepover",
+     "t": 3581
+    },
+    {
+     "code": "text(\"🥣 Convergence is slow because Gibbs sampling isn't *mixing*...\")",
+     "t": 3581
+    },
+    {
+     "code": "text(r\"- From $(B, E) = (0, 1)$, getting to $B = 1$ requires sampling $B = 1$ given $E = 1$ (probability 0.05)\")",
+     "t": 3618
+    },
+    {
+     "code": "text(\"  * We think the earthquake already explains the alarm, so it's hard to think about burglary\")",
+     "t": 3640
+    },
+    {
+     "code": "text(r\"- $(B, E) = (0, 0)$ is impossible given $A = 1$, so the chain must pass through $(1, 1)$, which is rare\")",
+     "t": 3668
+    },
+    {
+     "code": "text(\"- The sampler gets stuck in one mode for a long time\")",
+     "t": 3699
+    },
+    {
+     "code": "def compare_gibbs_and_rejection():",
+     "t": 3743
+    },
+    {
+     "code": "text(\"Rejection sampling and Gibbs sampling have complementary strengths and weaknesses.\")",
+     "t": 3752
+    },
+    {
+     "code": "text(\"### When is rejection sampling slow?\")",
+     "t": 3757
+    },
+    {
+     "code": "text(\"Answer: when the evidence has low probability.\")",
+     "t": 3757
+    },
+    {
+     "code": "p_a = prob_table(\"A\", [0.5, 0.5], local=True)  # p(a) @stepover @hide",
+     "t": 3819
+    },
+    {
+     "code": "p_b_given_a = prob_table(\"B | A\", [[0.9999, 0.0001], [0.9998, 0.0002]], local=True)  # p(b | a) @stepover @hide",
+     "t": 3833
+    },
+    {
+     "code": "graph(draw_bayes_net(PAIR_POSITIONS, PAIR_EDGES, observed={\"B\"}, tables={\"A\": p_a, \"B\": p_b_given_a}))  # @stepover",
+     "t": 3841
+    },
+    {
+     "code": "text(r\"Question: $P(A \\mid B = 1)$\")",
+     "t": 3845
+    },
+    {
+     "code": "def rare():",
+     "t": 3851
+    },
+    {
+     "code": "query = lambda sample: sample[\"A\"]           # Interested in A",
+     "t": 3856,
+     "copy": 1
+    },
+    {
+     "code": "evidence = lambda sample: sample[\"B\"] == 1   # Evidence: B = 1",
+     "t": 3864
+    },
+    {
+     "code": "set_random_seed(1)",
+     "t": 3870,
+     "copy": 2
+    },
+    {
+     "code": "rejection_probs = rejection_sampling(rare, query, evidence, num_samples=1000)  # Almost every sample is rejected! @inspect rejection_probs @stepover",
+     "t": 3873
+    },
+    {
+     "code": "text(r\"Gibbs sampling clamps $B = 1$, so it has no problem:\")",
+     "t": 3882
+    },
+    {
+     "code": "def joint_prob(x: dict, var: str, value: int) -> float:",
+     "t": 3892,
+     "copy": 1
+    },
+    {
+     "code": "gibbs_probs = gibbs_sampling({\"A\": 0, \"B\": 1}, variables=[\"A\"], query=query, joint_prob=joint_prob, num_iterations=1000)  # @inspect gibbs_probs @stepover",
+     "t": 3892
+    },
+    {
+     "code": "b1 = np.array([0, 1])  # Evidence [B = 1] @stepover @hide",
+     "t": 3896
+    },
+    {
+     "code": "exact = as_dict(exact_inference(\"A | B=1\", \"a, a b, b -> a\", p_a, p_b_given_a, b1))  # P(A | B = 1) (exact) @stepover @inspect exact",
+     "t": 3908
+    },
+    {
+     "code": "text(\"### When is Gibbs sampling slow?\")  # @clear rejection_probs gibbs_probs exact",
+     "t": 3911
+    },
+    {
+     "code": "text(\"Answer: when (unobserved) variables (that we're sampling) are highly correlated.\")",
+     "t": 3942
+    },
+    {
+     "code": "p_a = prob_table(\"A\", [0.5, 0.5], local=True)  # p(a) @stepover @hide",
+     "t": 3949,
+     "copy": 1
+    },
+    {
+     "code": "p_b_given_a = prob_table(\"B | A\", lambda a, b: a == b, shape=(2, 2), local=True)  # p(b | a): B is a copy of A @stepover @hide",
+     "t": 3949
+    },
+    {
+     "code": "graph(draw_bayes_net(PAIR_POSITIONS, PAIR_EDGES, tables={\"A\": p_a, \"B\": p_b_given_a}))  # @stepover",
+     "t": 3955
+    },
+    {
+     "code": "text(r\"Query: $P(A)$ (no evidence)\")",
+     "t": 3955
+    },
+    {
+     "code": "query = lambda sample: sample[\"A\"]   # Interested in A",
+     "t": 3965
+    },
+    {
+     "code": "evidence = lambda sample: True       # No evidence",
+     "t": 3971
+    },
+    {
+     "code": "text(\"Rejection sampling generates each sample from scratch, so it works perfectly (nothing is rejected):\")",
+     "t": 3989
+    },
+    {
+     "code": "def copy():",
+     "t": 3998
+    },
+    {
+     "code": "rejection_probs = rejection_sampling(copy, query, evidence, num_samples=1000)  # @inspect rejection_probs @stepover",
+     "t": 3998
+    },
+    {
+     "code": "text(r\"Gibbs sampling gets stuck: changing $A$ alone (or $B$ alone) has probability 0!\")",
+     "t": 3998
+    },
+    {
+     "code": "def joint_prob(x: dict, var: str, value: int) -> float:",
+     "t": 4055,
+     "copy": 2
+    },
+    {
+     "code": "gibbs_probs = gibbs_sampling({\"A\": 0, \"B\": 0}, variables=[\"A\", \"B\"], query=query, joint_prob=joint_prob, num_iterations=1000)  # Never explores A = 1 @inspect gibbs_probs @stepover",
+     "t": 4066
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 4066,
+     "copy": 3
+    },
+    {
+     "code": "text(\"- Rare evidence is hard for rejection sampling\")",
+     "t": 4069
+    },
+    {
+     "code": "text(\"- Highly correlated unobserved variables are hard for Gibbs sampling\")",
+     "t": 4089
+    },
+    {
+     "code": "def gibbs_sampling(init_x: dict, variables: list[str], query: Callable, joint_prob: Callable, num_iterations: int) -> dict:",
+     "t": 2501
+    },
+    {
+     "code": "x = dict(init_x)  # Make a copy (good hygiene) @inspect x",
+     "t": 2506
+    },
+    {
+     "code": "counts = defaultdict(int)  # Number of times we've seen each query value @inspect counts",
+     "t": 2523
+    },
+    {
+     "code": "for _ in range(num_iterations):",
+     "t": 2537
+    },
+    {
+     "code": "for var in variables:  # @inspect var",
+     "t": 2543
+    },
+    {
+     "code": "probs = {value: joint_prob(x, var, value) for value in [0, 1]}  # @inspect probs @stepover",
+     "t": 2553
+    },
+    {
+     "code": "probs = normalize_dict(probs)  # @inspect probs",
+     "t": 2586
+    },
+    {
+     "code": "x[var] = int(sample_dict(probs))  # @inspect x",
+     "t": 2596
+    },
+    {
+     "code": "counts[query(x)] += 1  # @inspect counts",
+     "t": 2625
+    },
+    {
+     "code": "probs = normalize_dict({q: counts[q] for q in sorted(counts)})  # @inspect probs",
+     "t": 2683
+    },
+    {
+     "code": "return probs",
+     "t": 2744
+    },
+    {
+     "code": "def introduce_conditional_independence():",
+     "t": 4241
+    },
+    {
+     "code": "text(\"So far: probabilistic inference algorithms that are fairly agnostic to the structure of the Bayesian network.\")",
+     "t": 4251
+    },
+    {
+     "code": "text(\"Now: let's connect **graph properties** to **probabilistic properties** (independence).\")",
+     "t": 4274
+    },
+    {
+     "code": "text(\"**Independence**\")",
+     "t": 4294
+    },
+    {
+     "code": "text(r\"Two variables $A$ and $B$ are independent ($A \\perp B$) iff for all $a, b$:\")",
+     "t": 4300
+    },
+    {
+     "code": "text(r\"$P(A = a, B = b) = P(A = a) \\, P(B = b)$\")",
+     "t": 4320
+    },
+    {
+     "code": "text(\"Example 1 (no edges):\")",
+     "t": 4328
+    },
+    {
+     "code": "graph(draw_bayes_net(PAIR_POSITIONS, []))  # @stepover",
+     "t": 4347
+    },
+    {
+     "code": "text(r\"- $P(A = a, B = b) = p(a) \\, p(b)$\")",
+     "t": 4347
+    },
+    {
+     "code": "text(r\"- $A$ and $B$ are independent\")",
+     "t": 4354
+    },
+    {
+     "code": "text(\"Example 2 (chain):\")",
+     "t": 4368
+    },
+    {
+     "code": "graph(draw_bayes_net(PAIR_POSITIONS, PAIR_EDGES))  # @stepover",
+     "t": 4391
+    },
+    {
+     "code": "text(r\"- $P(A = a, B = b) = p(a) \\, p(b \\mid a)$\")",
+     "t": 4406
+    },
+    {
+     "code": "text(r\"- $A$ and $B$ are not independent (in general)\")",
+     "t": 4420
+    },
+    {
+     "code": "text(\"Example 3 (common effect):\")",
+     "t": 4443
+    },
+    {
+     "code": "graph(draw_bayes_net(V_POSITIONS, [(\"A\", \"C\"), (\"B\", \"C\")]))  # @stepover",
+     "t": 4457
+    },
+    {
+     "code": "text(r\"- $P(A = a, B = b, C = c) = p(a) \\, p(b) \\, p(c \\mid a, b)$\")",
+     "t": 4463
+    },
+    {
+     "code": "text(r\"- $\\displaystyle P(A = a, B = b) = \\sum_c p(a) \\, p(b) \\, p(c \\mid a, b) = p(a) \\, p(b) \\sum_c p(c \\mid a, b) = p(a) \\, p(b)$\")",
+     "t": 4476
+    },
+    {
+     "code": "text(r\"- $A$ and $B$ are independent (even though they are connected)!\")",
+     "t": 4482
+    },
+    {
+     "code": "text(\"Example 4 (common cause):\")",
+     "t": 4501
+    },
+    {
+     "code": "graph(draw_bayes_net(CAUSE_POSITIONS, [(\"C\", \"A\"), (\"C\", \"B\")]))  # @stepover",
+     "t": 4514
+    },
+    {
+     "code": "text(r\"- $P(A = a, B = b, C = c) = p(c) \\, p(a \\mid c) \\, p(b \\mid c)$\")",
+     "t": 4521
+    },
+    {
+     "code": "text(r\"- $\\displaystyle P(A = a, B = b) = \\sum_c p(c) \\, p(a \\mid c) \\, p(b \\mid c)$, which doesn't factor in general\")",
+     "t": 4521
+    },
+    {
+     "code": "text(r\"- $A$ and $B$ are not independent!\")",
+     "t": 4527
+    },
+    {
+     "code": "text(\"**Conditional independence**\")",
+     "t": 4534
+    },
+    {
+     "code": "text(r\"Two variables $A$ and $B$ are conditionally independent given $C$ ($A \\perp B \\mid C$) iff for all $a, b, c$:\")",
+     "t": 4541
+    },
+    {
+     "code": "text(r\"$P(A = a, B = b \\mid C = c) = P(A = a \\mid C = c) \\, P(B = b \\mid C = c)$\")",
+     "t": 4562
+    },
+    {
+     "code": "text(\"Example 4 again (common cause):\")",
+     "t": 4572
+    },
+    {
+     "code": "graph(draw_bayes_net(CAUSE_POSITIONS, [(\"C\", \"A\"), (\"C\", \"B\")], observed={\"C\"}))  # @stepover",
+     "t": 4577
+    },
+    {
+     "code": "text(r\"- $\\displaystyle P(A = a, B = b \\mid C = c) = \\frac{p(c) \\, p(a \\mid c) \\, p(b \\mid c)}{p(c)} = p(a \\mid c) \\, p(b \\mid c)$\")",
+     "t": 4589
+    },
+    {
+     "code": "text(r\"- $A$ and $B$ are conditionally independent given $C$\")",
+     "t": 4598
+    },
+    {
+     "code": "text(\"Example 3 again (common effect):\")",
+     "t": 4633
+    },
+    {
+     "code": "graph(draw_bayes_net(V_POSITIONS, [(\"A\", \"C\"), (\"B\", \"C\")], observed={\"C\"}))  # @stepover",
+     "t": 4651
+    },
+    {
+     "code": "text(r\"- $\\displaystyle P(A = a, B = b \\mid C = c) = \\frac{p(a) \\, p(b) \\, p(c \\mid a, b)}{P(C = c)}$, which doesn't factor in general\")",
+     "t": 4657
+    },
+    {
+     "code": "text(r\"- $A$ and $B$ are not conditionally independent given $C$ (explaining away!)\")",
+     "t": 4674
+    },
+    {
+     "code": "text(\"🚨 **Alarm example**\")",
+     "t": 4684
+    },
+    {
+     "code": "graph(draw_alarm_net())  # @stepover",
+     "t": 4722,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"- $B \\perp E$ (burglaries and earthquakes are independent)\")",
+     "t": 4722
+    },
+    {
+     "code": "text(r\"- $B \\not\\perp E \\mid A$ (explaining away: $P(B = 1 \\mid A = 1, E = 1) < P(B = 1 \\mid A = 1)$)\")",
+     "t": 4722
+    },
+    {
+     "code": "text(\"**General algorithm**\")",
+     "t": 4741
+    },
+    {
+     "code": "text(r\"Question: are $A$ and $B$ conditionally independent given a set of variables $C$?\")",
+     "t": 4749
+    },
+    {
+     "code": "text(r\"1. Shade the variables in $C$\")",
+     "t": 4754
+    },
+    {
+     "code": "text(r\"2. Repeatedly remove leaves that are not shaded (and are not $A$ or $B$)\")",
+     "t": 4763
+    },
+    {
+     "code": "text(\"3. Connect the parents of each variable (\\\"marry\\\" them), then drop the directions of the edges\")",
+     "t": 4782
+    },
+    {
+     "code": "text(r\"4. $A \\perp B \\mid C$ iff there is no path from $A$ to $B$ that avoids the shaded variables\")",
+     "t": 4813
+    },
+    {
+     "code": "text(r\"Let's run it on the alarm example:\")",
+     "t": 4833
+    },
+    {
+     "code": "result = cond_indep(ALARM_POSITIONS, ALARM_EDGES, \"B\", \"E\", given={\"A\"})  # @inspect result",
+     "t": 4858
+    },
+    {
+     "code": "result = cond_indep(ALARM_POSITIONS, ALARM_EDGES, \"B\", \"E\", given=set())  # @inspect result",
+     "t": 5065
+    },
+    {
+     "code": "text(\"🩺 **Medical diagnosis example**\")  # @clear result",
+     "t": 5071
+    },
+    {
+     "code": "text(r\"Cold $C$, Allergies $A$, Cough $H$, Itchy eyes $I$\")",
+     "t": 5071
+    },
+    {
+     "code": "graph(draw_medical_net())  # @stepover",
+     "t": 5079
+    },
+    {
+     "code": "result = cond_indep(MED_POSITIONS, MED_EDGES, \"C\", \"A\", given=set())  # @inspect result",
+     "t": 5089
+    },
+    {
+     "code": "result = cond_indep(MED_POSITIONS, MED_EDGES, \"C\", \"A\", given={\"H\"})  # @inspect result",
+     "t": 5089
+    },
+    {
+     "code": "result = cond_indep(MED_POSITIONS, MED_EDGES, \"C\", \"I\", given=set())  # @inspect result",
+     "t": 5094
+    },
+    {
+     "code": "result = cond_indep(MED_POSITIONS, MED_EDGES, \"C\", \"I\", given={\"H\"})  # @inspect result",
+     "t": 5105
+    },
+    {
+     "code": "result = cond_indep(MED_POSITIONS, MED_EDGES, \"C\", \"I\", given={\"A\"})  # @inspect result",
+     "t": 5105
+    },
+    {
+     "code": "result = cond_indep(MED_POSITIONS, MED_EDGES, \"C\", \"I\", given={\"A\", \"H\"})  # @inspect result",
+     "t": 5112
+    },
+    {
+     "code": "text(\"Connection to Gibbs sampling:\")",
+     "t": 5118
+    },
+    {
+     "code": "text(\"- A variable is conditionally independent of all other variables given its Markov blanket\")",
+     "t": 5125
+    },
+    {
+     "code": "text(r\"- Example: $\\text{MarkovBlanket}(C) = \\{H, A\\}$, and indeed $C \\perp I \\mid A, H$\")",
+     "t": 5132
+    },
+    {
+     "code": "text(\"- That's why resampling a variable only needs its Markov blanket!\")",
+     "t": 5153
+    },
+    {
+     "code": "def cond_indep(positions: dict[str, tuple[float, float]], edges: list[tuple[str, str]],  # @inspect edges a b given",
+     "t": 4863
+    },
+    {
+     "code": "shaded_graph = shade_variables(positions, edges, a, b, given)  # @stepover",
+     "t": 4874
+    },
+    {
+     "code": "graph(shaded_graph)",
+     "t": 4953
+    },
+    {
+     "code": "pruned_graph, positions, edges = remove_leaves(positions, edges, a, b, given)  # @stepover",
+     "t": 4964
+    },
+    {
+     "code": "graph(pruned_graph)",
+     "t": 5008
+    },
+    {
+     "code": "married_graph, edges = marry_parents(positions, edges, a, b, given)  # @stepover",
+     "t": 5008
+    },
+    {
+     "code": "graph(married_graph)",
+     "t": 5052
+    },
+    {
+     "code": "result = not has_path(edges, a, b, given)  # @stepover @inspect result",
+     "t": 5058
+    },
+    {
+     "code": "return result",
+     "t": 5065
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1822 @@
+{
+ "format": 1,
+ "lecture": "propositional_logic",
+ "file": "propositional_logic.py",
+ "recordings": [
+  {
+   "term": "Autumn 2026",
+   "date": "2026-11-17",
+   "panopto": {
+    "host": "https://stanford-pilot.hosted.panopto.com",
+    "session": "47f94700-c31d-4c43-9148-b4c20169e9c7"
+   },
+   "notes_commit": "9ac5dace7cfa87423ce1fbb75a091a82c1ee6245",
+   "aligner": "hmm (no descriptions)",
+   "lines": [
+    {
+     "code": "def main():",
+     "t": 320
+    },
+    {
+     "code": "text(\"# Propositional logic\")",
+     "t": 320
+    },
+    {
+     "code": "motivation()",
+     "t": 327
+    },
+    {
+     "code": "introduce_propositional_logic()",
+     "t": 890
+    },
+    {
+     "code": "text(\"📝 Summary:\")",
+     "t": 4452
+    },
+    {
+     "code": "image(\"images/syntax-semantics-rules.svg\", width=600)",
+     "t": 4464
+    },
+    {
+     "code": "text(\"- Syntax, semantics, inference rules\")",
+     "t": 4482
+    },
+    {
+     "code": "text(\"- Models, interpretation function, knowledge base\")",
+     "t": 4514
+    },
+    {
+     "code": "text(\"- Semantics: entailment, contradiction, contingency, satisfiability\")",
+     "t": 4552
+    },
+    {
+     "code": "text(\"- Connect syntax and semantics: soundness, completeness\")",
+     "t": 4562
+    },
+    {
+     "code": "text(\"Next unit: first-order logic (more expressive)\")",
+     "t": 4641
+    },
+    {
+     "code": "def motivation():",
+     "t": 341
+    },
+    {
+     "code": "image(\"images/perceive-reason-act-learn.svg\", width=600)",
+     "t": 348
+    },
+    {
+     "code": "text(\"Focus: reasoning\")",
+     "t": 348
+    },
+    {
+     "code": "text(\"Last unit: probabilistic reasoning (Bayesian networks)\")",
+     "t": 358
+    },
+    {
+     "code": "text(\"This unit: logical reasoning (propositional logic, first-order logic)\")",
+     "t": 386
+    },
+    {
+     "code": "text(r\"🧮 Problem: If $A + B = 10$ and $A - B = 4$, what is $A$?\")",
+     "t": 392
+    },
+    {
+     "code": "text(\"How did you solve this?\")",
+     "t": 419
+    },
+    {
+     "code": "text(r\"Certainly not by searching through all possible values of $A$ and $B$...\")",
+     "t": 434
+    },
+    {
+     "code": "text(\"Instead you use algebra.\")",
+     "t": 441
+    },
+    {
+     "code": "text(\"This is an example of symbolic or logical reasoning!\")",
+     "t": 445
+    },
+    {
+     "code": "text(\"📜 Historical note:\")",
+     "t": 460
+    },
+    {
+     "code": "text(\"- Logic was the dominant paradigm in AI before the 1990s\")",
+     "t": 474
+    },
+    {
+     "code": "text(\"- Problem 1: deterministic, didn't handle **uncertainty** (probability addresses this)\")",
+     "t": 481
+    },
+    {
+     "code": "text(\"- Problem 2: rule-based, didn't leverage **data** (machine learning addresses this)\")",
+     "t": 488
+    },
+    {
+     "code": "text(\"- Then why are we studying it?\")",
+     "t": 495
+    },
+    {
+     "code": "text(\"- Strength: provides **expressivity** in a compact way (we'll see what this means)\")",
+     "t": 495
+    },
+    {
+     "code": "text(\"💬 The way to think about **logic** is as a language.\")",
+     "t": 519
+    },
+    {
+     "code": "text(\"🎯 Two goals of a logical language:\")",
+     "t": 524
+    },
+    {
+     "code": "text(\"1. Represent knowledge about the world\")",
+     "t": 524
+    },
+    {
+     "code": "text(\"2. Reason with that knowledge\")",
+     "t": 530
+    },
+    {
+     "code": "why_not_natural_language()",
+     "t": 533
+    },
+    {
+     "code": "types_of_languages()",
+     "t": 608
+    },
+    {
+     "code": "ingredients_of_a_logic()",
+     "t": 649
+    },
+    {
+     "code": "syntax_versus_semantics()",
+     "t": 764
+    },
+    {
+     "code": "text(\"📝 Summary:\")",
+     "t": 872,
+     "copy": 1
+    },
+    {
+     "code": "text(\"- Logic enables expressive representation/reasoning\")",
+     "t": 878
+    },
+    {
+     "code": "text(\"- Think of a logic as a language\")",
+     "t": 885
+    },
+    {
+     "code": "text(\"- Defined by syntax, semantics, and inference rules\")",
+     "t": 885
+    },
+    {
+     "code": "text(\"Next: propositional logic\")",
+     "t": 890
+    },
+    {
+     "code": "text(\"Later: first-order logic\")",
+     "t": 890
+    },
+    {
+     "code": "def why_not_natural_language():",
+     "t": 540
+    },
+    {
+     "code": "text(\"🗣️ Why not use natural language?\")",
+     "t": 553
+    },
+    {
+     "code": "text(\"📌 Example 1:\")",
+     "t": 566
+    },
+    {
+     "code": "text(\"- A dime is better than a nickel.\")",
+     "t": 566
+    },
+    {
+     "code": "text(\"- A nickel is better than a penny.\")",
+     "t": 571
+    },
+    {
+     "code": "text(\"- Therefore, a dime is better than a penny.\")",
+     "t": 576
+    },
+    {
+     "code": "text(\"📌 Example 2:\")",
+     "t": 576
+    },
+    {
+     "code": "text(\"- A penny is better than nothing.\")",
+     "t": 576
+    },
+    {
+     "code": "text(\"- Nothing is better than world peace.\")",
+     "t": 581
+    },
+    {
+     "code": "text(\"- Therefore, a penny is better than world peace??\")",
+     "t": 586
+    },
+    {
+     "code": "text(\"Natural language is slippery...\")",
+     "t": 591
+    },
+    {
+     "code": "def types_of_languages():",
+     "t": 608
+    },
+    {
+     "code": "text(\"🗨️ Natural languages (informal):\")",
+     "t": 616
+    },
+    {
+     "code": "text(\"- English: Two divides even numbers.\")",
+     "t": 620
+    },
+    {
+     "code": "text(\"- German: Zwei teilt gerade Zahlen.\")",
+     "t": 620
+    },
+    {
+     "code": "text(\"💻 Programming languages (formal):\")",
+     "t": 628
+    },
+    {
+     "code": "text(\"- Python: `def even(x): return x % 2 == 0`\")",
+     "t": 628
+    },
+    {
+     "code": "text(\"- C++: `bool even(int x) { return x % 2 == 0; }`\")",
+     "t": 628
+    },
+    {
+     "code": "text(\"🔣 Logical languages (formal):\")",
+     "t": 628
+    },
+    {
+     "code": "text(r\"- First-order logic: $\\forall x. \\, \\text{Even}(x) \\to \\text{Divides}(2, x)$\")",
+     "t": 628
+    },
+    {
+     "code": "text(r\"- Description logic: $\\text{Even} \\sqsubseteq \\forall \\text{Divides}.2$\")",
+     "t": 633
+    },
+    {
+     "code": "def ingredients_of_a_logic():",
+     "t": 657
+    },
+    {
+     "code": "image(\"images/syntax-semantics-rules.svg\", width=600)",
+     "t": 662,
+     "copy": 1
+    },
+    {
+     "code": "text(\"1. 🔤 **Syntax**: defines a set of valid formulas\")",
+     "t": 668
+    },
+    {
+     "code": "text(\"2. 💭 **Semantics**: defines the meaning of these formulas\")",
+     "t": 679
+    },
+    {
+     "code": "text(\"3. ⚙️ **Inference rules**: how to derive new valid formulas from existing ones\")",
+     "t": 689
+    },
+    {
+     "code": "def syntax_versus_semantics():",
+     "t": 769
+    },
+    {
+     "code": "text(\"🔤 Syntax: what are valid expressions in the language?\")",
+     "t": 780
+    },
+    {
+     "code": "text(\"💭 Semantics: what is the meaning of these expressions?\")",
+     "t": 780
+    },
+    {
+     "code": "text(\"🔀 Different syntax, same semantics:\")",
+     "t": 796
+    },
+    {
+     "code": "text(\"- Syntax: `2 + 3`, semantics: 5\")",
+     "t": 821
+    },
+    {
+     "code": "text(\"- Syntax: `3 + 2`, semantics: 5\")",
+     "t": 821
+    },
+    {
+     "code": "text(\"🎭 Same syntax, different semantics:\")",
+     "t": 826
+    },
+    {
+     "code": "text(\"- Syntax: `3 / 2`, semantics: 1 (Python 2.7)\")",
+     "t": 832
+    },
+    {
+     "code": "text(\"- Syntax: `3 / 2`, semantics: 1.5 (Python 3)\")",
+     "t": 858
+    },
+    {
+     "code": "def introduce_propositional_logic():",
+     "t": 890
+    },
+    {
+     "code": "text(\"We now present propositional logic, the simplest form of logic.\")",
+     "t": 890
+    },
+    {
+     "code": "text(\"We will also introduce all the general concepts (e.g., entailment, soundness).\")",
+     "t": 896
+    },
+    {
+     "code": "image(\"images/syntax-semantics-rules.svg\", width=600)",
+     "t": 907,
+     "copy": 2
+    },
+    {
+     "code": "propositional_logic_syntax()",
+     "t": 918
+    },
+    {
+     "code": "propositional_logic_semantics()",
+     "t": 1094
+    },
+    {
+     "code": "propositional_logic_inference_rules()",
+     "t": 3578
+    },
+    {
+     "code": "def propositional_logic_syntax():",
+     "t": 922
+    },
+    {
+     "code": "text(\"🔤 Syntax: what are valid formulas?\")",
+     "t": 928
+    },
+    {
+     "code": "text(\"⚛️ Propositional symbols (atomic formulas):\")",
+     "t": 938
+    },
+    {
+     "code": "P = Bool(\"P\")        # P",
+     "t": 947
+    },
+    {
+     "code": "Q = Bool(\"Q\")        # Q",
+     "t": 947
+    },
+    {
+     "code": "Rain = Bool(\"Rain\")  # Rain",
+     "t": 947
+    },
+    {
+     "code": "Wet = Bool(\"Wet\")    # Wet",
+     "t": 954
+    },
+    {
+     "code": "text(r\"Logical connectives: $\\wedge$, $\\vee$, $\\neg$, $\\to$, $\\leftrightarrow$\")",
+     "t": 964
+    },
+    {
+     "code": "text(r\"Let $f$ and $g$ be any propositional formulas.\")",
+     "t": 982
+    },
+    {
+     "code": "f = Rain",
+     "t": 990
+    },
+    {
+     "code": "g = Wet",
+     "t": 990
+    },
+    {
+     "code": "text(\"Then the following are also propositional formulas:\")",
+     "t": 990
+    },
+    {
+     "code": "h1 = Not(f)          # ¬f",
+     "t": 1014
+    },
+    {
+     "code": "h2 = And(f, g)       # f ∧ g",
+     "t": 1014
+    },
+    {
+     "code": "h3 = Or(f, g)        # f ∨ g",
+     "t": 1020
+    },
+    {
+     "code": "h4 = Implies(f, g)   # f → g",
+     "t": 1020
+    },
+    {
+     "code": "h5 = f == g          # f ↔ g",
+     "t": 1020
+    },
+    {
+     "code": "text(\"Nothing else is a formula.\")",
+     "t": 1031
+    },
+    {
+     "code": "text(\"📋 Examples of formulas:\")",
+     "t": 1031
+    },
+    {
+     "code": "f = P                          # P",
+     "t": 1038
+    },
+    {
+     "code": "f = Not(P)                     # ¬P",
+     "t": 1038
+    },
+    {
+     "code": "f = Or(Not(P), Q)              # ¬P ∨ Q",
+     "t": 1042
+    },
+    {
+     "code": "f = Implies(P, Or(Q, Not(P)))  # P → (Q ∨ ¬P)",
+     "t": 1042
+    },
+    {
+     "code": "text(\"🚫 Non-formulas (in propositional logic):\")",
+     "t": 1048
+    },
+    {
+     "code": "text(r\"- $P \\neg Q$\")",
+     "t": 1048
+    },
+    {
+     "code": "text(r\"- $P + Q$\")",
+     "t": 1052
+    },
+    {
+     "code": "text(r\"- $P(A) \\vee Q(B)$\")",
+     "t": 1052
+    },
+    {
+     "code": "text(\"Now we know the set of valid formulas.\")",
+     "t": 1061
+    },
+    {
+     "code": "text(\"But what do all these formulas mean?\")",
+     "t": 1088
+    },
+    {
+     "code": "def propositional_logic_semantics():",
+     "t": 1106
+    },
+    {
+     "code": "text(\"Formulas by themselves are just symbols (syntax).\")",
+     "t": 1106
+    },
+    {
+     "code": "text(\"They don't have any meaning yet (semantics).\")",
+     "t": 1114
+    },
+    {
+     "code": "text(\"There are a lot of concepts to introduce.\")",
+     "t": 1119
+    },
+    {
+     "code": "define_model()                           # State of world",
+     "t": 1133
+    },
+    {
+     "code": "define_interpretation_function()         # Connects formulas (syntax) to models (semantics)",
+     "t": 1209
+    },
+    {
+     "code": "define_models()                          # Formula -> models (possible worlds)",
+     "t": 1572
+    },
+    {
+     "code": "define_knowledge_base()                  # Set of formulas",
+     "t": 1863
+    },
+    {
+     "code": "entailment_contradiction_contingency()   # Relationships between knowledge base and new formula",
+     "t": 2076
+    },
+    {
+     "code": "ask_tell()                               # Operate on a knowledge base",
+     "t": 2643
+    },
+    {
+     "code": "connection_to_bayesian_networks()        # Connection to Bayesian networks",
+     "t": 2960
+    },
+    {
+     "code": "satisfiability()                         # Reduce Ask/Tell to satisfiability",
+     "t": 3201
+    },
+    {
+     "code": "def define_model():",
+     "t": 1133
+    },
+    {
+     "code": "text(\"A model (in logic) represents a state of the world.\")",
+     "t": 1133
+    },
+    {
+     "code": "text(r\"Definition: a **model** $w$ in propositional logic is\")",
+     "t": 1148
+    },
+    {
+     "code": "text(\"...an assignment of truth values to the propositional symbols.\")",
+     "t": 1163
+    },
+    {
+     "code": "text(\"📌 **Example**:\")",
+     "t": 1173
+    },
+    {
+     "code": "text(\"Three propositional symbols:\")",
+     "t": 1180
+    },
+    {
+     "code": "A = Bool(\"A\")  # A",
+     "t": 1180
+    },
+    {
+     "code": "B = Bool(\"B\")  # B",
+     "t": 1180
+    },
+    {
+     "code": "C = Bool(\"C\")  # C",
+     "t": 1180
+    },
+    {
+     "code": "text(r\"$2^3 = 8$ possible models:\")",
+     "t": 1180
+    },
+    {
+     "code": "models = [",
+     "t": 1209
+    },
+    {
+     "code": "{A: False, B: False, C: False},",
+     "t": 1184
+    },
+    {
+     "code": "{A: False, B: False, C: True},",
+     "t": 1190
+    },
+    {
+     "code": "{A: False, B: True,  C: False},",
+     "t": 1190
+    },
+    {
+     "code": "{A: False, B: True,  C: True},",
+     "t": 1190
+    },
+    {
+     "code": "{A: True,  B: False, C: False},",
+     "t": 1196
+    },
+    {
+     "code": "{A: True,  B: False, C: True},",
+     "t": 1196
+    },
+    {
+     "code": "{A: True,  B: True,  C: False},",
+     "t": 1196
+    },
+    {
+     "code": "{A: True,  B: True,  C: True},",
+     "t": 1196
+    },
+    {
+     "code": "def define_interpretation_function():",
+     "t": 1209
+    },
+    {
+     "code": "text(\"The interpretation function connects a formula (syntax) and a model (semantics).\")",
+     "t": 1217
+    },
+    {
+     "code": "text(r\"Definition: **interpretation function** $\\mathcal{I}$\")",
+     "t": 1222
+    },
+    {
+     "code": "text(r\"...maps a formula $f$ (think sentence) and a model $w$ (think world) to $\\mathcal I(f, w)$:\")",
+     "t": 1227
+    },
+    {
+     "code": "text(r\"- true (1): means that $f$ is true in $w$, or\")",
+     "t": 1256
+    },
+    {
+     "code": "text(r\"- false (0): means that $f$ is false in $w$.\")",
+     "t": 1264
+    },
+    {
+     "code": "image(\"images/logic-fw.svg\", width=300)",
+     "t": 1264
+    },
+    {
+     "code": "text(\"📌 **Example**:\")",
+     "t": 1264,
+     "copy": 1
+    },
+    {
+     "code": "A = Bool(\"A\")",
+     "t": 1270
+    },
+    {
+     "code": "B = Bool(\"B\")",
+     "t": 1270
+    },
+    {
+     "code": "C = Bool(\"C\")",
+     "t": 1270
+    },
+    {
+     "code": "text(r\"Define $\\mathcal I(f, w)$ recursively.\")",
+     "t": 1270
+    },
+    {
+     "code": "w = {A: True, B: True, C: False}  # @inspect w",
+     "t": 1275
+    },
+    {
+     "code": "f = A",
+     "t": 1310
+    },
+    {
+     "code": "graph(draw_interpretation_tree(f, w))  # @stepover",
+     "t": 1310
+    },
+    {
+     "code": "result = I(f, w)  # @inspect f result",
+     "t": 1314
+    },
+    {
+     "code": "f = Not(A)  # ¬A",
+     "t": 1339
+    },
+    {
+     "code": "graph(draw_interpretation_tree(f, w))  # @stepover",
+     "t": 1339,
+     "copy": 1
+    },
+    {
+     "code": "result = I(f, w)  # @inspect f result",
+     "t": 1360,
+     "copy": 1
+    },
+    {
+     "code": "f = And(Not(A), B)  # ¬A ∧ B",
+     "t": 1452
+    },
+    {
+     "code": "graph(draw_interpretation_tree(f, w))  # @stepover",
+     "t": 1462,
+     "copy": 2
+    },
+    {
+     "code": "result = I(f, w)  # @inspect f result",
+     "t": 1494,
+     "copy": 2
+    },
+    {
+     "code": "f = And(Not(A), B) == C  # (¬A ∧ B) ↔ C",
+     "t": 1515
+    },
+    {
+     "code": "graph(draw_interpretation_tree(f, w))  # @stepover",
+     "t": 1525,
+     "copy": 3
+    },
+    {
+     "code": "result = I(f, w)  # @inspect f result",
+     "t": 1543,
+     "copy": 3
+    },
+    {
+     "code": "def I(f: Formula, w: Model) -> bool:  # @inspect f w",
+     "t": 1314
+    },
+    {
+     "code": "if f.num_args() == 0:",
+     "t": 1324
+    },
+    {
+     "code": "result = w[f]  # @inspect result",
+     "t": 1324
+    },
+    {
+     "code": "elif f.num_args() == 1:",
+     "t": 1374
+    },
+    {
+     "code": "g = f.arg(0)",
+     "t": 1396
+    },
+    {
+     "code": "if is_not(f):",
+     "t": 1411
+    },
+    {
+     "code": "result = not I(g, w)  # @inspect result",
+     "t": 1427
+    },
+    {
+     "code": "elif f.num_args() == 2:",
+     "t": 1503
+    },
+    {
+     "code": "g, h = f.arg(0), f.arg(1)  # @inspect g h",
+     "t": 1503
+    },
+    {
+     "code": "if is_and(f):  # f = And(g, h)",
+     "t": 1508
+    },
+    {
+     "code": "result = I(g, w) and I(h, w)  # @inspect result",
+     "t": 1508
+    },
+    {
+     "code": "elif is_or(f):  # f = Or(g, h)",
+     "t": 1556
+    },
+    {
+     "code": "elif is_implies(f):  # f = Implies(g, h)",
+     "t": 1556
+    },
+    {
+     "code": "elif is_eq(f):  # f = (g == h)",
+     "t": 1562
+    },
+    {
+     "code": "result = I(g, w) == I(h, w)  # @inspect result",
+     "t": 1562
+    },
+    {
+     "code": "return result",
+     "t": 1333
+    },
+    {
+     "code": "def define_models():",
+     "t": 1572
+    },
+    {
+     "code": "text(r\"Recall the interpretation function $\\mathcal{I}(f, w)$ maps a formula $f$ and a model $w$ to a truth value (true/false).\")",
+     "t": 1576
+    },
+    {
+     "code": "text(r\"Definition: the **models** of a formula $f$, denoted $\\mathcal{M}(f)$, are the models $w$ such that $\\mathcal{I}(f, w) = 1$.\")",
+     "t": 1604
+    },
+    {
+     "code": "image(\"images/logic-models.svg\", width=400)",
+     "t": 1619
+    },
+    {
+     "code": "text(\"📌 **Example**:\")",
+     "t": 1653,
+     "copy": 2
+    },
+    {
+     "code": "Rain = Bool(\"Rain\")",
+     "t": 1686
+    },
+    {
+     "code": "Wet = Bool(\"Wet\")",
+     "t": 1686
+    },
+    {
+     "code": "f1 = Or(Rain, Wet)  # @inspect f1",
+     "t": 1691
+    },
+    {
+     "code": "models1 = get_models(f1, [Rain, Wet])  # @inspect models1",
+     "t": 1699
+    },
+    {
+     "code": "show_models_table(models1, Rain, Wet)  # @stepover",
+     "t": 1751
+    },
+    {
+     "code": "f2 = And(Rain, Wet)  # @inspect f2",
+     "t": 1754
+    },
+    {
+     "code": "models2 = get_models(f2, [Rain, Wet])  # @inspect models2 @stepover",
+     "t": 1765
+    },
+    {
+     "code": "show_models_table(models2, Rain, Wet)  # @stepover",
+     "t": 1789
+    },
+    {
+     "code": "text(\"A (small) formula **compactly** represents a (potentially large) set of models.\")",
+     "t": 1811
+    },
+    {
+     "code": "def get_models(f: Formula, symbols: list[PropositionalSymbol]) -> list[Model]:",
+     "t": 1699
+    },
+    {
+     "code": "models = []  # @inspect models",
+     "t": 1713
+    },
+    {
+     "code": "for values in itertools.product([False, True], repeat=len(symbols)):",
+     "t": 1724
+    },
+    {
+     "code": "w = dict(zip(symbols, values))  # @inspect w",
+     "t": 1734
+    },
+    {
+     "code": "if I(f, w):  # Does f satisfy the model w? @stepover",
+     "t": 1734
+    },
+    {
+     "code": "models.append(w)  # @inspect models",
+     "t": 1734
+    },
+    {
+     "code": "return models",
+     "t": 1734
+    },
+    {
+     "code": "def define_knowledge_base():",
+     "t": 1889
+    },
+    {
+     "code": "text(\"Definition: a **knowledge base** (KB) is a set of formulas.\")",
+     "t": 1897
+    },
+    {
+     "code": "text(\"Think of the KB as a set of facts that you add to over time.\")",
+     "t": 1902
+    },
+    {
+     "code": "text(r\"Semantics: the **models** $\\mathcal{M}(\\text{KB})$ are the models that satisfy every formula in KB.\")",
+     "t": 1908
+    },
+    {
+     "code": "text(\"These are the possible worlds we could be in given our knowledge KB.\")",
+     "t": 1926
+    },
+    {
+     "code": "Rain = Bool(\"Rain\")",
+     "t": 1935,
+     "copy": 1
+    },
+    {
+     "code": "Wet = Bool(\"Wet\")",
+     "t": 1935,
+     "copy": 1
+    },
+    {
+     "code": "symbols = [Rain, Wet]",
+     "t": 1935
+    },
+    {
+     "code": "kb = [Rain, Implies(Rain, Wet)]",
+     "t": 1941
+    },
+    {
+     "code": "text(\"The models of a KB are the intersection of the models of its formulas:\")",
+     "t": 1948
+    },
+    {
+     "code": "models_rain = get_models(Rain, [Rain, Wet])  # ℳ(Rain) @inspect models_rain @stepover",
+     "t": 1955
+    },
+    {
+     "code": "show_models_table(models_rain, Rain, Wet)  # @stepover",
+     "t": 1959
+    },
+    {
+     "code": "models_rain_implies_wet = get_models(Implies(Rain, Wet), [Rain, Wet])  # ℳ(Rain → Wet) @inspect models_rain_implies_wet @stepover",
+     "t": 1959
+    },
+    {
+     "code": "show_models_table(models_rain_implies_wet, Rain, Wet)  # @stepover",
+     "t": 1970
+    },
+    {
+     "code": "models_kb = intersect(models_rain, models_rain_implies_wet)  # ℳ({Rain, Rain → Wet}) @inspect models_kb @stepover",
+     "t": 1985
+    },
+    {
+     "code": "show_models_table(models_kb, Rain, Wet)  # @stepover",
+     "t": 1990
+    },
+    {
+     "code": "text(\"Semantically, a KB is equivalent to the conjunction of its formulas:\")",
+     "t": 1992
+    },
+    {
+     "code": "f = to_formula(kb)  # Rain ∧ (Rain → Wet) @inspect f @stepover",
+     "t": 2028
+    },
+    {
+     "code": "f_models = get_models(f, symbols)  # ℳ(Rain ∧ (Rain → Wet)) @inspect f_models @stepover",
+     "t": 2035
+    },
+    {
+     "code": "show_models_table(f_models, Rain, Wet)  # @stepover",
+     "t": 2039
+    },
+    {
+     "code": "def entailment_contradiction_contingency():",
+     "t": 2089
+    },
+    {
+     "code": "text(r\"Adding more formulas to the KB: $\\text{KB} \\subseteq \\text{KB} \\cup \\{f\\}$...\")",
+     "t": 2101
+    },
+    {
+     "code": "text(r\"...shrinks the set of models: $\\mathcal{M}(\\text{KB} \\cup \\{f\\}) \\subseteq \\mathcal{M}(\\text{KB})$.\")",
+     "t": 2113
+    },
+    {
+     "code": "text(\"Intuition: as we gain knowledge, we narrow down the possible worlds we might be in.\")",
+     "t": 2138
+    },
+    {
+     "code": "Rain = Bool(\"Rain\")",
+     "t": 2149,
+     "copy": 2
+    },
+    {
+     "code": "Wet = Bool(\"Wet\")",
+     "t": 2155,
+     "copy": 2
+    },
+    {
+     "code": "symbols = [Rain, Wet]",
+     "t": 2155,
+     "copy": 1
+    },
+    {
+     "code": "def M(kb: list[Formula]) -> list[Model]:",
+     "t": 2161
+    },
+    {
+     "code": "text(r\"How much does $\\mathcal{M}(\\text{KB})$ shrink?\")",
+     "t": 2203
+    },
+    {
+     "code": "text(\"✅ **Entailment**:\")",
+     "t": 2223
+    },
+    {
+     "code": "text(r\"- Definition: KB entails $f$ ($\\text{KB} \\models f$) iff $\\mathcal{M}(\\text{KB} \\cup \\{f\\}) = \\mathcal{M}(\\text{KB})$.\")",
+     "t": 2238
+    },
+    {
+     "code": "image(\"images/logic-entailment.svg\", width=500)",
+     "t": 2272
+    },
+    {
+     "code": "text(r\"- Intuition: $f$ adds no more information.\")",
+     "t": 2289
+    },
+    {
+     "code": "def entails(kb: list[Formula], f: Formula) -> bool:  # @inspect kb f",
+     "t": 2298
+    },
+    {
+     "code": "old_models = M(kb)  # ℳ(KB) @inspect old_models @stepover",
+     "t": 2319
+    },
+    {
+     "code": "new_models = M(kb + [f])  # ℳ(KB ∪ {f}) @inspect new_models @stepover",
+     "t": 2333
+    },
+    {
+     "code": "return new_models == old_models",
+     "t": 2339
+    },
+    {
+     "code": "assert entails([Rain, Implies(Rain, Wet)], Wet)",
+     "t": 2309
+    },
+    {
+     "code": "text(\"❌ **Contradiction**:\")",
+     "t": 2344
+    },
+    {
+     "code": "text(r\"- Definition: KB contradicts $f$ iff $\\mathcal{M}(\\text{KB} \\cup \\{f\\}) = \\emptyset$.\")",
+     "t": 2348
+    },
+    {
+     "code": "text(r\"- Intuition: $f$ is not compatible with KB.\")",
+     "t": 2356
+    },
+    {
+     "code": "image(\"images/logic-contradiction.svg\", width=500)",
+     "t": 2361
+    },
+    {
+     "code": "def contradicts(kb: list[Formula], f: Formula) -> bool:  # @inspect kb f",
+     "t": 2369
+    },
+    {
+     "code": "old_models = M(kb)  # ℳ(KB) @inspect old_models @stepover",
+     "t": 2373,
+     "copy": 1
+    },
+    {
+     "code": "new_models = M(kb + [f])  # ℳ(KB ∪ {f}) @inspect new_models @stepover",
+     "t": 2381,
+     "copy": 1
+    },
+    {
+     "code": "return new_models == []",
+     "t": 2381
+    },
+    {
+     "code": "assert contradicts([Rain, Wet], Not(Wet))",
+     "t": 2369
+    },
+    {
+     "code": "text(\"🤷 **Contingency**:\")",
+     "t": 2381
+    },
+    {
+     "code": "text(r\"- Definition: $f$ is contingent with respect to KB iff $\\emptyset \\neq \\mathcal{M}(\\text{KB} \\cup \\{f\\}) \\neq \\mathcal{M}(\\text{KB})$.\")",
+     "t": 2393
+    },
+    {
+     "code": "text(\"- Intuition: shrinks the set of models but not completely.\")",
+     "t": 2398
+    },
+    {
+     "code": "image(\"images/logic-contingency.svg\", width=500)",
+     "t": 2414
+    },
+    {
+     "code": "def contingent(kb: list[Formula], f: Formula) -> bool:  # @inspect kb f",
+     "t": 2421
+    },
+    {
+     "code": "old_models = M(kb)  # ℳ(KB) @inspect old_models @stepover",
+     "t": 2443,
+     "copy": 2
+    },
+    {
+     "code": "new_models = M(kb + [f])  # ℳ(KB ∪ {f}) @inspect new_models @stepover",
+     "t": 2482,
+     "copy": 2
+    },
+    {
+     "code": "return new_models != [] and new_models != old_models",
+     "t": 2511
+    },
+    {
+     "code": "assert contingent([Rain], Wet)",
+     "t": 2433
+    },
+    {
+     "code": "text(\"🔗 Relationship between entailment and contradiction:\")",
+     "t": 2531
+    },
+    {
+     "code": "text(r\"- KB contradicts $f$ iff $\\text{KB} \\models \\neg f$\")",
+     "t": 2544
+    },
+    {
+     "code": "text(\"📝 Summary:\")",
+     "t": 2559,
+     "copy": 2
+    },
+    {
+     "code": "text(r\"- Compare $\\mathcal{M}(\\text{KB} \\cup \\{f\\})$ with $\\mathcal{M}(\\text{KB})$.\")",
+     "t": 2565
+    },
+    {
+     "code": "text(r\"- Entailment (no change): $\\mathcal{M}(\\text{KB} \\cup \\{f\\}) = \\mathcal{M}(\\text{KB})$.\")",
+     "t": 2583
+    },
+    {
+     "code": "text(r\"- Contradiction (empty set): $\\mathcal{M}(\\text{KB} \\cup \\{f\\}) = \\emptyset$.\")",
+     "t": 2606
+    },
+    {
+     "code": "text(r\"- Contingency (shrinks the set): $\\emptyset \\neq \\mathcal{M}(\\text{KB} \\cup \\{f\\}) \\neq \\mathcal{M}(\\text{KB})$.\")",
+     "t": 2623
+    },
+    {
+     "code": "def ask_tell():",
+     "t": 2643
+    },
+    {
+     "code": "text(\"Now let's explore what you can do with a knowledge base.\")",
+     "t": 2655
+    },
+    {
+     "code": "Rain = Bool(\"Rain\")",
+     "t": 2667,
+     "copy": 3
+    },
+    {
+     "code": "Wet = Bool(\"Wet\")",
+     "t": 2667,
+     "copy": 3
+    },
+    {
+     "code": "symbols = [Rain, Wet]",
+     "t": 2667,
+     "copy": 2
+    },
+    {
+     "code": "text(\"Suppose we have a knowledge base KB.\")",
+     "t": 2667
+    },
+    {
+     "code": "kb = [Rain, Implies(Rain, Wet)]",
+     "t": 2673,
+     "copy": 1
+    },
+    {
+     "code": "def M(kb: list[Formula]) -> list[Model]:",
+     "t": 2673,
+     "copy": 1
+    },
+    {
+     "code": "text(\"What can we do with it?\")",
+     "t": 2673
+    },
+    {
+     "code": "text(r\"- Ask yes/no questions of the KB: $\\text{Ask}[f]$\")",
+     "t": 2675
+    },
+    {
+     "code": "text(r\"- Tell the KB new statements: $\\text{Tell}[f]$\")",
+     "t": 2675
+    },
+    {
+     "code": "text(\"What are the possible responses?\")",
+     "t": 2684
+    },
+    {
+     "code": "text(r\"Depends on the relationship between KB and $f$.\")",
+     "t": 2691
+    },
+    {
+     "code": "text(\"### 🙋 Ask\")",
+     "t": 2703
+    },
+    {
+     "code": "text(\"Let's begin by asking yes/no questions of the KB.\")",
+     "t": 2707
+    },
+    {
+     "code": "text(\"There are three possible responses: yes, no, and I don't know.\")",
+     "t": 2707
+    },
+    {
+     "code": "def ask(kb: list[Formula], f: Formula) -> str:",
+     "t": 2712
+    },
+    {
+     "code": "old_models = M(kb)  # ℳ(KB) @inspect old_models @stepover",
+     "t": 2719,
+     "copy": 3
+    },
+    {
+     "code": "new_models = M(kb + [f])  # ℳ(KB ∪ {f}) @inspect new_models @stepover",
+     "t": 2719,
+     "copy": 3
+    },
+    {
+     "code": "if new_models == old_models:  # KB entails f",
+     "t": 2719
+    },
+    {
+     "code": "return \"Yes\"",
+     "t": 2719
+    },
+    {
+     "code": "if new_models == []:  # KB contradicts f",
+     "t": 2773
+    },
+    {
+     "code": "return \"No\"",
+     "t": 2778
+    },
+    {
+     "code": "return \"I don't know\"         # KB is contingent with respect to f",
+     "t": 2789
+    },
+    {
+     "code": "kb = [Rain, Wet]  # It's raining and wet.",
+     "t": 2712
+    },
+    {
+     "code": "result = ask(kb, Or(Rain, Wet))  # Is it raining or wet?  @inspect result",
+     "t": 2712
+    },
+    {
+     "code": "kb = [Wet, Not(Rain)]  # It is wet and not raining.",
+     "t": 2747
+    },
+    {
+     "code": "result = ask(kb, Rain)  # Is it raining?  @inspect result",
+     "t": 2760
+    },
+    {
+     "code": "kb = [Rain]  # It's raining.",
+     "t": 2783
+    },
+    {
+     "code": "result = ask(kb, Wet)  # Is it wet?  @inspect result",
+     "t": 2783
+    },
+    {
+     "code": "text(\"### 📢 Tell\")",
+     "t": 2819
+    },
+    {
+     "code": "text(\"Now let's add new information to the KB.\")",
+     "t": 2827
+    },
+    {
+     "code": "text(\"There are three possible responses: I already knew that, I don't buy that, and I learned something new.\")",
+     "t": 2827
+    },
+    {
+     "code": "def tell(kb: list[Formula], f: Formula) -> tuple[list[Formula], str]:",
+     "t": 2831
+    },
+    {
+     "code": "old_models = M(kb)  # ℳ(KB) @inspect old_models @stepover",
+     "t": 2847,
+     "copy": 4
+    },
+    {
+     "code": "new_models = M(kb + [f])  # ℳ(KB ∪ {f}) @inspect new_models @stepover",
+     "t": 2857,
+     "copy": 4
+    },
+    {
+     "code": "if new_models == old_models:  # KB entails f",
+     "t": 2857,
+     "copy": 1
+    },
+    {
+     "code": "return kb, \"I already knew that\"",
+     "t": 2857
+    },
+    {
+     "code": "if new_models == []:  # KB contradicts f",
+     "t": 2876,
+     "copy": 1
+    },
+    {
+     "code": "return kb, \"I don't buy that\"",
+     "t": 2876
+    },
+    {
+     "code": "return kb + [f], \"I learned something new\"  # KB is contingent with respect to f",
+     "t": 2905
+    },
+    {
+     "code": "kb = [Rain, Implies(Rain, Wet)]  # It is raining, and if it is raining, it is wet.",
+     "t": 2831
+    },
+    {
+     "code": "new_kb, result = tell(kb, Wet)  # It is wet.  @inspect new_kb result",
+     "t": 2841
+    },
+    {
+     "code": "kb = [Rain, Wet]  # It is raining and wet.",
+     "t": 2862
+    },
+    {
+     "code": "new_kb, result = tell(kb, Not(Rain))  # It is not raining.  @inspect new_kb result",
+     "t": 2862
+    },
+    {
+     "code": "kb = [Rain]  # It is raining.",
+     "t": 2882
+    },
+    {
+     "code": "new_kb, result = tell(kb, Not(Wet))  # It is not wet.  @inspect new_kb result",
+     "t": 2892
+    },
+    {
+     "code": "text(\"📝 Summary:\")",
+     "t": 2911,
+     "copy": 3
+    },
+    {
+     "code": "text(\"- Ask: queries a knowledge base\")",
+     "t": 2925
+    },
+    {
+     "code": "text(\"- Tell: adds new information to a knowledge base\")",
+     "t": 2925
+    },
+    {
+     "code": "text(\"- Entailment (Ask: yes, Tell: I already knew that)\")",
+     "t": 2932
+    },
+    {
+     "code": "text(\"- Contradiction (Ask: no, Tell: I don't buy that)\")",
+     "t": 2943
+    },
+    {
+     "code": "text(\"- Contingency (Ask: I don't know, Tell: I learned something new)\")",
+     "t": 2950
+    },
+    {
+     "code": "def connection_to_bayesian_networks():",
+     "t": 2971
+    },
+    {
+     "code": "text(\"Recall that a Bayesian network defines a joint distribution over a set of variables.\")",
+     "t": 2971
+    },
+    {
+     "code": "P = ProbTable(\"Rain Wet\", [[0.5, 0.1], [0.1, 0.3]])  # P(Rain, Wet) @inspect P @stepover",
+     "t": 2992
+    },
+    {
+     "code": "text(\"For every assignment, we have a probability (between 0 and 1).\")",
+     "t": 2992
+    },
+    {
+     "code": "text(r\"Translating terminology between Bayesian networks $\\leftrightarrow$ propositional logic\")",
+     "t": 3001
+    },
+    {
+     "code": "text(r\"- Random variables $\\leftrightarrow$ propositional symbols\")",
+     "t": 3012
+    },
+    {
+     "code": "text(r\"- Models $\\leftrightarrow$ assignments\")",
+     "t": 3018
+    },
+    {
+     "code": "text(r\"Recall probabilistic inference: $P(\\text{query} \\mid \\text{evidence})$\")",
+     "t": 3027
+    },
+    {
+     "code": "text(r\"- Evidence $\\leftrightarrow$ knowledge base KB\")",
+     "t": 3036
+    },
+    {
+     "code": "text(r\"- Query $\\leftrightarrow$ the formula we $\\text{Ask}$ about\")",
+     "t": 3042
+    },
+    {
+     "code": "text(r\"$P(\\text{Rain} \\mid \\text{Wet} = 1) \\leftrightarrow \\text{Tell}[\\text{Wet}]; \\text{Ask}[\\text{Rain}]$\")",
+     "t": 3050
+    },
+    {
+     "code": "text(\"⚖️ Key difference:\")",
+     "t": 3055
+    },
+    {
+     "code": "text(r\"- In Bayesian networks, query and evidence are simple assignments to variables (e.g., $\\text{Rain} = 1$, $\\text{Wet} = 0$).\")",
+     "t": 3068
+    },
+    {
+     "code": "text(r\"- In propositional logic, query and evidence are arbitrary formulas (e.g., $(\\text{Rain} \\wedge \\text{Wet}) \\vee (\\text{Rain} \\wedge \\neg \\text{Snow})$).\")",
+     "t": 3072
+    },
+    {
+     "code": "text(r\"$\\displaystyle P(\\text{KB}) = \\sum_{w \\in \\mathcal{M}(\\text{KB})} P(W = w)$\")",
+     "t": 3084
+    },
+    {
+     "code": "text(r\"$\\displaystyle P(\\text{KB} \\cup \\{f\\}) = \\sum_{w \\in \\mathcal{M}(\\text{KB} \\cup \\{f\\})} P(W = w)$\")",
+     "t": 3096
+    },
+    {
+     "code": "text(r\"$\\displaystyle P(f \\mid \\text{KB}) = \\frac{P(\\text{KB} \\cup \\{f\\})}{P(\\text{KB})}$\")",
+     "t": 3120
+    },
+    {
+     "code": "text(\"This provides a number between 0 and 1 that generalizes the yes/no/I don't know responses.\")",
+     "t": 3143
+    },
+    {
+     "code": "image(\"images/logic-01.svg\", width=400)",
+     "t": 3190
+    },
+    {
+     "code": "def satisfiability():",
+     "t": 3215
+    },
+    {
+     "code": "text(r\"So far: $\\text{Ask}[f]$ and $\\text{Tell}[f]$ are implemented in terms of entailment, contradiction, and contingency.\")",
+     "t": 3228
+    },
+    {
+     "code": "text(\"How do we implement entailment, contradiction, and contingency efficiently?\")",
+     "t": 3241
+    },
+    {
+     "code": "text(r\"Currently, we enumerate all the models $\\mathcal{M}(\\text{KB})$ and $\\mathcal{M}(\\text{KB} \\cup \\{f\\})$, which can be exponentially large.\")",
+     "t": 3241
+    },
+    {
+     "code": "text(\"Let's reduce to a single operation and make that operation really fast.\")",
+     "t": 3248
+    },
+    {
+     "code": "text(r\"Definition: KB is **satisfiable** iff $\\mathcal{M}(\\text{KB}) \\neq \\emptyset$.\")",
+     "t": 3271
+    },
+    {
+     "code": "text(\"Let's reduce entailment/contradiction/contingency to satisfiability.\")",
+     "t": 3291
+    },
+    {
+     "code": "text(r\"Call the satisfiability checker on $\\text{KB} \\cup \\{f\\}$.\")",
+     "t": 3299
+    },
+    {
+     "code": "text(\"If not satisfiable, then return contradiction.\")",
+     "t": 3309
+    },
+    {
+     "code": "text(\"But if satisfiable, could be entailment or contingency.\")",
+     "t": 3328
+    },
+    {
+     "code": "text(r\"Recall KB entails $f$ iff KB contradicts $\\neg f$.\")",
+     "t": 3344
+    },
+    {
+     "code": "text(r\"Call the satisfiability checker on $\\text{KB} \\cup \\{\\neg f\\}$.\")",
+     "t": 3355
+    },
+    {
+     "code": "text(\"If not satisfiable, then return entailment.\")",
+     "t": 3364
+    },
+    {
+     "code": "graph(draw_satisfiability_tree())  # @stepover",
+     "t": 3414
+    },
+    {
+     "code": "text(\"Note that we need two calls because one call only gives us 1 bit of information and we have 3 outcomes.\")",
+     "t": 3421
+    },
+    {
+     "code": "text(\"🔍 **Model checking**: task for determining if a KB is satisfiable.\")",
+     "t": 3447
+    },
+    {
+     "code": "text(\"- Input: a KB\")",
+     "t": 3460
+    },
+    {
+     "code": "text(\"- Output: whether KB is satisfiable\")",
+     "t": 3460
+    },
+    {
+     "code": "text(\"We can use Z3's solver to check satisfiability.\")",
+     "t": 3477
+    },
+    {
+     "code": "Rain = Bool(\"Rain\")",
+     "t": 3508,
+     "copy": 4
+    },
+    {
+     "code": "Wet = Bool(\"Wet\")",
+     "t": 3508,
+     "copy": 4
+    },
+    {
+     "code": "kb = [Rain, Wet]",
+     "t": 3508
+    },
+    {
+     "code": "solver = Solver()",
+     "t": 3512
+    },
+    {
+     "code": "for f in kb:  # @inspect f",
+     "t": 3519
+    },
+    {
+     "code": "solver.add(f)",
+     "t": 3519
+    },
+    {
+     "code": "result = solver.check()  # @inspect result @clear f",
+     "t": 3519
+    },
+    {
+     "code": "if result == sat:",
+     "t": 3525
+    },
+    {
+     "code": "w = solver.model()  # @inspect w",
+     "t": 3525
+    },
+    {
+     "code": "text(\"🛠️ Under the hood: SAT solvers\")",
+     "t": 3540
+    },
+    {
+     "code": "text(\"- DPLL algorithm (exhaustive search)\")",
+     "t": 3548
+    },
+    {
+     "code": "text(\"- Conflict-driven clause learning (CDCL)\")",
+     "t": 3548
+    },
+    {
+     "code": "text(\"📝 Summary:\")",
+     "t": 3559,
+     "copy": 4
+    },
+    {
+     "code": "text(\"- Entailment, contradiction, and contingency can be reduced to satisfiability\")",
+     "t": 3559
+    },
+    {
+     "code": "text(\"- Use model checking to compute satisfiability\")",
+     "t": 3571
+    },
+    {
+     "code": "def propositional_logic_inference_rules():",
+     "t": 3591
+    },
+    {
+     "code": "text(\"We have defined the syntax and semantics of propositional logic.\")",
+     "t": 3591
+    },
+    {
+     "code": "text(\"We can do logical inference (Ask/Tell) via satisfiability via model checking.\")",
+     "t": 3596
+    },
+    {
+     "code": "text(r\"But remember the problem: If $A + B = 10$ and $A - B = 4$, what is $A$?\")",
+     "t": 3607
+    },
+    {
+     "code": "text(\"We didn't do model checking, but rather manipulated symbols.\")",
+     "t": 3614
+    },
+    {
+     "code": "text(\"This is what you normally do as a human (e.g., for math).\")",
+     "t": 3620
+    },
+    {
+     "code": "forward_inference()",
+     "t": 3633
+    },
+    {
+     "code": "soundness_completeness()",
+     "t": 4006
+    },
+    {
+     "code": "def forward_inference():",
+     "t": 3640
+    },
+    {
+     "code": "text(\"📌 Example of an inference:\")",
+     "t": 3645
+    },
+    {
+     "code": "text(r\"- It is raining ($\\text{Rain}$).\")",
+     "t": 3656
+    },
+    {
+     "code": "text(r\"- If it is raining, then it is wet ($\\text{Rain} \\to \\text{Wet}$).\")",
+     "t": 3663
+    },
+    {
+     "code": "text(r\"- Therefore, it is wet ($\\text{Wet}$).\")",
+     "t": 3663
+    },
+    {
+     "code": "image(\"images/logic-modus-ponens-rain-wet.svg\", width=300)",
+     "t": 3670
+    },
+    {
+     "code": "text(r\"General modus ponens: $p, p \\to q \\vdash q$\")",
+     "t": 3670
+    },
+    {
+     "code": "text(\"📏 General inference rule:\")",
+     "t": 3674
+    },
+    {
+     "code": "text(r\"- Premises: set of formulas $f_1, \\dots, f_n$\")",
+     "t": 3682
+    },
+    {
+     "code": "text(r\"- Conclusion: formula $g$\")",
+     "t": 3690
+    },
+    {
+     "code": "text(\"Rules operate on the **syntax**, not the **semantics**.\")",
+     "t": 3722
+    },
+    {
+     "code": "text(\"⏩ **Forward inference**\")",
+     "t": 3750
+    },
+    {
+     "code": "text(\"📥 Input:\")",
+     "t": 3750
+    },
+    {
+     "code": "text(\"- set of inference rules (Rules)\")",
+     "t": 3756
+    },
+    {
+     "code": "text(\"- initial knowledge base (KB)\")",
+     "t": 3756
+    },
+    {
+     "code": "text(\"🔄 Until there are no more changes to KB:\")",
+     "t": 3756
+    },
+    {
+     "code": "text(r\"- Choose a set of formulas $f_1, \\dots, f_n \\in \\text{KB}$\")",
+     "t": 3756
+    },
+    {
+     "code": "text(r\"- If there is a matching rule $f_1, \\dots, f_n \\vdash g \\in \\text{Rules}$, then add $g$ to KB.\")",
+     "t": 3767
+    },
+    {
+     "code": "text(r\"We say that KB derives/proves $f$ ($\\text{KB} \\vdash f$) if $f$ eventually gets added to KB.\")",
+     "t": 3787
+    },
+    {
+     "code": "text(\"📌 Example:\")",
+     "t": 3799
+    },
+    {
+     "code": "Rain = Bool(\"Rain\")",
+     "t": 3804,
+     "copy": 5
+    },
+    {
+     "code": "Wet = Bool(\"Wet\")",
+     "t": 3813,
+     "copy": 5
+    },
+    {
+     "code": "Slippery = Bool(\"Slippery\")",
+     "t": 3850
+    },
+    {
+     "code": "kb = [Rain, Implies(Rain, Wet), Implies(Wet, Slippery)]  # @inspect kb",
+     "t": 3895
+    },
+    {
+     "code": "kb = derive_with_modus_ponens(kb)  # @inspect kb",
+     "t": 3904
+    },
+    {
+     "code": "text(r\"Can't derive some formulas: $\\neg \\text{Wet}$, $\\text{Rain} \\to \\text{Slippery}$\")",
+     "t": 3963
+    },
+    {
+     "code": "def derive_with_modus_ponens(kb: list[Formula]) -> list[Formula]:",
+     "t": 3904
+    },
+    {
+     "code": "kb = list(kb)  # Make a copy (good hygiene) @inspect kb",
+     "t": 3908
+    },
+    {
+     "code": "changed = True",
+     "t": 3920
+    },
+    {
+     "code": "while changed:  # Until there are no more changes to KB... @inspect changed",
+     "t": 3920
+    },
+    {
+     "code": "changed = False",
+     "t": 3925
+    },
+    {
+     "code": "for f in list(kb):  # @inspect f",
+     "t": 3931
+    },
+    {
+     "code": "if is_implies(f):  # f is p → q",
+     "t": 3931
+    },
+    {
+     "code": "p, q = f.arg(0), f.arg(1)  # @inspect p q",
+     "t": 3941
+    },
+    {
+     "code": "if any(p.eq(g) for g in kb) and not any(q.eq(g) for g in kb):  # p is in KB, but q isn't yet",
+     "t": 3948
+    },
+    {
+     "code": "kb.append(q)  # Derive q @inspect kb",
+     "t": 3948
+    },
+    {
+     "code": "changed = True",
+     "t": 3956,
+     "copy": 1
+    },
+    {
+     "code": "return kb",
+     "t": 3963
+    },
+    {
+     "code": "def soundness_completeness():",
+     "t": 4017
+    },
+    {
+     "code": "text(r\"Syntax: KB proves/derives $f$ ($\\text{KB} \\vdash f$)\")",
+     "t": 4028
+    },
+    {
+     "code": "text(r\"Semantics: KB entails $f$ ($\\text{KB} \\models f$)\")",
+     "t": 4033
+    },
+    {
+     "code": "text(\"What is the relationship?\")",
+     "t": 4055
+    },
+    {
+     "code": "text(\"🆚 In particular, compare:\")",
+     "t": 4063
+    },
+    {
+     "code": "text(r\"Syntax: $\\{ f : \\text{KB} \\vdash f \\}$ (formulas that can be derived from KB)\")",
+     "t": 4070
+    },
+    {
+     "code": "text(r\"Semantics: $\\{ f : \\text{KB} \\models f \\}$ (formulas that are entailed by KB)\")",
+     "t": 4070
+    },
+    {
+     "code": "text(\"Imagine space inside a glass as entailed formulas and water as derived formulas.\")",
+     "t": 4085
+    },
+    {
+     "code": "text(r\"Truth: $\\{ f : \\text{KB} \\models f \\}$\")",
+     "t": 4156
+    },
+    {
+     "code": "image(\"images/empty-water-glass.svg\", width=200)",
+     "t": 4160
+    },
+    {
+     "code": "text(r\"Soundness: $\\{ f : \\text{KB} \\vdash f \\} \\subseteq \\{ f : \\text{KB} \\models f \\}$\")",
+     "t": 4162
+    },
+    {
+     "code": "image(\"images/half-water-glass.svg\", width=200)",
+     "t": 4173
+    },
+    {
+     "code": "text(r\"Completeness: $\\{ f : \\text{KB} \\models f \\} \\subseteq \\{ f : \\text{KB} \\vdash f \\}$\")",
+     "t": 4173
+    },
+    {
+     "code": "image(\"images/full-water-glass.svg\", width=200)",
+     "t": 4173
+    },
+    {
+     "code": "text(\"🌟 What we want is ideally:\")",
+     "t": 4173
+    },
+    {
+     "code": "text(\"- *The truth, the whole truth, and nothing but the truth*\")",
+     "t": 4178
+    },
+    {
+     "code": "text(\"- Soundness: nothing but the truth\")",
+     "t": 4187
+    },
+    {
+     "code": "text(\"- Completeness: the whole truth\")",
+     "t": 4354
+    },
+    {
+     "code": "text(\"📌 Examples:\")",
+     "t": 4378
+    },
+    {
+     "code": "image(\"images/logic-soundness1.svg\", width=600)",
+     "t": 4411
+    },
+    {
+     "code": "image(\"images/logic-soundness2.svg\", width=600)",
+     "t": 4435
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,995 @@
+{
+ "format": 1,
+ "lecture": "simultaneous_games",
+ "file": "simultaneous_games.py",
+ "recordings": [
+  {
+   "term": "Autumn 2026",
+   "date": "2026-10-29",
+   "panopto": {
+    "host": "https://stanford-pilot.hosted.panopto.com",
+    "session": "46f07758-d124-4cad-b8b3-b4c20169e930"
+   },
+   "notes_commit": "701f2e03bb1d4c451691467f1ad962fa41ccb6f8",
+   "aligner": "hmm (no descriptions)",
+   "lines": [
+    {
+     "code": "def main():",
+     "t": 2619
+    },
+    {
+     "code": "text(\"# Simultaneous games\")",
+     "t": 2633
+    },
+    {
+     "code": "text(\"So far: turn-based games\")",
+     "t": 2647
+    },
+    {
+     "code": "text(\"Now: simultaneous games\")",
+     "t": 2654
+    },
+    {
+     "code": "text(\"Example: rock-paper-scissors\")",
+     "t": 2654
+    },
+    {
+     "code": "image(\"images/rock-paper-scissors.jpg\", width=200)",
+     "t": 2676
+    },
+    {
+     "code": "text(\"Poll: can you still play optimally if you reveal your strategy?\")",
+     "t": 2703
+    },
+    {
+     "code": "text(\"In turn-based games, we could compute minimax policies using a game tree:\")",
+     "t": 2708
+    },
+    {
+     "code": "graph(draw_game_tree(  # @stepover",
+     "t": 2712
+    },
+    {
+     "code": "Node(\"max\", 1, children=[  # @hide",
+     "t": 2712
+    },
+    {
+     "code": "Node(\"min\", -50, children=[-50, 50]),  # @hide",
+     "t": 2721
+    },
+    {
+     "code": "Node(\"min\", 1, children=[1, 3]),  # @hide",
+     "t": 2721
+    },
+    {
+     "code": "Node(\"min\", -5, children=[-5, 15]),  # @hide",
+     "t": 2731
+    },
+    {
+     "code": "text(\"But in simultaneous games, the two players move at the same time...\")",
+     "t": 2731
+    },
+    {
+     "code": "text(\"...so the game tree breaks down!\")",
+     "t": 2742
+    },
+    {
+     "code": "simultaneous_zero_sum_games()",
+     "t": 2746
+    },
+    {
+     "code": "simultaneous_non_zero_sum_games()",
+     "t": 4647
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 5137
+    },
+    {
+     "code": "text(\"- Simultaneous games: two players move at the same time\")",
+     "t": 5137
+    },
+    {
+     "code": "text(\"- With pure strategies, going second is no worse (and the second player can always play a pure strategy)\")",
+     "t": 5145
+    },
+    {
+     "code": "text(\"- Minimax theorem: with mixed strategies, the order doesn't matter (revealing your optimal strategy doesn't hurt)\")",
+     "t": 5145
+    },
+    {
+     "code": "text(\"- Nash equilibria exist for non-zero-sum games (but are not necessarily unique)\")",
+     "t": 5156
+    },
+    {
+     "code": "text(\"- Huge literature in game theory / economics\")",
+     "t": 5168
+    },
+    {
+     "code": "def simultaneous_zero_sum_games():",
+     "t": 2746
+    },
+    {
+     "code": "text(\"We will first focus on simultaneous zero-sum games.\")",
+     "t": 2752
+    },
+    {
+     "code": "zero_sum_games_definitions()  # Problem",
+     "t": 2752
+    },
+    {
+     "code": "minimax_theorem()             # Solution",
+     "t": 3171
+    },
+    {
+     "code": "def zero_sum_games_definitions():",
+     "t": 2759
+    },
+    {
+     "code": "text(\"Let's start with an example game.\")",
+     "t": 2759
+    },
+    {
+     "code": "text(\"**Two-finger Morra** ✌️:\")",
+     "t": 2759
+    },
+    {
+     "code": "text(\"- Players A and B each show 1 or 2 fingers.\")",
+     "t": 2769
+    },
+    {
+     "code": "text(\"- If both show 1, B gives A 2 dollars.\")",
+     "t": 2781
+    },
+    {
+     "code": "text(\"- If both show 2, B gives A 4 dollars.\")",
+     "t": 2786
+    },
+    {
+     "code": "text(\"- Otherwise, A gives B 3 dollars.\")",
+     "t": 2800
+    },
+    {
+     "code": "text(\"Intuition: A wants to show the same number of fingers as B (especially 2, which pays 4 dollars)\")",
+     "t": 2807
+    },
+    {
+     "code": "text(\"Definition: **single-move simultaneous game**\")",
+     "t": 2836
+    },
+    {
+     "code": "text(\"- Two players: A and B\")",
+     "t": 2846
+    },
+    {
+     "code": "text(r\"- Payoff matrix: utility $V(a, b)$ for each pair of actions $(a, b)$\")",
+     "t": 2848
+    },
+    {
+     "code": "text(r\"- Zero-sum: A's utility is $V(a, b)$, B's utility is $-V(a, b)$\")",
+     "t": 2870
+    },
+    {
+     "code": "text(\"Note that there are no states: each player takes just one action.\")",
+     "t": 2876
+    },
+    {
+     "code": "text(\"Payoff matrix for two-finger Morra (A's utility):\")",
+     "t": 2883
+    },
+    {
+     "code": "text(r\"$\\boxed{\\begin{array}{c|cc} \\text{A} \\backslash \\text{B} & \\text{1 finger} & \\text{2 fingers} \\\\ \\hline \\text{1 finger} & 2 & -3 \\\\ \\text{2 fingers} & -3 & 4 \\end{array}}$\")",
+     "t": 2894
+    },
+    {
+     "code": "V = {  # a -> b -> V(a, b)",
+     "t": 2910
+    },
+    {
+     "code": "1: {1: 2, 2: -3},",
+     "t": 2903
+    },
+    {
+     "code": "2: {1: -3, 2: 4},",
+     "t": 2910
+    },
+    {
+     "code": "text(\"Definition: **strategy** (policy)\")",
+     "t": 2920
+    },
+    {
+     "code": "text(r\"- A **pure strategy** (deterministic policy) is just a single action $a$.\")",
+     "t": 2931
+    },
+    {
+     "code": "text(r\"- A **mixed strategy** (stochastic policy) is a probability distribution over actions $\\pi(a)$.\")",
+     "t": 2935
+    },
+    {
+     "code": "text(\"Example strategies in two-finger Morra:\")",
+     "t": 2950
+    },
+    {
+     "code": "always_one = {1: 1.0}  # π = [1, 0]",
+     "t": 2955
+    },
+    {
+     "code": "always_two = {2: 1.0}  # π = [0, 1]",
+     "t": 2968
+    },
+    {
+     "code": "uniform = {1: 0.5, 2: 0.5}  # π = [0.5, 0.5]",
+     "t": 2978
+    },
+    {
+     "code": "text(\"**Game evaluation**:\")",
+     "t": 2998
+    },
+    {
+     "code": "text(r\"$\\displaystyle V(\\pi_\\text{A}, \\pi_\\text{B}) = \\sum_a \\sum_b \\pi_\\text{A}(a) \\pi_\\text{B}(b) V(a, b)$\")",
+     "t": 3008
+    },
+    {
+     "code": "text(\"Each entry is weighted by the probability of its row (A's action) times the probability of its column (B's action):\")",
+     "t": 3021
+    },
+    {
+     "code": "text(r\"$\\pi_\\text{A} = [0.5, 0.5], \\pi_\\text{B} = [0.5, 0.5]$:\")",
+     "t": 3037
+    },
+    {
+     "code": "text(make_game_table(V, uniform, uniform))  # @stepover",
+     "t": 3037
+    },
+    {
+     "code": "value = evaluate_game(V, uniform, uniform)  # @inspect value",
+     "t": 3079
+    },
+    {
+     "code": "text(r\"$\\pi_\\text{A} = [1, 0], \\pi_\\text{B} = [0.5, 0.5]$:\")",
+     "t": 3111
+    },
+    {
+     "code": "text(make_game_table(V, always_one, uniform))  # @stepover",
+     "t": 3111
+    },
+    {
+     "code": "value = evaluate_game(V, always_one, uniform)  # @inspect value @stepover",
+     "t": 3118
+    },
+    {
+     "code": "text(r\"$\\pi_\\text{A} = [0, 1], \\pi_\\text{B} = [0.5, 0.5]$:\")",
+     "t": 3123
+    },
+    {
+     "code": "text(make_game_table(V, always_two, uniform))  # @stepover",
+     "t": 3123
+    },
+    {
+     "code": "value = evaluate_game(V, always_two, uniform)  # @inspect value @stepover",
+     "t": 3128
+    },
+    {
+     "code": "text(r\"$\\pi_\\text{A} = [0.5, 0.5], \\pi_\\text{B} = [1, 0]$:\")",
+     "t": 3145
+    },
+    {
+     "code": "text(make_game_table(V, uniform, always_one))  # @stepover",
+     "t": 3145
+    },
+    {
+     "code": "value = evaluate_game(V, uniform, always_one)  # @inspect value @stepover",
+     "t": 3150
+    },
+    {
+     "code": "text(r\"$\\pi_\\text{A} = [0.5, 0.5], \\pi_\\text{B} = [0, 1]$:\")",
+     "t": 3160
+    },
+    {
+     "code": "text(make_game_table(V, uniform, always_two))  # @stepover",
+     "t": 3160
+    },
+    {
+     "code": "value = evaluate_game(V, uniform, always_two)  # @inspect value @stepover",
+     "t": 3166
+    },
+    {
+     "code": "def evaluate_game(V, policy_a, policy_b):  # @inspect V policy_a policy_b",
+     "t": 3099
+    },
+    {
+     "code": "value = 0",
+     "t": 3105
+    },
+    {
+     "code": "for a, prob_a in policy_a.items():  # @inspect a prob_a",
+     "t": 3105
+    },
+    {
+     "code": "for b, prob_b in policy_b.items():  # @inspect b prob_b",
+     "t": 3111
+    },
+    {
+     "code": "value += prob_a * prob_b * V[a][b]  # @inspect value",
+     "t": 3111
+    },
+    {
+     "code": "return value",
+     "t": 3111
+    },
+    {
+     "code": "def minimax_theorem():",
+     "t": 3171
+    },
+    {
+     "code": "text(\"How do you come up with the optimal strategy?\")",
+     "t": 3186
+    },
+    {
+     "code": "text(\"Think of a strategy and try it with a partner!\")",
+     "t": 3191
+    },
+    {
+     "code": "text(r\"Game value: $V(\\pi_\\text{A}, \\pi_\\text{B})$\")",
+     "t": 3384
+    },
+    {
+     "code": "text(\"- Player A wants to maximize it...\")",
+     "t": 3388
+    },
+    {
+     "code": "text(\"- Player B wants to minimize it...\")",
+     "t": 3405
+    },
+    {
+     "code": "text(\"- ...**simultaneously**!\")",
+     "t": 3405
+    },
+    {
+     "code": "image(\"images/deadlock-traffic.png\", width=150)",
+     "t": 3405
+    },
+    {
+     "code": "text(\"Let's break the deadlock and just let someone go first.\")",
+     "t": 3409
+    },
+    {
+     "code": "text(\"### Pure strategies\")",
+     "t": 3426
+    },
+    {
+     "code": "text(\"First, consider pure strategies (actions).\")",
+     "t": 3426
+    },
+    {
+     "code": "text(\"Player A goes first:\")",
+     "t": 3431
+    },
+    {
+     "code": "graph(draw_game_tree(  # @stepover",
+     "t": 3455,
+     "copy": 1
+    },
+    {
+     "code": "Node(\"max\", -3, children={  # @hide",
+     "t": 3455
+    },
+    {
+     "code": "\"1\": Node(\"min\", -3, children=[2, -3]),  # @hide",
+     "t": 3455
+    },
+    {
+     "code": "\"2\": Node(\"min\", -3, children=[-3, 4]),  # @hide",
+     "t": 3455
+    },
+    {
+     "code": "text(\"Player B goes first:\")",
+     "t": 3455
+    },
+    {
+     "code": "graph(draw_game_tree(  # @stepover",
+     "t": 3496,
+     "copy": 2
+    },
+    {
+     "code": "Node(\"min\", 2, children={  # @hide",
+     "t": 3499
+    },
+    {
+     "code": "\"1\": Node(\"max\", 2, children=[2, -3]),  # @hide",
+     "t": 3506
+    },
+    {
+     "code": "\"2\": Node(\"max\", 4, children=[-3, 4]),  # @hide",
+     "t": 3511
+    },
+    {
+     "code": "text(\"💡 **Proposition** (going second is no worse):\")",
+     "t": 3511
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\text{(A goes first)} \\qquad \\max_a \\min_b V(a, b) \\le \\min_b \\max_a V(a, b) \\qquad \\text{(A goes second)}$\")",
+     "t": 3576
+    },
+    {
+     "code": "text(r\"For two-finger Morra: $-3 \\le 2$.\")",
+     "t": 3576
+    },
+    {
+     "code": "text(\"### Mixed strategies, A goes first\")",
+     "t": 3576
+    },
+    {
+     "code": "text(\"Now, let's consider **mixed strategies**.\")",
+     "t": 3576
+    },
+    {
+     "code": "text(r\"Suppose player A plays the mixed strategy $\\pi_\\text{A} = [0.5, 0.5]$.\")",
+     "t": 3586
+    },
+    {
+     "code": "text(\"What's the optimal strategy for player B?\")",
+     "t": 3590
+    },
+    {
+     "code": "V = {1: {1: 2, 2: -3}, 2: {1: -3, 2: 4}}  # a -> b -> V(a, b)",
+     "t": 3599
+    },
+    {
+     "code": "policy_a = {1: 0.5, 2: 0.5}",
+     "t": 3607
+    },
+    {
+     "code": "text(make_game_table(V, policy_a))  # @stepover",
+     "t": 3607
+    },
+    {
+     "code": "text(r\"$V(\\pi_\\text{A}, \\pi_\\text{B}) = \\pi_\\text{A}(1) \\pi_\\text{B}(1) V(1, 1) + \\pi_\\text{A}(1) \\pi_\\text{B}(2) V(1, 2) + \\pi_\\text{A}(2) \\pi_\\text{B}(1) V(2, 1) + \\pi_\\text{A}(2) \\pi_\\text{B}(2) V(2, 2)$\")",
+     "t": 3614
+    },
+    {
+     "code": "text(r\"Plug in $\\pi_\\text{A} = [0.5, 0.5]$ (average the rows):\")",
+     "t": 3619
+    },
+    {
+     "code": "text(make_averaged_game_table({b: sum(prob_a * V[a][b] for a, prob_a in policy_a.items()) for b in V[1]}))  # @stepover",
+     "t": 3635
+    },
+    {
+     "code": "text(r\"$V(\\pi_\\text{A}, \\pi_\\text{B}) = 0.5 \\, \\pi_\\text{B}(1) (2 - 3) + 0.5 \\, \\pi_\\text{B}(2) (-3 + 4) = -0.5 \\, \\pi_\\text{B}(1) + 0.5 \\, \\pi_\\text{B}(2)$\")",
+     "t": 3635
+    },
+    {
+     "code": "text(\"Player B wants to minimize the value, so B should put all the weight on action 1.\")",
+     "t": 3641
+    },
+    {
+     "code": "text(r\"Optimal solution: $\\pi_\\text{B}(1) = 1$, $\\pi_\\text{B}(2) = 0$.\")",
+     "t": 3662
+    },
+    {
+     "code": "text(\"Note that this is a **pure strategy**!\")",
+     "t": 3667
+    },
+    {
+     "code": "text(r\"Resulting value: $V(\\pi_\\text{A}, \\pi_\\text{B}) = -0.5$\")",
+     "t": 3674
+    },
+    {
+     "code": "text(\"In general, the second player can always play a pure strategy.\")",
+     "t": 3674
+    },
+    {
+     "code": "text(r\"💡 **Proposition** (the second player can play a pure strategy):\")",
+     "t": 3682
+    },
+    {
+     "code": "text(r\"- Let $\\pi_\\text{A}$ be any mixed strategy.\")",
+     "t": 3682
+    },
+    {
+     "code": "text(r\"- Then $\\displaystyle \\min_{\\pi_\\text{B}} V(\\pi_\\text{A}, \\pi_\\text{B})$ can be attained by a pure strategy.\")",
+     "t": 3690
+    },
+    {
+     "code": "text(r\"Why? $V(\\pi_\\text{A}, \\pi_\\text{B})$ is a weighted average (by $\\pi_\\text{B}$) of the values of B's actions, so it's best to put all the weight on the best action.\")",
+     "t": 3710
+    },
+    {
+     "code": "text(r\"In general, player A goes first and plays $\\pi_\\text{A} = [p, 1 - p]$; then B picks an action:\")",
+     "t": 3726
+    },
+    {
+     "code": "graph(draw_game_tree(  # @stepover",
+     "t": 3729,
+     "copy": 3
+    },
+    {
+     "code": "Node(\"max\", children={  # @hide",
+     "t": 3738
+    },
+    {
+     "code": "\"[p, 1 − p]\": Node(\"min\", children=[\"5p − 3\", \"−7p + 4\"]),  # @hide",
+     "t": 3740
+    },
+    {
+     "code": "leaf_spacing=140,  # @hide",
+     "t": 3753
+    },
+    {
+     "code": "p = symbols(\"p\")  # Variable representing π_A(1)",
+     "t": 3773
+    },
+    {
+     "code": "text(make_game_table(V, {1: p, 2: 1 - p}))  # @stepover",
+     "t": 3790
+    },
+    {
+     "code": "text(\"Average the rows (weighted by $p$ and $1 - p$) to get the value of each of B's actions:\")",
+     "t": 3796
+    },
+    {
+     "code": "value_if_b_plays_1 = p * V[1][1] + (1 - p) * V[2][1]  # @inspect value_if_b_plays_1",
+     "t": 3825
+    },
+    {
+     "code": "value_if_b_plays_2 = p * V[1][2] + (1 - p) * V[2][2]  # @inspect value_if_b_plays_2",
+     "t": 3854
+    },
+    {
+     "code": "text(make_averaged_game_table({1: value_if_b_plays_1, 2: value_if_b_plays_2}))  # @stepover",
+     "t": 3871
+    },
+    {
+     "code": "text(\"Player B picks the action that minimizes the value:\")",
+     "t": 3898
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\min\\{5p - 3, -7p + 4\\}$\")",
+     "t": 3919
+    },
+    {
+     "code": "plot(make_envelope_plot(p, {\"B plays 1\": value_if_b_plays_1, \"B plays 2\": value_if_b_plays_2}, combine=min))  # @stepover",
+     "t": 3935
+    },
+    {
+     "code": "text(\"Player A chooses $p$ to maximize the minimum:\")",
+     "t": 3956
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\max_{0 \\le p \\le 1} \\min\\{5p - 3, -7p + 4\\}$\")",
+     "t": 4005
+    },
+    {
+     "code": "text(\"The minimum is maximized where the two lines cross:\")",
+     "t": 4018
+    },
+    {
+     "code": "p_opt = solve(Eq(value_if_b_plays_1, value_if_b_plays_2), p)[0]  # @inspect p_opt",
+     "t": 4032
+    },
+    {
+     "code": "value = value_if_b_plays_1.subs(p, p_opt)  # @inspect value",
+     "t": 4038
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\max_{0 \\le p \\le 1} \\min\\{5p - 3, -7p + 4\\} = \\boxed{-\\frac{1}{12}}$ (with $p = \\frac{7}{12}$)\")",
+     "t": 4038
+    },
+    {
+     "code": "text(\"### Mixed strategies, B goes first\")",
+     "t": 4051
+    },
+    {
+     "code": "text(r\"Now let player B go first with the mixed strategy $\\pi_\\text{B} = [p, 1 - p]$; then A picks an action:\")",
+     "t": 4064
+    },
+    {
+     "code": "graph(draw_game_tree(  # @stepover",
+     "t": 4076,
+     "copy": 4
+    },
+    {
+     "code": "Node(\"min\", children={  # @hide",
+     "t": 4089
+    },
+    {
+     "code": "\"[p, 1 − p]\": Node(\"max\", children=[\"5p − 3\", \"−7p + 4\"]),  # @hide",
+     "t": 4095
+    },
+    {
+     "code": "leaf_spacing=140,  # @hide",
+     "t": 4102,
+     "copy": 1
+    },
+    {
+     "code": "p = symbols(\"p\")  # Variable representing π_B(1)",
+     "t": 4109
+    },
+    {
+     "code": "text(make_game_table(V, policy_a=None, policy_b={1: p, 2: 1 - p}))  # @stepover",
+     "t": 4122
+    },
+    {
+     "code": "text(\"Average the columns (weighted by $p$ and $1 - p$) to get the value of each of A's actions:\")",
+     "t": 4127
+    },
+    {
+     "code": "value_if_a_plays_1 = p * V[1][1] + (1 - p) * V[1][2]  # @inspect value_if_a_plays_1",
+     "t": 4135
+    },
+    {
+     "code": "value_if_a_plays_2 = p * V[2][1] + (1 - p) * V[2][2]  # @inspect value_if_a_plays_2",
+     "t": 4135
+    },
+    {
+     "code": "text(make_averaged_game_table({1: value_if_a_plays_1, 2: value_if_a_plays_2}, player=\"A\"))  # @stepover",
+     "t": 4142
+    },
+    {
+     "code": "text(\"Player A picks the action that maximizes the value (recall that the second player can play a pure strategy):\")",
+     "t": 4148
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\max\\{5p - 3, -7p + 4\\}$\")",
+     "t": 4191
+    },
+    {
+     "code": "plot(make_envelope_plot(p, {\"A plays 1\": value_if_a_plays_1, \"A plays 2\": value_if_a_plays_2}, combine=max))  # @stepover",
+     "t": 4199
+    },
+    {
+     "code": "text(\"Player B chooses $p$ to minimize the maximum:\")",
+     "t": 4225
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\min_{0 \\le p \\le 1} \\max\\{5p - 3, -7p + 4\\}$\")",
+     "t": 4252
+    },
+    {
+     "code": "text(\"The maximum is minimized where the two lines cross:\")",
+     "t": 4258
+    },
+    {
+     "code": "p_opt = solve(Eq(value_if_a_plays_1, value_if_a_plays_2), p)[0]  # @inspect p_opt",
+     "t": 4276
+    },
+    {
+     "code": "value = value_if_a_plays_1.subs(p, p_opt)  # @inspect value",
+     "t": 4276
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\min_{0 \\le p \\le 1} \\max\\{5p - 3, -7p + 4\\} = \\boxed{-\\frac{1}{12}}$ (with $p = \\frac{7}{12}$)\")",
+     "t": 4276
+    },
+    {
+     "code": "text(\"Findings:\")",
+     "t": 4283
+    },
+    {
+     "code": "text(r\"- If A goes first, the game value is $-\\frac{1}{12}$\")",
+     "t": 4287
+    },
+    {
+     "code": "text(r\"- If B goes first, the game value is $-\\frac{1}{12}$\")",
+     "t": 4293
+    },
+    {
+     "code": "text(\"It's not a coincidence...\")",
+     "t": 4301
+    },
+    {
+     "code": "text(\"### Minimax theorem\")",
+     "t": 4337
+    },
+    {
+     "code": "text(\"🏆 **Theorem** (minimax theorem [von Neumann, 1928])\")",
+     "t": 4400
+    },
+    {
+     "code": "text(\"- Consider any simultaneous two-player zero-sum game with a finite number of actions.\")",
+     "t": 4439
+    },
+    {
+     "code": "text(r\"- $\\displaystyle \\max_{\\pi_\\text{A}} \\min_{\\pi_\\text{B}} V(\\pi_\\text{A}, \\pi_\\text{B}) = \\min_{\\pi_\\text{B}} \\max_{\\pi_\\text{A}} V(\\pi_\\text{A}, \\pi_\\text{B})$\")",
+     "t": 4447
+    },
+    {
+     "code": "text(r\"- where $\\pi_\\text{A}, \\pi_\\text{B}$ range over **mixed strategies**.\")",
+     "t": 4459
+    },
+    {
+     "code": "text(\"Proof: linear programming duality\")",
+     "t": 4475
+    },
+    {
+     "code": "text(\"Algorithm: compute optimal mixed strategies via linear programming\")",
+     "t": 4485
+    },
+    {
+     "code": "text(\"Upshot: **revealing your optimal mixed strategy doesn't hurt you**!\")",
+     "t": 4491
+    },
+    {
+     "code": "text(\"For two-finger Morra:\")",
+     "t": 4517
+    },
+    {
+     "code": "text(r\"- The optimal mixed strategy for player A is $[\\frac{7}{12}, \\frac{5}{12}]$\")",
+     "t": 4522
+    },
+    {
+     "code": "text(r\"- The optimal mixed strategy for player B is $[\\frac{7}{12}, \\frac{5}{12}]$\")",
+     "t": 4527
+    },
+    {
+     "code": "pi_opt = {1: 7/12, 2: 5/12}",
+     "t": 4539
+    },
+    {
+     "code": "value = evaluate_game(V, pi_opt, pi_opt)  # @inspect value @stepover",
+     "t": 4548
+    },
+    {
+     "code": "text(\"If both players play their optimal mixed strategies (minimax principle):\")",
+     "t": 4548
+    },
+    {
+     "code": "pi_alt = {1: 8/12, 2: 4/12}",
+     "t": 4556
+    },
+    {
+     "code": "text(\"- If your opponent changes their strategy, you can only do better!\")",
+     "t": 4556
+    },
+    {
+     "code": "value = evaluate_game(V, pi_opt, pi_alt)  # @inspect value @stepover",
+     "t": 4563
+    },
+    {
+     "code": "text(\"- If you change your strategy, you can only do worse!\")",
+     "t": 4570
+    },
+    {
+     "code": "value = evaluate_game(V, pi_alt, pi_opt)  # @inspect value @stepover",
+     "t": 4579
+    },
+    {
+     "code": "text(\"Note that the value actually doesn't change in this case (not true in general)!\")",
+     "t": 4579
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 4596,
+     "copy": 1
+    },
+    {
+     "code": "text(\"- Challenge with simultaneous games: can't use a game tree (which is for turn-based games)\")",
+     "t": 4601
+    },
+    {
+     "code": "text(\"- Turn-based version, pure strategies: going second is no worse\")",
+     "t": 4609
+    },
+    {
+     "code": "text(\"- Turn-based version, mixed strategies: going first or second is the same (minimax theorem)\")",
+     "t": 4624
+    },
+    {
+     "code": "text(\"- So this is the solution for the simultaneous game!\")",
+     "t": 4633
+    },
+    {
+     "code": "def simultaneous_non_zero_sum_games():",
+     "t": 4654
+    },
+    {
+     "code": "non_zero_sum_games_definitions()  # Problem",
+     "t": 4670
+    },
+    {
+     "code": "nash_equilibria()                 # Solution",
+     "t": 4836
+    },
+    {
+     "code": "def non_zero_sum_games_definitions():",
+     "t": 4680
+    },
+    {
+     "code": "text(\"So far: zero-sum games (utility of player A + utility of player B = 0)\")",
+     "t": 4689
+    },
+    {
+     "code": "text(\"Now: non-zero-sum games (the utilities of the players are arbitrary)\")",
+     "t": 4693
+    },
+    {
+     "code": "text(\"Relationship between utilities:\")",
+     "t": 4693
+    },
+    {
+     "code": "text(\"- ⚔️ Competitive games (zero-sum): minimax, via linear programming or search\")",
+     "t": 4698
+    },
+    {
+     "code": "text(\"- 🤝 Cooperative games (all players have the same utility): pure maximization, via search\")",
+     "t": 4704
+    },
+    {
+     "code": "text(\"- 🌍 Real life: somewhere in between\")",
+     "t": 4710
+    },
+    {
+     "code": "text(\"**Prisoner's dilemma** ⛓️:\")",
+     "t": 4717
+    },
+    {
+     "code": "text(\"- A prosecutor asks A and B individually if each will testify against the other.\")",
+     "t": 4727
+    },
+    {
+     "code": "text(\"- If both testify, then both are sentenced to 5 years in jail.\")",
+     "t": 4746
+    },
+    {
+     "code": "text(\"- If both refuse, then both are sentenced to 1 year in jail.\")",
+     "t": 4753
+    },
+    {
+     "code": "text(\"- If only one testifies, then that one goes free, and the other gets a 10-year sentence.\")",
+     "t": 4758
+    },
+    {
+     "code": "text(\"Definition: **payoff matrix** (one for each player)\")",
+     "t": 4790
+    },
+    {
+     "code": "text(r\"$V_\\text{A}(\\pi_\\text{A}, \\pi_\\text{B})$ and $V_\\text{B}(\\pi_\\text{A}, \\pi_\\text{B})$: utilities for players A and B when they play strategies $\\pi_\\text{A}$ and $\\pi_\\text{B}$\")",
+     "t": 4808
+    },
+    {
+     "code": "text(\"Utility: −(number of years in jail); each entry is (A's utility, B's utility):\")",
+     "t": 4808
+    },
+    {
+     "code": "text(r\"$\\begin{array}{c|cc} \\text{A} \\backslash \\text{B} & \\text{testify} & \\text{refuse} \\\\ \\hline \\text{testify} & (-5, -5) & (0, -10) \\\\ \\text{refuse} & (-10, 0) & (-1, -1) \\end{array}$\")",
+     "t": 4829
+    },
+    {
+     "code": "def nash_equilibria():",
+     "t": 4836
+    },
+    {
+     "code": "text(\"We can't apply von Neumann's minimax theorem (the game is not zero-sum).\")",
+     "t": 4836
+    },
+    {
+     "code": "text(\"But we can get something weaker: Nash equilibrium.\")",
+     "t": 4846
+    },
+    {
+     "code": "text(r\"**Definition**: a **Nash equilibrium** is a pair of strategies $(\\pi_\\text{A}^*, \\pi_\\text{B}^*)$ such that no player has an incentive to change their strategy:\")",
+     "t": 4846
+    },
+    {
+     "code": "text(r\"- $V_\\text{A}(\\pi_\\text{A}^*, \\pi_\\text{B}^*) \\ge V_\\text{A}(\\pi_\\text{A}, \\pi_\\text{B}^*)$ for all $\\pi_\\text{A}$\")",
+     "t": 4882
+    },
+    {
+     "code": "text(r\"- $V_\\text{B}(\\pi_\\text{A}^*, \\pi_\\text{B}^*) \\ge V_\\text{B}(\\pi_\\text{A}^*, \\pi_\\text{B})$ for all $\\pi_\\text{B}$\")",
+     "t": 4882
+    },
+    {
+     "code": "text(\"A Nash equilibrium is a notion of stability: it only considers one player changing their strategy at a time.\")",
+     "t": 4896
+    },
+    {
+     "code": "text(\"🏆 **Theorem** (Nash's existence theorem [1950]):\")",
+     "t": 4924
+    },
+    {
+     "code": "text(\"- Consider any game with a finite number of players and actions.\")",
+     "t": 4928
+    },
+    {
+     "code": "text(\"- There exists **at least one** Nash equilibrium (possibly with mixed strategies).\")",
+     "t": 4938
+    },
+    {
+     "code": "text(\"Examples of Nash equilibria (each entry is (A's utility, B's utility)):\")",
+     "t": 4945
+    },
+    {
+     "code": "text(\"Two-finger Morra:\")",
+     "t": 4953
+    },
+    {
+     "code": "text(r\"$\\begin{array}{c|cc} \\text{A} \\backslash \\text{B} & 1 & 2 \\\\ \\hline 1 & (2, -2) & (-3, 3) \\\\ 2 & (-3, 3) & (4, -4) \\end{array}$\")",
+     "t": 4961
+    },
+    {
+     "code": "text(r\"Nash equilibrium: both players play $[\\frac{7}{12}, \\frac{5}{12}]$ (the minimax strategies)\")",
+     "t": 4970
+    },
+    {
+     "code": "text(\"Collaborative two-finger Morra:\")",
+     "t": 4981
+    },
+    {
+     "code": "text(r\"$\\begin{array}{c|cc} \\text{A} \\backslash \\text{B} & 1 & 2 \\\\ \\hline 1 & (2, 2) & (-3, -3) \\\\ 2 & (-3, -3) & (4, 4) \\end{array}$\")",
+     "t": 4994
+    },
+    {
+     "code": "text(\"Nash equilibria:\")",
+     "t": 4994
+    },
+    {
+     "code": "text(\"- Both players play 1\")",
+     "t": 4997
+    },
+    {
+     "code": "text(\"- Both players play 2\")",
+     "t": 5009
+    },
+    {
+     "code": "text(r\"- Both players play $[\\frac{7}{12}, \\frac{5}{12}]$\")",
+     "t": 5017
+    },
+    {
+     "code": "text(\"Prisoner's dilemma:\")",
+     "t": 5017
+    },
+    {
+     "code": "text(r\"$\\begin{array}{c|cc} \\text{A} \\backslash \\text{B} & \\text{testify} & \\text{refuse} \\\\ \\hline \\text{testify} & (-5, -5) & (0, -10) \\\\ \\text{refuse} & (-10, 0) & (-1, -1) \\end{array}$\")",
+     "t": 5025,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Nash equilibrium: both players testify (even though both would be better off refusing!)\")",
+     "t": 5025
+    },
+    {
+     "code": "text(\"Simultaneous zero-sum games:\")",
+     "t": 5059
+    },
+    {
+     "code": "text(\"- von Neumann's minimax theorem\")",
+     "t": 5070
+    },
+    {
+     "code": "text(\"- Multiple minimax strategies, single game value\")",
+     "t": 5070
+    },
+    {
+     "code": "text(\"Simultaneous non-zero-sum games:\")",
+     "t": 5074
+    },
+    {
+     "code": "text(\"- Nash's existence theorem\")",
+     "t": 5084
+    },
+    {
+     "code": "text(\"- Multiple Nash equilibria, multiple game values\")",
+     "t": 5092
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 5102,
+     "copy": 2
+    },
+    {
+     "code": "text(\"- Nash equilibria are stable: no player wants to change their strategy (but there's no notion of optimality)\")",
+     "t": 5102
+    },
+    {
+     "code": "text(\"- Nash equilibria exist for non-zero-sum games\")",
+     "t": 5113
+    },
+    {
+     "code": "text(\"- Optimality and stability are different notions\")",
+     "t": 5126
+    }
+   ]
+  }
+ ]
+}

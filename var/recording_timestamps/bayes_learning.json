@@ -1,0 +1,2042 @@
+{
+ "format": 1,
+ "lecture": "bayes_learning",
+ "file": "bayes_learning.py",
+ "recordings": [
+  {
+   "term": "Autumn 2026",
+   "date": "2026-11-12",
+   "panopto": {
+    "host": "https://stanford-pilot.hosted.panopto.com",
+    "session": "fc3edd1d-33ed-458e-a700-b4c20169e991"
+   },
+   "notes_commit": "e623009440f903a09e4ab05bc0e95a5999d4881c",
+   "aligner": "hmm (no descriptions)",
+   "lines": [
+    {
+     "code": "def main():",
+     "t": 230
+    },
+    {
+     "code": "text(\"# Learning parameters of Bayesian networks\")",
+     "t": 264
+    },
+    {
+     "code": "text(\"Last unit: Bayesian networks, probabilistic inference, conditional independence\")",
+     "t": 273
+    },
+    {
+     "code": "text(\"This unit: learning the parameters of the Bayesian networks\")",
+     "t": 277
+    },
+    {
+     "code": "review_bayesian_networks()",
+     "t": 281
+    },
+    {
+     "code": "introduce_fully_observable_setting()    # Fully observable setting: all variables are observed",
+     "t": 795
+    },
+    {
+     "code": "introduce_laplace_smoothing()           # Prevent overfitting",
+     "t": 3826
+    },
+    {
+     "code": "introduce_expectation_maximization()    # Partially-observable setting: some variables are unobserved",
+     "t": 4266
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 5281
+    },
+    {
+     "code": "text(\"- Learning task: given training data, estimate the parameters of the Bayesian network\")",
+     "t": 5299
+    },
+    {
+     "code": "text(\"- Parameters: local conditional distributions (could have parameter sharing)\")",
+     "t": 5305
+    },
+    {
+     "code": "text(\"- Laplace smoothing: add pseudocounts (smoothing) to prevent overfitting (zeros)\")",
+     "t": 5312
+    },
+    {
+     "code": "text(\"- Expectation Maximization: handle partially-observed data (impute weighted data)\")",
+     "t": 5325
+    },
+    {
+     "code": "text(\"Next unit: logic (higher-order reasoning - e.g., *every student has a TA*)!\")",
+     "t": 5334
+    },
+    {
+     "code": "def review_bayesian_networks():",
+     "t": 289
+    },
+    {
+     "code": "text(\"📊 **Joint distribution**: like a database that specifies how the world works\")",
+     "t": 293
+    },
+    {
+     "code": "text(r\"1. Define a set of random variables $X = (X_1, \\dots, X_n)$\")",
+     "t": 309
+    },
+    {
+     "code": "text(r\"  * Example: Burglary $B$, Earthquake $E$, Alarm $A$\")",
+     "t": 330
+    },
+    {
+     "code": "text(\"2. Define a directed acyclic graph (DAG) over the variables\")",
+     "t": 335
+    },
+    {
+     "code": "graph(draw_alarm_net())  # @stepover",
+     "t": 335
+    },
+    {
+     "code": "text(r\"3. For each variable, define a local conditional distribution $p(x_i \\mid x_{\\text{Parents}(i)})$\")",
+     "t": 335
+    },
+    {
+     "code": "p_b = prob_table(\"B\", [0.95, 0.05], local=True, render=True)  # p(b) @stepover @hide",
+     "t": 340
+    },
+    {
+     "code": "p_e = prob_table(\"E\", [0.95, 0.05], local=True, render=True)  # p(e) @stepover @hide",
+     "t": 340
+    },
+    {
+     "code": "p_a_given_be = prob_table(\"A | B E\", lambda b, e, a: a == (b or e), shape=(2, 2, 2), local=True, render=True)  # p(a | b, e) @stepover @hide",
+     "t": 340
+    },
+    {
+     "code": "graph(draw_alarm_net(tables={\"B\": p_b, \"E\": p_e, \"A\": p_a_given_be}))  # @stepover",
+     "t": 350
+    },
+    {
+     "code": "text(\"4. Define the joint distribution:\")",
+     "t": 350
+    },
+    {
+     "code": "text(r\"$\\displaystyle P(X_1 = x_1, \\dots, X_n = x_n) = \\prod_{i=1}^n p(x_i \\mid x_{\\text{Parents}(i)})$\")",
+     "t": 392
+    },
+    {
+     "code": "text(r\"  * Example: $P(B = b, E = e, A = a) = p(b) \\, p(e) \\, p(a \\mid b, e)$\")",
+     "t": 398
+    },
+    {
+     "code": "P_BEA = prob_einsum(\"B E A\", \"b, e, b e a -> b e a\", p_b, p_e, p_a_given_be, render=True)  # P(B, E, A) @stepover @animate",
+     "t": 411
+    },
+    {
+     "code": "text(\"🔮 **Probabilistic inference**: answer questions (like SQL queries) on the joint distribution\")",
+     "t": 428
+    },
+    {
+     "code": "text(r\"Example: $P(B \\mid A = 1)$\")",
+     "t": 438
+    },
+    {
+     "code": "text(r\"1. Exact inference: select $A = 1$, marginalize out $E$, divide by $P(A = 1)$\")",
+     "t": 444
+    },
+    {
+     "code": "text(r\"2. Rejection sampling: sample $(B, E, A)$ and reject unless $A = 1$\")",
+     "t": 467
+    },
+    {
+     "code": "text(r\"3. Gibbs sampling: alternate sampling $B \\mid E, A$ and $E \\mid B, A$\")",
+     "t": 494
+    },
+    {
+     "code": "text(\"🔗 **Conditional independence**\")",
+     "t": 541
+    },
+    {
+     "code": "text(r\"Question: are $A$ and $B$ conditionally independent given $C$?\")",
+     "t": 555
+    },
+    {
+     "code": "text(r\"Yes iff every path from $A$ to $B$ is blocked (by nodes in $C$).\")",
+     "t": 611
+    },
+    {
+     "code": "text(r\"A path is blocked if it contains one of the following patterns (where $C$ is a node that we condition on):\")",
+     "t": 659
+    },
+    {
+     "code": "text(r\"1. $X \\to C \\to Y$\")",
+     "t": 708
+    },
+    {
+     "code": "text(r\"2. $X \\leftarrow C \\to Y$\")",
+     "t": 708
+    },
+    {
+     "code": "text(r\"3. $X \\to Z \\leftarrow Y$ unless we condition on $Z$ or on a descendant of $Z$ (remember explaining away!)\")",
+     "t": 708
+    },
+    {
+     "code": "text(\"Contrasting pairs:\")",
+     "t": 729
+    },
+    {
+     "code": "text(r\"1. $A \\leftarrow C \\to B$: $A$ and $B$ are independent given $C$ but not marginally independent\")",
+     "t": 733
+    },
+    {
+     "code": "text(r\"2. $A \\to C \\leftarrow B$: $A$ and $B$ are marginally independent but not independent given $C$\")",
+     "t": 767
+    },
+    {
+     "code": "def introduce_fully_observable_setting():",
+     "t": 809
+    },
+    {
+     "code": "text(\"What if you don't know the parameters?\")",
+     "t": 822
+    },
+    {
+     "code": "p_b = prob_table(\"B\", [0.5, 0.5], local=True)  # Probabilities unknown (shown as ?) @stepover @hide",
+     "t": 844
+    },
+    {
+     "code": "p_e = prob_table(\"E\", [0.5, 0.5], local=True)  # @stepover @hide",
+     "t": 854
+    },
+    {
+     "code": "p_a_given_be = prob_table(\"A | B E\", lambda b, e, a: 0.5, shape=(2, 2, 2), local=True)  # @stepover @hide",
+     "t": 861
+    },
+    {
+     "code": "graph(draw_alarm_net(tables={\"B\": p_b, \"E\": p_e, \"A\": p_a_given_be}, unknown_probs=True))  # @stepover",
+     "t": 865
+    },
+    {
+     "code": "text(\"**Learning task**:\")",
+     "t": 868
+    },
+    {
+     "code": "text(\"- Input: a set of examples (assignments to all variables)\")",
+     "t": 888
+    },
+    {
+     "code": "text(\"- Output: parameters (local conditional distributions)\")",
+     "t": 900
+    },
+    {
+     "code": "image(\"images/learning-task.svg\", width=600)",
+     "t": 913
+    },
+    {
+     "code": "text(\"Let's first walk through some examples intuitively...\")",
+     "t": 934
+    },
+    {
+     "code": "one_variable()",
+     "t": 948
+    },
+    {
+     "code": "two_variables()",
+     "t": 1211
+    },
+    {
+     "code": "v_structure()",
+     "t": 1534
+    },
+    {
+     "code": "inverted_v_structure()",
+     "t": 1744
+    },
+    {
+     "code": "parameter_sharing()",
+     "t": 1913
+    },
+    {
+     "code": "hidden_markov_model()",
+     "t": 2457
+    },
+    {
+     "code": "general_bayesian_networks()",
+     "t": 2912
+    },
+    {
+     "code": "text(\"...and then explain the underlying principle.\")",
+     "t": 3473
+    },
+    {
+     "code": "maximum_likelihood()",
+     "t": 3490
+    },
+    {
+     "code": "def one_variable():",
+     "t": 948
+    },
+    {
+     "code": "text(\"🎬 **Example**: one variable\")",
+     "t": 952
+    },
+    {
+     "code": "text(\"Variables:\")",
+     "t": 952
+    },
+    {
+     "code": "text(r\"- $R \\in \\{1, 2, 3, 4, 5\\}$: rating of a movie\")",
+     "t": 952
+    },
+    {
+     "code": "graph(draw_bayes_net({\"R\": (0, 0)}, []))  # @stepover",
+     "t": 958
+    },
+    {
+     "code": "text(r\"$P(R = r) = p_R(r)$\")",
+     "t": 963
+    },
+    {
+     "code": "text(r\"Parameters: $\\theta = (p_R(1), p_R(2), p_R(3), p_R(4), p_R(5))$\")",
+     "t": 968
+    },
+    {
+     "code": "text(\"Training data:\")",
+     "t": 986
+    },
+    {
+     "code": "training_data = [{\"R\": r} for r in [1, 3, 4, 4, 4, 4, 4, 5, 5, 5]]  # @inspect training_data",
+     "t": 1008
+    },
+    {
+     "code": "graph(draw_data(training_data, SINGLE_NET, columns=5))  # @stepover",
+     "t": 1043
+    },
+    {
+     "code": "text(r\"Intuition: $p_R(r)$ = fraction of occurrences of $r$ in training data\")",
+     "t": 1070
+    },
+    {
+     "code": "text(\"1. **Count** the occurrences of each rating:\")",
+     "t": 1131
+    },
+    {
+     "code": "counts_r = defaultdict(float)  # @inspect counts_r",
+     "t": 1154
+    },
+    {
+     "code": "for x in training_data:  # @inspect x",
+     "t": 1154
+    },
+    {
+     "code": "counts_r[x[\"R\"]] += 1  # @inspect counts_r",
+     "t": 1154
+    },
+    {
+     "code": "graph(draw_bayes_net(*SINGLE_NET, counts={\"R\": counts_r}, assignment=x))  # @stepover",
+     "t": 1154
+    },
+    {
+     "code": "text(\"2. **Normalize** to get probabilities:\")  # @clear x",
+     "t": 1171
+    },
+    {
+     "code": "p_r = normalize_dict(counts_r)",
+     "t": 1178
+    },
+    {
+     "code": "graph(draw_bayes_net(*SINGLE_NET, probs={\"R\": p_r}))  # @stepover",
+     "t": 1194
+    },
+    {
+     "code": "text(\"It's a simple algorithm: count + normalize!\")",
+     "t": 1204
+    },
+    {
+     "code": "def two_variables():",
+     "t": 1215
+    },
+    {
+     "code": "text(\"🎭 **Example**: two variables\")",
+     "t": 1215
+    },
+    {
+     "code": "text(\"Variables:\")",
+     "t": 1215,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"- $R \\in \\{1, 2, 3, 4, 5\\}$: rating of a movie\")",
+     "t": 1217,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"- $G \\in \\{\\text{drama}, \\text{comedy}\\}$: genre of a movie\")",
+     "t": 1225
+    },
+    {
+     "code": "graph(draw_bayes_net({\"G\": (0, 0), \"R\": (90, 0)}, [(\"G\", \"R\")]))  # @stepover",
+     "t": 1231
+    },
+    {
+     "code": "text(r\"$P(G = g, R = r) = p_G(g) \\, p_R(r \\mid g)$\")",
+     "t": 1231
+    },
+    {
+     "code": "text(r\"Parameters: $\\theta = (p_G, p_R)$\")",
+     "t": 1238
+    },
+    {
+     "code": "text(\"Training data:\")",
+     "t": 1252,
+     "copy": 1
+    },
+    {
+     "code": "training_data = [",
+     "t": 1391
+    },
+    {
+     "code": "{\"G\": \"drama\", \"R\": 4},",
+     "t": 1258
+    },
+    {
+     "code": "{\"G\": \"drama\", \"R\": 4},",
+     "t": 1294,
+     "copy": 1
+    },
+    {
+     "code": "{\"G\": \"drama\", \"R\": 5},",
+     "t": 1341
+    },
+    {
+     "code": "{\"G\": \"comedy\", \"R\": 1},",
+     "t": 1368
+    },
+    {
+     "code": "{\"G\": \"comedy\", \"R\": 5},",
+     "t": 1380
+    },
+    {
+     "code": "graph(draw_data(training_data, PAIR_NET))  # @stepover",
+     "t": 1391
+    },
+    {
+     "code": "text(\"1. **Count** the local assignments:\")",
+     "t": 1398
+    },
+    {
+     "code": "counts_g = defaultdict(float)  # @inspect counts_g",
+     "t": 1405
+    },
+    {
+     "code": "counts_gr = defaultdict(lambda: defaultdict(float))  # @inspect counts_gr",
+     "t": 1410
+    },
+    {
+     "code": "for x in training_data:  # @inspect x",
+     "t": 1410,
+     "copy": 1
+    },
+    {
+     "code": "counts_g[x[\"G\"]] += 1  # @inspect counts_g",
+     "t": 1416
+    },
+    {
+     "code": "counts_gr[x[\"G\"]][x[\"R\"]] += 1  # @inspect counts_gr",
+     "t": 1420
+    },
+    {
+     "code": "graph(draw_bayes_net(*PAIR_WIDE_NET, counts={\"G\": counts_g, \"R\": counts_gr}, assignment=x))  # @stepover",
+     "t": 1426
+    },
+    {
+     "code": "text(\"2. **Normalize** to get probabilities:\")  # @clear x",
+     "t": 1437,
+     "copy": 1
+    },
+    {
+     "code": "p_g = normalize_dict(counts_g)",
+     "t": 1456
+    },
+    {
+     "code": "p_r_given_g = {}",
+     "t": 1472
+    },
+    {
+     "code": "for g in counts_g:  # @inspect g",
+     "t": 1477
+    },
+    {
+     "code": "p_r_given_g[g] = normalize_dict(counts_gr[g])",
+     "t": 1480
+    },
+    {
+     "code": "graph(draw_bayes_net(*PAIR_WIDE_NET, probs={\"G\": p_g, \"R\": p_r_given_g}))  # @stepover",
+     "t": 1489
+    },
+    {
+     "code": "text(\"Notes:\")  # @clear g",
+     "t": 1489
+    },
+    {
+     "code": "text(\"- To estimate a local conditional distribution, just ignore the other variables!\")",
+     "t": 1493
+    },
+    {
+     "code": "text(\"- Count + normalize!\")",
+     "t": 1522
+    },
+    {
+     "code": "def v_structure():",
+     "t": 1534
+    },
+    {
+     "code": "text(\"🏆 **Example**: v-structure\")",
+     "t": 1541
+    },
+    {
+     "code": "text(\"Variables:\")",
+     "t": 1541,
+     "copy": 2
+    },
+    {
+     "code": "text(r\"- $G \\in \\{\\text{drama}, \\text{comedy}\\}$: genre of a movie\")",
+     "t": 1541,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"- $A \\in \\{0, 1\\}$: did the movie win an award?\")",
+     "t": 1541
+    },
+    {
+     "code": "text(r\"- $R \\in \\{1, 2, 3, 4, 5\\}$: rating of a movie\")",
+     "t": 1545,
+     "copy": 2
+    },
+    {
+     "code": "graph(draw_bayes_net({\"G\": (0, 0), \"A\": (160, 0), \"R\": (80, 90)}, [(\"G\", \"R\"), (\"A\", \"R\")]))  # @stepover",
+     "t": 1550
+    },
+    {
+     "code": "text(r\"$P(G = g, A = a, R = r) = p_G(g) \\, p_A(a) \\, p_R(r \\mid g, a)$\")",
+     "t": 1553
+    },
+    {
+     "code": "text(r\"Parameters: $\\theta = (p_G, p_A, p_R)$\")",
+     "t": 1553
+    },
+    {
+     "code": "text(\"Training data:\")",
+     "t": 1561,
+     "copy": 2
+    },
+    {
+     "code": "training_data = [",
+     "t": 1578,
+     "copy": 1
+    },
+    {
+     "code": "{\"G\": \"drama\", \"A\": 0, \"R\": 3},",
+     "t": 1570
+    },
+    {
+     "code": "{\"G\": \"drama\", \"A\": 1, \"R\": 5},",
+     "t": 1570
+    },
+    {
+     "code": "{\"G\": \"drama\", \"A\": 0, \"R\": 1},",
+     "t": 1570
+    },
+    {
+     "code": "{\"G\": \"comedy\", \"A\": 0, \"R\": 5},",
+     "t": 1578
+    },
+    {
+     "code": "{\"G\": \"comedy\", \"A\": 1, \"R\": 4},",
+     "t": 1578
+    },
+    {
+     "code": "graph(draw_data(training_data, V_NET))  # @stepover",
+     "t": 1578
+    },
+    {
+     "code": "text(\"1. **Count** the local assignments:\")",
+     "t": 1578,
+     "copy": 1
+    },
+    {
+     "code": "counts_g = defaultdict(float)",
+     "t": 1583
+    },
+    {
+     "code": "counts_a = defaultdict(float)",
+     "t": 1591
+    },
+    {
+     "code": "counts_gar = defaultdict(lambda: defaultdict(float))",
+     "t": 1591
+    },
+    {
+     "code": "for x in training_data:  # @inspect x",
+     "t": 1595,
+     "copy": 2
+    },
+    {
+     "code": "counts_g[x[\"G\"]] += 1",
+     "t": 1601
+    },
+    {
+     "code": "counts_a[x[\"A\"]] += 1",
+     "t": 1613
+    },
+    {
+     "code": "counts_gar[(x[\"G\"], x[\"A\"])][x[\"R\"]] += 1",
+     "t": 1623
+    },
+    {
+     "code": "graph(draw_bayes_net(*V_WIDE_NET, counts={\"G\": counts_g, \"A\": counts_a, \"R\": counts_gar}, assignment=x))  # @stepover",
+     "t": 1647
+    },
+    {
+     "code": "text(\"2. **Normalize** to get probabilities:\")  # @clear x",
+     "t": 1652,
+     "copy": 2
+    },
+    {
+     "code": "p_g = normalize_dict(counts_g)",
+     "t": 1652,
+     "copy": 1
+    },
+    {
+     "code": "p_a = normalize_dict(counts_a)",
+     "t": 1661
+    },
+    {
+     "code": "p_r_given_ga = {}",
+     "t": 1675
+    },
+    {
+     "code": "for ga in counts_gar:  # @inspect ga",
+     "t": 1675
+    },
+    {
+     "code": "p_r_given_ga[ga] = normalize_dict(counts_gar[ga])",
+     "t": 1682
+    },
+    {
+     "code": "graph(draw_bayes_net(*V_WIDE_NET, probs={\"G\": p_g, \"A\": p_a, \"R\": p_r_given_ga}))  # @stepover",
+     "t": 1691
+    },
+    {
+     "code": "text(\"There's nothing special about v-structures here.\")  # @clear ga",
+     "t": 1707
+    },
+    {
+     "code": "text(\"Remember to condition on all parents simultaneously.\")",
+     "t": 1727
+    },
+    {
+     "code": "def inverted_v_structure():",
+     "t": 1744
+    },
+    {
+     "code": "text(\"👥 **Example**: inverted v-structure\")",
+     "t": 1744
+    },
+    {
+     "code": "text(\"Variables:\")",
+     "t": 1744,
+     "copy": 3
+    },
+    {
+     "code": "text(r\"- $G \\in \\{\\text{drama}, \\text{comedy}\\}$: genre of a movie\")",
+     "t": 1752,
+     "copy": 2
+    },
+    {
+     "code": "text(r\"- $R_1 \\in \\{1, 2, 3, 4, 5\\}$: user 1's rating of a movie\")",
+     "t": 1752
+    },
+    {
+     "code": "text(r\"- $R_2 \\in \\{1, 2, 3, 4, 5\\}$: user 2's rating of a movie\")",
+     "t": 1752
+    },
+    {
+     "code": "graph(draw_two_ratings_net())  # @stepover",
+     "t": 1758
+    },
+    {
+     "code": "text(r\"$P(G = g, R_1 = r_1, R_2 = r_2) = p_G(g) \\, p_{R_1}(r_1 \\mid g) \\, p_{R_2}(r_2 \\mid g)$\")",
+     "t": 1765
+    },
+    {
+     "code": "text(r\"Parameters: $\\theta = (p_G, p_{R_1}, p_{R_2})$\")",
+     "t": 1765
+    },
+    {
+     "code": "text(\"Training data:\")",
+     "t": 1771,
+     "copy": 3
+    },
+    {
+     "code": "training_data = [",
+     "t": 1794,
+     "copy": 2
+    },
+    {
+     "code": "{\"G\": \"drama\", \"R1\": 4, \"R2\": 5},",
+     "t": 1779
+    },
+    {
+     "code": "{\"G\": \"drama\", \"R1\": 4, \"R2\": 4},",
+     "t": 1779
+    },
+    {
+     "code": "{\"G\": \"drama\", \"R1\": 5, \"R2\": 3},",
+     "t": 1779
+    },
+    {
+     "code": "{\"G\": \"comedy\", \"R1\": 1, \"R2\": 2},",
+     "t": 1779
+    },
+    {
+     "code": "{\"G\": \"comedy\", \"R1\": 5, \"R2\": 4},",
+     "t": 1785
+    },
+    {
+     "code": "graph(draw_data(training_data, TWO_RATINGS_NET))  # @stepover",
+     "t": 1799
+    },
+    {
+     "code": "text(\"1. **Count** the local assignments:\")",
+     "t": 1804,
+     "copy": 2
+    },
+    {
+     "code": "counts_g = defaultdict(float)",
+     "t": 1820,
+     "copy": 1
+    },
+    {
+     "code": "counts_gr1 = defaultdict(lambda: defaultdict(float))",
+     "t": 1820
+    },
+    {
+     "code": "counts_gr2 = defaultdict(lambda: defaultdict(float))",
+     "t": 1820
+    },
+    {
+     "code": "for x in training_data:  # @inspect x",
+     "t": 1826,
+     "copy": 3
+    },
+    {
+     "code": "counts_g[x[\"G\"]] += 1",
+     "t": 1832,
+     "copy": 1
+    },
+    {
+     "code": "counts_gr1[x[\"G\"]][x[\"R1\"]] += 1",
+     "t": 1832
+    },
+    {
+     "code": "counts_gr2[x[\"G\"]][x[\"R2\"]] += 1",
+     "t": 1839
+    },
+    {
+     "code": "graph(draw_bayes_net(*TWO_RATINGS_WIDE_NET, counts={\"G\": counts_g, \"R₁\": counts_gr1, \"R₂\": counts_gr2}, assignment=to_node_names(x)))  # @stepover",
+     "t": 1845
+    },
+    {
+     "code": "text(\"2. **Normalize** to get probabilities:\")  # @clear x",
+     "t": 1849,
+     "copy": 3
+    },
+    {
+     "code": "p_g = normalize_dict(counts_g)",
+     "t": 1855,
+     "copy": 2
+    },
+    {
+     "code": "p_r1_given_g = {}",
+     "t": 1881
+    },
+    {
+     "code": "for g in counts_g:  # @inspect g",
+     "t": 1890,
+     "copy": 1
+    },
+    {
+     "code": "p_r1_given_g[g] = normalize_dict(counts_gr1[g])",
+     "t": 1890
+    },
+    {
+     "code": "p_r2_given_g = {}",
+     "t": 1895
+    },
+    {
+     "code": "for g in counts_g:  # @inspect g",
+     "t": 1899,
+     "copy": 2
+    },
+    {
+     "code": "p_r2_given_g[g] = normalize_dict(counts_gr2[g])",
+     "t": 1906
+    },
+    {
+     "code": "graph(draw_bayes_net(*TWO_RATINGS_WIDE_NET, probs={\"G\": p_g, \"R₁\": p_r1_given_g, \"R₂\": p_r2_given_g}))  # @stepover",
+     "t": 1906
+    },
+    {
+     "code": "def parameter_sharing():",
+     "t": 1918
+    },
+    {
+     "code": "text(\"🤝 **Example**: parameter sharing\")",
+     "t": 1922
+    },
+    {
+     "code": "text(\"Variables:\")",
+     "t": 1922,
+     "copy": 4
+    },
+    {
+     "code": "text(r\"- $G \\in \\{\\text{drama}, \\text{comedy}\\}$: genre of a movie\")",
+     "t": 1932,
+     "copy": 3
+    },
+    {
+     "code": "text(r\"- $R_1 \\in \\{1, 2, 3, 4, 5\\}$: user 1's rating of a movie\")",
+     "t": 1936,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"- $R_2 \\in \\{1, 2, 3, 4, 5\\}$: user 2's rating of a movie\")",
+     "t": 1941,
+     "copy": 1
+    },
+    {
+     "code": "graph(draw_two_ratings_net())  # @stepover",
+     "t": 1966,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"$P(G = g, R_1 = r_1, R_2 = r_2) = p_G(g) \\, p_R(r_1 \\mid g) \\, p_R(r_2 \\mid g)$\")",
+     "t": 1975
+    },
+    {
+     "code": "text(r\"Parameters: $\\theta = (p_G, p_R)$\")",
+     "t": 1987,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"Note that this is the same example but now we have a single $p_R$ that is used for both $R_1$ and $R_2$.\")",
+     "t": 2020
+    },
+    {
+     "code": "text(\"Training data:\")",
+     "t": 2034,
+     "copy": 4
+    },
+    {
+     "code": "training_data = [",
+     "t": 2103,
+     "copy": 3
+    },
+    {
+     "code": "{\"G\": \"drama\", \"R1\": 4, \"R2\": 5},",
+     "t": 2041,
+     "copy": 1
+    },
+    {
+     "code": "{\"G\": \"drama\", \"R1\": 4, \"R2\": 4},",
+     "t": 2056,
+     "copy": 1
+    },
+    {
+     "code": "{\"G\": \"drama\", \"R1\": 5, \"R2\": 3},",
+     "t": 2066,
+     "copy": 1
+    },
+    {
+     "code": "{\"G\": \"comedy\", \"R1\": 1, \"R2\": 2},",
+     "t": 2079,
+     "copy": 1
+    },
+    {
+     "code": "{\"G\": \"comedy\", \"R1\": 5, \"R2\": 4},",
+     "t": 2097,
+     "copy": 1
+    },
+    {
+     "code": "graph(draw_data(training_data, TWO_RATINGS_NET))  # @stepover",
+     "t": 2110,
+     "copy": 1
+    },
+    {
+     "code": "text(\"1. **Count** the local assignments:\")",
+     "t": 2115,
+     "copy": 3
+    },
+    {
+     "code": "counts_g = defaultdict(float)",
+     "t": 2122,
+     "copy": 2
+    },
+    {
+     "code": "counts_gr = defaultdict(lambda: defaultdict(float))",
+     "t": 2122
+    },
+    {
+     "code": "for x in training_data:  # @inspect x",
+     "t": 2128,
+     "copy": 4
+    },
+    {
+     "code": "counts_g[x[\"G\"]] += 1",
+     "t": 2135,
+     "copy": 2
+    },
+    {
+     "code": "counts_gr[x[\"G\"]][x[\"R1\"]] += 1",
+     "t": 2140
+    },
+    {
+     "code": "counts_gr[x[\"G\"]][x[\"R2\"]] += 1",
+     "t": 2159
+    },
+    {
+     "code": "graph(draw_shared_parameters_net(counts_g, counts_gr, counts=True, x=x))  # @stepover",
+     "t": 2177
+    },
+    {
+     "code": "text(\"2. **Normalize** to get probabilities:\")  # @clear x",
+     "t": 2203,
+     "copy": 4
+    },
+    {
+     "code": "p_g = normalize_dict(counts_g)",
+     "t": 2219,
+     "copy": 3
+    },
+    {
+     "code": "p_r_given_g = {}",
+     "t": 2224,
+     "copy": 1
+    },
+    {
+     "code": "for g in counts_g:  # @inspect g",
+     "t": 2231,
+     "copy": 3
+    },
+    {
+     "code": "p_r_given_g[g] = normalize_dict(counts_gr[g])",
+     "t": 2231,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Key idea: **parameter sharing**\")",
+     "t": 2239
+    },
+    {
+     "code": "graph(draw_shared_parameters_net(p_g, p_r_given_g))  # @stepover",
+     "t": 2243
+    },
+    {
+     "code": "text(\"Intuition: each node is powered by some local conditional distribution.\")",
+     "t": 2243
+    },
+    {
+     "code": "text(r\"In probabilistic inference, we're only **reading** from the local conditional distributions\")  # @clear g",
+     "t": 2269
+    },
+    {
+     "code": "text(r\"...so we don't care whether $p(r_1 \\mid g)$ and $p(r_2 \\mid g)$ are the same distribution or not.\")",
+     "t": 2284
+    },
+    {
+     "code": "text(\"But when we're learning the parameters, we are **writing** to the local conditional distributions\")",
+     "t": 2291
+    },
+    {
+     "code": "text(r\"...so it matters if $p(r_1 \\mid g)$ and $p(r_2 \\mid g)$ are the same distribution or not.\")",
+     "t": 2301
+    },
+    {
+     "code": "text(\"When do you use parameter sharing?\")",
+     "t": 2319
+    },
+    {
+     "code": "text(\"- Having fewer parameters requires fewer examples to learn\")",
+     "t": 2329
+    },
+    {
+     "code": "text(\"- Having more parameters provides greater flexibility\")",
+     "t": 2338
+    },
+    {
+     "code": "text(\"- Which one you choose is a modeling decision (are the two users similar?)\")",
+     "t": 2343
+    },
+    {
+     "code": "def hidden_markov_model():",
+     "t": 2471
+    },
+    {
+     "code": "text(\"📍 **Example**: hidden Markov model\")",
+     "t": 2486
+    },
+    {
+     "code": "text(\"Variables:\")",
+     "t": 2493,
+     "copy": 5
+    },
+    {
+     "code": "text(r\"- $H_t \\in \\{0, 1\\}$: position of the object at time $t$\")",
+     "t": 2493
+    },
+    {
+     "code": "text(r\"- $E_t \\in \\{0, 1\\}$: sensor reading at time $t$\")",
+     "t": 2579
+    },
+    {
+     "code": "graph(draw_hmm_net())  # @stepover",
+     "t": 2621
+    },
+    {
+     "code": "text(r\"$\\displaystyle P(H = h, E = e) = p_{\\text{start}}(h_1) \\, p_{\\text{emit}}(e_1 \\mid h_1) \\, p_{\\text{trans}}(h_2 \\mid h_1) \\, p_{\\text{emit}}(e_2 \\mid h_2) \\, p_{\\text{trans}}(h_3 \\mid h_2) \\, p_{\\text{emit}}(e_3 \\mid h_3)$\")",
+     "t": 2646
+    },
+    {
+     "code": "text(r\"Parameters: $\\theta = (p_{\\text{start}}, p_{\\text{trans}}, p_{\\text{emit}})$\")",
+     "t": 2655
+    },
+    {
+     "code": "text(\"Training data:\")",
+     "t": 2662,
+     "copy": 5
+    },
+    {
+     "code": "training_data = [",
+     "t": 2684,
+     "copy": 4
+    },
+    {
+     "code": "{\"H1\": 0, \"E1\": 0, \"H2\": 1, \"E2\": 1, \"H3\": 0, \"E3\": 0},",
+     "t": 2666
+    },
+    {
+     "code": "{\"H1\": 0, \"E1\": 1, \"H2\": 0, \"E2\": 1, \"H3\": 0, \"E3\": 1},",
+     "t": 2680
+    },
+    {
+     "code": "graph(draw_data(training_data, HMM_NET, values_below=set(HMM_E)))  # @stepover",
+     "t": 2697
+    },
+    {
+     "code": "text(\"1. **Count** the local assignments:\")",
+     "t": 2712,
+     "copy": 4
+    },
+    {
+     "code": "counts_start = defaultdict(float)",
+     "t": 2712
+    },
+    {
+     "code": "counts_trans = defaultdict(lambda: defaultdict(float))",
+     "t": 2719
+    },
+    {
+     "code": "counts_emit = defaultdict(lambda: defaultdict(float))",
+     "t": 2731
+    },
+    {
+     "code": "for x in training_data:  # @inspect x",
+     "t": 2737,
+     "copy": 5
+    },
+    {
+     "code": "counts_start[x[\"H1\"]] += 1",
+     "t": 2745
+    },
+    {
+     "code": "counts_emit[x[\"H1\"]][x[\"E1\"]] += 1",
+     "t": 2751
+    },
+    {
+     "code": "counts_trans[x[\"H1\"]][x[\"H2\"]] += 1",
+     "t": 2755
+    },
+    {
+     "code": "counts_emit[x[\"H2\"]][x[\"E2\"]] += 1",
+     "t": 2762
+    },
+    {
+     "code": "counts_trans[x[\"H2\"]][x[\"H3\"]] += 1",
+     "t": 2768
+    },
+    {
+     "code": "counts_emit[x[\"H3\"]][x[\"E3\"]] += 1",
+     "t": 2778
+    },
+    {
+     "code": "graph(draw_hmm_tables_net(counts_start, counts_trans, counts_emit, x=x))  # @stepover",
+     "t": 2794
+    },
+    {
+     "code": "text(\"2. **Normalize** to get probabilities:\")  # @clear x",
+     "t": 2794,
+     "copy": 5
+    },
+    {
+     "code": "p_start = normalize_dict(counts_start)",
+     "t": 2807
+    },
+    {
+     "code": "p_trans = {}",
+     "t": 2836
+    },
+    {
+     "code": "for h in counts_trans:  # @inspect h",
+     "t": 2849
+    },
+    {
+     "code": "p_trans[h] = normalize_dict(counts_trans[h])",
+     "t": 2864
+    },
+    {
+     "code": "p_emit = {}",
+     "t": 2875
+    },
+    {
+     "code": "for h in counts_emit:  # @inspect h",
+     "t": 2891
+    },
+    {
+     "code": "p_emit[h] = normalize_dict(counts_emit[h])",
+     "t": 2899
+    },
+    {
+     "code": "graph(draw_hmm_tables_net(p_start, p_trans, p_emit, probs=True))  # @stepover",
+     "t": 2904
+    },
+    {
+     "code": "def general_bayesian_networks():",
+     "t": 2918
+    },
+    {
+     "code": "text(\"🌐 **Example**: general Bayesian networks\")",
+     "t": 2928
+    },
+    {
+     "code": "text(r\"Variables $(X_1, \\dots, X_n)$\")",
+     "t": 2932
+    },
+    {
+     "code": "text(\"🎛️ **Parameters**\")",
+     "t": 2939
+    },
+    {
+     "code": "text(r\"Let $D$ be the set of types of local conditional distributions\")",
+     "t": 2939
+    },
+    {
+     "code": "text(r\"- Example: $D = \\{\\text{start}, \\text{trans}, \\text{emit}\\}$ for the HMM\")",
+     "t": 2945
+    },
+    {
+     "code": "text(r\"Parameters $\\theta = \\{p_d : d \\in D\\}$\")",
+     "t": 2952
+    },
+    {
+     "code": "text(r\"- Example: $\\theta = \\{p_{\\text{start}}, p_{\\text{trans}}, p_{\\text{emit}}\\}$ for the HMM\")",
+     "t": 2965
+    },
+    {
+     "code": "text(\"📊 **Joint distribution**\")",
+     "t": 2979
+    },
+    {
+     "code": "text(r\"Each $X_i$ is generated from $p_{d_i}$\")",
+     "t": 2979
+    },
+    {
+     "code": "text(r\"$\\displaystyle P(X_1 = x_1, \\dots, X_n = x_n) = \\prod_{i=1}^n p_{d_i}(x_i \\mid x_{\\text{Parents}(i)})$\")",
+     "t": 2993
+    },
+    {
+     "code": "text(r\"Parameter sharing: two $X_i$ might have the same $d_i$\")",
+     "t": 2993
+    },
+    {
+     "code": "text(\"Training data:\")",
+     "t": 2993,
+     "copy": 6
+    },
+    {
+     "code": "training_data = [",
+     "t": 3002,
+     "copy": 5
+    },
+    {
+     "code": "{\"H1\": 0, \"E1\": 0, \"H2\": 1, \"E2\": 1, \"H3\": 0, \"E3\": 0},",
+     "t": 2993,
+     "copy": 1
+    },
+    {
+     "code": "{\"H1\": 0, \"E1\": 1, \"H2\": 0, \"E2\": 1, \"H3\": 0, \"E3\": 1},",
+     "t": 3002,
+     "copy": 1
+    },
+    {
+     "code": "graph(draw_data(training_data, HMM_NET, values_below=set(HMM_E)))  # @stepover",
+     "t": 3002,
+     "copy": 1
+    },
+    {
+     "code": "network_structure = {",
+     "t": 3080
+    },
+    {
+     "code": "\"H1\": (\"start\", []),",
+     "t": 3002
+    },
+    {
+     "code": "\"H2\": (\"trans\", [\"H1\"]),",
+     "t": 3002
+    },
+    {
+     "code": "\"H3\": (\"trans\", [\"H2\"]),",
+     "t": 3007
+    },
+    {
+     "code": "\"E1\": (\"emit\", [\"H1\"]),",
+     "t": 3007
+    },
+    {
+     "code": "\"E2\": (\"emit\", [\"H2\"]),",
+     "t": 3007
+    },
+    {
+     "code": "\"E3\": (\"emit\", [\"H3\"]),",
+     "t": 3054
+    },
+    {
+     "code": "theta = fully_observable_learning(network_structure, training_data, draw=draw_hmm_progress)",
+     "t": 3080
+    },
+    {
+     "code": "def fully_observable_learning(network_structure, training_data, pseudocounts=None, draw=None):",
+     "t": 3080
+    },
+    {
+     "code": "if draw is True:",
+     "t": 3091
+    },
+    {
+     "code": "draw = functools.partial(draw_network_progress, network_structure)",
+     "t": 4006
+    },
+    {
+     "code": "if pseudocounts is None:",
+     "t": 3091
+    },
+    {
+     "code": "counts = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))  # @inspect counts",
+     "t": 3110
+    },
+    {
+     "code": "counts = deepcopy(pseudocounts)  # @inspect counts",
+     "t": 4015
+    },
+    {
+     "code": "for x in training_data:  # For each assignment x... @inspect x",
+     "t": 3118
+    },
+    {
+     "code": "for var, value in x.items():  # @inspect var value",
+     "t": 3126
+    },
+    {
+     "code": "parameter_name, parent_vars = network_structure[var]  # @inspect parameter_name parent_vars",
+     "t": 3137
+    },
+    {
+     "code": "parents_value = tuple(x[parent_var] for parent_var in parent_vars)  # @inspect parents_value",
+     "t": 3146
+    },
+    {
+     "code": "counts[parameter_name][parents_value][value] += 1  # @inspect counts",
+     "t": 3170
+    },
+    {
+     "code": "if draw:",
+     "t": 3207
+    },
+    {
+     "code": "graph(draw(counts, probs=False, x=x))  # @stepover",
+     "t": 3221
+    },
+    {
+     "code": "theta = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))  # @clear x var value parameter_name parent_vars parents_value",
+     "t": 3241
+    },
+    {
+     "code": "for parameter_name in counts:  # @inspect parameter_name",
+     "t": 3251
+    },
+    {
+     "code": "for parents_value in counts[parameter_name]:  # @inspect parents_value",
+     "t": 3263
+    },
+    {
+     "code": "theta[parameter_name][parents_value] = normalize_dict(counts[parameter_name][parents_value])  # @stepover",
+     "t": 3349
+    },
+    {
+     "code": "if draw:",
+     "t": 3398,
+     "copy": 1
+    },
+    {
+     "code": "graph(draw(theta, probs=True))  # @stepover",
+     "t": 3398
+    },
+    {
+     "code": "return theta",
+     "t": 3443
+    },
+    {
+     "code": "def maximum_likelihood():",
+     "t": 3490
+    },
+    {
+     "code": "text(\"So far: count + normalize is an intuitive algorithm\")",
+     "t": 3490
+    },
+    {
+     "code": "text(\"It turns out this corresponds exactly to maximum likelihood estimation!\")",
+     "t": 3496
+    },
+    {
+     "code": "text(\"🎯 **Maximum likelihood** principle:\")",
+     "t": 3496
+    },
+    {
+     "code": "text(r\"Find the parameters $\\theta$ that maximize the likelihood of the data\")",
+     "t": 3507
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\max_\\theta \\prod_x P(X = x; \\theta)$\")",
+     "t": 3548
+    },
+    {
+     "code": "text(r\"$\\displaystyle = \\max_\\theta \\sum_x \\log P(X = x; \\theta)$\")",
+     "t": 3562
+    },
+    {
+     "code": "text(\"Solution is count + normalize!\")",
+     "t": 3583
+    },
+    {
+     "code": "text(\"**Closed form** - no iterative optimization needed!\")",
+     "t": 3583
+    },
+    {
+     "code": "text(\"Why is this?  Let's justify this by examples.\")",
+     "t": 3598
+    },
+    {
+     "code": "maximum_likelihood_one_variable()",
+     "t": 3616
+    },
+    {
+     "code": "maximum_likelihood_two_variables()",
+     "t": 3668
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 3782,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"- Maximum likelihood principle: find the parameters $\\theta$ that maximize the likelihood of the data\")",
+     "t": 3800
+    },
+    {
+     "code": "text(\"- Count + normalize is the closed form solution to maximum likelihood estimation\")",
+     "t": 3808
+    },
+    {
+     "code": "def maximum_likelihood_one_variable():",
+     "t": 3616
+    },
+    {
+     "code": "text(\"Consider the one variable case:\")",
+     "t": 3616
+    },
+    {
+     "code": "text(\"Variable:\")",
+     "t": 3621
+    },
+    {
+     "code": "text(r\"- $R \\in \\{1, 2, 3, 4, 5\\}$: rating of a movie\")",
+     "t": 3621,
+     "copy": 3
+    },
+    {
+     "code": "graph(draw_bayes_net({\"R\": (0, 0)}, []))  # @stepover",
+     "t": 3621,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"$P(R = r) = p_R(r)$\")",
+     "t": 3621,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"Parameters: $\\theta = (p_R)$\")",
+     "t": 3627
+    },
+    {
+     "code": "training_data = [{\"R\": 1}, {\"R\": 5}, {\"R\": 5}]",
+     "t": 3627
+    },
+    {
+     "code": "graph(draw_data(training_data, SINGLE_NET))  # @stepover",
+     "t": 3627
+    },
+    {
+     "code": "text(r\"$\\max_\\theta \\, p_R(1) \\, p_R(5) \\, p_R(5)$\")",
+     "t": 3627
+    },
+    {
+     "code": "text(r\"subject to $p_R(1) + p_R(2) + p_R(3) + p_R(4) + p_R(5) = 1$\")",
+     "t": 3638
+    },
+    {
+     "code": "text(\"Sketch:\")",
+     "t": 3638
+    },
+    {
+     "code": "text(\"- Introduce Lagrange multiplier for the sum-to-one constraint\")",
+     "t": 3638
+    },
+    {
+     "code": "text(\"- Set gradient of objective to 0 and solve\")",
+     "t": 3657
+    },
+    {
+     "code": "text(r\"- Result: $p_R(1) = \\frac{1}{3}$, $p_R(5) = \\frac{2}{3}$\")",
+     "t": 3668
+    },
+    {
+     "code": "def maximum_likelihood_two_variables():",
+     "t": 3675
+    },
+    {
+     "code": "text(\"Consider the two variable case:\")",
+     "t": 3675
+    },
+    {
+     "code": "text(\"Variables:\")",
+     "t": 3681,
+     "copy": 6
+    },
+    {
+     "code": "text(r\"- $G \\in \\{\\text{drama}, \\text{comedy}\\}$: genre of a movie\")",
+     "t": 3681,
+     "copy": 4
+    },
+    {
+     "code": "text(r\"- $R \\in \\{1, 2, 3, 4, 5\\}$: rating of a movie\")",
+     "t": 3688,
+     "copy": 4
+    },
+    {
+     "code": "graph(draw_bayes_net({\"G\": (0, 0), \"R\": (90, 0)}, [(\"G\", \"R\")]))  # @stepover",
+     "t": 3688,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"$P(G = g, R = r) = p_G(g) \\, p_R(r \\mid g)$\")",
+     "t": 3697,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"Parameters: $\\theta = (p_G, p_R)$\")",
+     "t": 3697,
+     "copy": 2
+    },
+    {
+     "code": "training_data = [",
+     "t": 3706,
+     "copy": 6
+    },
+    {
+     "code": "{\"G\": \"drama\", \"R\": 4},",
+     "t": 3697,
+     "copy": 2
+    },
+    {
+     "code": "{\"G\": \"drama\", \"R\": 5},",
+     "t": 3697,
+     "copy": 1
+    },
+    {
+     "code": "{\"G\": \"comedy\", \"R\": 5},",
+     "t": 3706,
+     "copy": 1
+    },
+    {
+     "code": "graph(draw_data(training_data, PAIR_NET))  # @stepover",
+     "t": 3717,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"$\\max_\\theta \\, p_G(\\text{drama}) \\, p_R(4 \\mid \\text{drama}) \\, p_G(\\text{drama}) \\, p_R(5 \\mid \\text{drama}) \\, p_G(\\text{comedy}) \\, p_R(5 \\mid \\text{comedy})$\")",
+     "t": 3717
+    },
+    {
+     "code": "text(\"Rearrange factors into groups that are actually connected:\")",
+     "t": 3725
+    },
+    {
+     "code": "text(r\"$\\max_\\theta \\, [p_G(\\text{drama}) \\, p_G(\\text{drama}) \\, p_G(\\text{comedy})] \\, [p_R(4 \\mid \\text{drama}) \\, p_R(5 \\mid \\text{drama})] \\, [p_R(5 \\mid \\text{comedy})]$\")",
+     "t": 3733
+    },
+    {
+     "code": "text(\"This splits up into separate optimization problems:\")",
+     "t": 3742
+    },
+    {
+     "code": "text(r\"- $\\max_{p_G} \\, [p_G(\\text{drama}) \\, p_G(\\text{drama}) \\, p_G(\\text{comedy})]$\")",
+     "t": 3750
+    },
+    {
+     "code": "text(r\"- $\\max_{p_R(\\cdot \\mid \\text{drama})} \\, [p_R(4 \\mid \\text{drama}) \\, p_R(5 \\mid \\text{drama})]$\")",
+     "t": 3750
+    },
+    {
+     "code": "text(r\"- $\\max_{p_R(\\cdot \\mid \\text{comedy})} \\, [p_R(5 \\mid \\text{comedy})]$\")",
+     "t": 3754
+    },
+    {
+     "code": "text(\"Each optimization problem can be solved in the same way as the one variable case!\")",
+     "t": 3754
+    },
+    {
+     "code": "def introduce_laplace_smoothing():",
+     "t": 3833
+    },
+    {
+     "code": "text(\"When your training data is small, you might overfit.\")",
+     "t": 3833
+    },
+    {
+     "code": "network_structure = {\"R\": (\"R\", [])}",
+     "t": 3841
+    },
+    {
+     "code": "training_data = [{\"R\": 1}, {\"R\": 4}]",
+     "t": 3852
+    },
+    {
+     "code": "graph(draw_data(training_data, SINGLE_NET))  # @stepover",
+     "t": 3852,
+     "copy": 1
+    },
+    {
+     "code": "theta = fully_observable_learning(network_structure, training_data)  # @stepover",
+     "t": 3857
+    },
+    {
+     "code": "graph(draw_bayes_net(*SINGLE_NET, probs={\"R\": theta[\"R\"]}))  # @stepover",
+     "t": 3861
+    },
+    {
+     "code": "text(r\"Do we really believe that $p_R(2) = 0$?\")",
+     "t": 3872
+    },
+    {
+     "code": "text(r\"🧂 Solution: **Laplace smoothing**\")",
+     "t": 3887
+    },
+    {
+     "code": "text(r\"Simple idea: just add $\\lambda$ to all the counts\")",
+     "t": 3911
+    },
+    {
+     "code": "def get_pseudocounts(smoothing: float):",
+     "t": 3992
+    },
+    {
+     "code": "pseudocounts = get_pseudocounts(smoothing=1)  # @inspect pseudocounts @stepover",
+     "t": 4000
+    },
+    {
+     "code": "theta = fully_observable_learning(network_structure, training_data, pseudocounts, draw=True)",
+     "t": 4000
+    },
+    {
+     "code": "graph(draw_bayes_net(*SINGLE_NET, probs={\"R\": theta[\"R\"]}))  # @stepover",
+     "t": 4015,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"As smoothing $\\lambda \\to 0$, we get back to the original maximum likelihood estimate.\")",
+     "t": 4024
+    },
+    {
+     "code": "pseudocounts = get_pseudocounts(smoothing=0)  # @inspect pseudocounts @stepover",
+     "t": 4034
+    },
+    {
+     "code": "theta = fully_observable_learning(network_structure, training_data, pseudocounts)  # @stepover",
+     "t": 4045
+    },
+    {
+     "code": "graph(draw_bayes_net(*SINGLE_NET, probs={\"R\": theta[\"R\"]}))  # @stepover",
+     "t": 4045,
+     "copy": 2
+    },
+    {
+     "code": "text(r\"As smoothing $\\lambda \\to \\infty$, we get a uniform distribution.\")",
+     "t": 4045
+    },
+    {
+     "code": "pseudocounts = get_pseudocounts(smoothing=20)  # @inspect pseudocounts @stepover",
+     "t": 4067
+    },
+    {
+     "code": "theta = fully_observable_learning(network_structure, training_data, pseudocounts)  # @stepover",
+     "t": 4067,
+     "copy": 1
+    },
+    {
+     "code": "graph(draw_bayes_net(*SINGLE_NET, probs={\"R\": theta[\"R\"]}))  # @stepover",
+     "t": 4067,
+     "copy": 3
+    },
+    {
+     "code": "text(r\"No matter what the smoothing $\\lambda$ is, as we get more data, it gets washed out:\")",
+     "t": 4067
+    },
+    {
+     "code": "training_data = [{\"R\": 4}] * 1000",
+     "t": 4085
+    },
+    {
+     "code": "theta = fully_observable_learning(network_structure, training_data, pseudocounts)  # @stepover",
+     "t": 4096,
+     "copy": 2
+    },
+    {
+     "code": "graph(draw_bayes_net(*SINGLE_NET, probs={\"R\": theta[\"R\"]}))  # @stepover",
+     "t": 4107,
+     "copy": 4
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 4113,
+     "copy": 2
+    },
+    {
+     "code": "text(r\"- Laplace smoothing: add pseudocounts $\\lambda$ to all the counts\")",
+     "t": 4140
+    },
+    {
+     "code": "text(\"- Prevents zeros in the probability estimates\")",
+     "t": 4223
+    },
+    {
+     "code": "def introduce_expectation_maximization():",
+     "t": 4284
+    },
+    {
+     "code": "text(\"So far: training data consists of full assignments\")",
+     "t": 4317
+    },
+    {
+     "code": "text(\"Now: what if some of the variables are unobserved?\")",
+     "t": 4338
+    },
+    {
+     "code": "text(\"Fully-observed (supervised) setting:\")",
+     "t": 4338
+    },
+    {
+     "code": "training_data = [",
+     "t": 4369,
+     "copy": 7
+    },
+    {
+     "code": "{\"G\": \"drama\", \"R1\": 1, \"R2\": 1},",
+     "t": 4359
+    },
+    {
+     "code": "{\"G\": \"comedy\", \"R1\": 2, \"R2\": 2},",
+     "t": 4369
+    },
+    {
+     "code": "graph(draw_data(training_data, TWO_RATINGS_NET))  # @stepover",
+     "t": 4372,
+     "copy": 2
+    },
+    {
+     "code": "network_structure = {",
+     "t": 4386,
+     "copy": 1
+    },
+    {
+     "code": "\"G\": (\"G\", []),",
+     "t": 4372
+    },
+    {
+     "code": "\"R1\": (\"R1\", [\"G\"]),",
+     "t": 4381
+    },
+    {
+     "code": "\"R2\": (\"R2\", [\"G\"]),",
+     "t": 4381
+    },
+    {
+     "code": "theta = fully_observable_learning(network_structure, training_data)  # @stepover",
+     "t": 4386,
+     "copy": 1
+    },
+    {
+     "code": "graph(draw_bayes_net(*TWO_RATINGS_WIDE_NET, probs={\"G\": theta[\"G\"], \"R₁\": theta[\"R1\"], \"R₂\": theta[\"R2\"]}))  # @stepover",
+     "t": 4386
+    },
+    {
+     "code": "text(\"Partially-observed setting:\")",
+     "t": 4392
+    },
+    {
+     "code": "graph(draw_two_ratings_net(observed={\"R₁\", \"R₂\"}))  # @stepover",
+     "t": 4404
+    },
+    {
+     "code": "training_data = [  # No G!",
+     "t": 4431
+    },
+    {
+     "code": "{\"R1\": 1, \"R2\": 1},",
+     "t": 4409
+    },
+    {
+     "code": "{\"R1\": 2, \"R2\": 2},",
+     "t": 4423
+    },
+    {
+     "code": "graph(draw_data(training_data, TWO_RATINGS_NET, observed={\"R₁\", \"R₂\"}))  # @stepover",
+     "t": 4446
+    },
+    {
+     "code": "text(\"What should we do?\")",
+     "t": 4459
+    },
+    {
+     "code": "text(\"**Maximum likelihood**: maximize the likelihood of the observed data\")",
+     "t": 4473
+    },
+    {
+     "code": "text(\"Here, the data is whatever is observed!\")",
+     "t": 4491
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\max_\\theta \\sum_x \\log P(X = x; \\theta)$\")",
+     "t": 4511
+    },
+    {
+     "code": "text(r\"$= \\displaystyle \\max_\\theta \\sum_{r_1, r_2} \\log P(R_1 = r_1, R_2 = r_2; \\theta)$\")",
+     "t": 4523
+    },
+    {
+     "code": "text(r\"$= \\displaystyle \\max_\\theta \\sum_{r_1, r_2} \\log \\sum_g P(G = g, R_1 = r_1, R_2 = r_2; \\theta)$\")",
+     "t": 4536
+    },
+    {
+     "code": "text(\"The players:\")",
+     "t": 4554
+    },
+    {
+     "code": "text(r\"- Observed variables: $R_1$, $R_2$\")",
+     "t": 4554
+    },
+    {
+     "code": "text(r\"- Unobserved variables: $G$\")",
+     "t": 4560
+    },
+    {
+     "code": "text(r\"- Parameters: $\\theta$\")",
+     "t": 4565
+    },
+    {
+     "code": "text(r\"Need to figure out what both $G$ and $\\theta$ are!\")",
+     "t": 4565
+    },
+    {
+     "code": "text(\"🔁 One algorithm to solve this optimization problem is **Expectation Maximization** (EM) [Dempster+ 1977].\")",
+     "t": 4578
+    },
+    {
+     "code": "text(\"Intuition: It's a chicken🐔 and egg🥚 problem\")",
+     "t": 4589
+    },
+    {
+     "code": "text(r\"- If we know the parameters $\\theta$, we can compute the distribution over the unobserved variables $P(G = g \\mid R_1 = r_1, R_2 = r_2; \\theta)$.\")",
+     "t": 4603
+    },
+    {
+     "code": "text(r\"- If we know the unobserved variables, we can compute the parameters $\\theta$.\")",
+     "t": 4611
+    },
+    {
+     "code": "text(r\"Let's just initialize the parameters $\\theta$ randomly, and then iterate:\")",
+     "t": 4631
+    },
+    {
+     "code": "text(r\"- E-step: compute $P(G = g \\mid R_1 = r_1, R_2 = r_2; \\theta)$ to provide weighted full assignments.\")",
+     "t": 4647
+    },
+    {
+     "code": "text(r\"- M-step: compute $\\theta$ that maximizes the expected log likelihood of the weighted assignments.\")",
+     "t": 4668
+    },
+    {
+     "code": "theta = expectation_maximization(training_data, num_iterations=5)",
+     "t": 4686
+    },
+    {
+     "code": "graph(draw_em_net(theta[\"p_g\"], theta[\"p_r_given_g\"]))  # @stepover",
+     "t": 5083
+    },
+    {
+     "code": "text(\"Intuition: model learns hidden variables to explain the data (clustering)\")",
+     "t": 5090
+    },
+    {
+     "code": "text(\"EM amplifies initial preferences.\")",
+     "t": 5148
+    },
+    {
+     "code": "text(\"Let's try another example:\")",
+     "t": 5165
+    },
+    {
+     "code": "training_data = [  # No G!",
+     "t": 5193,
+     "copy": 1
+    },
+    {
+     "code": "{\"R1\": 1, \"R2\": 1},",
+     "t": 5171,
+     "copy": 1
+    },
+    {
+     "code": "{\"R1\": 1, \"R2\": 1},",
+     "t": 5171,
+     "copy": 2
+    },
+    {
+     "code": "{\"R1\": 1, \"R2\": 1},",
+     "t": 5176,
+     "copy": 3
+    },
+    {
+     "code": "{\"R1\": 1, \"R2\": 1},",
+     "t": 5176,
+     "copy": 4
+    },
+    {
+     "code": "{\"R1\": 2, \"R2\": 2},",
+     "t": 5182,
+     "copy": 1
+    },
+    {
+     "code": "{\"R1\": 2, \"R2\": 2},",
+     "t": 5182,
+     "copy": 2
+    },
+    {
+     "code": "{\"R1\": 1, \"R2\": 2},",
+     "t": 5188
+    },
+    {
+     "code": "{\"R1\": 2, \"R2\": 1},",
+     "t": 5188
+    },
+    {
+     "code": "graph(draw_data(training_data, TWO_RATINGS_NET, observed={\"R₁\", \"R₂\"}))  # @stepover",
+     "t": 5193,
+     "copy": 1
+    },
+    {
+     "code": "theta = expectation_maximization(training_data, num_iterations=10, draw=False)  # @stepover",
+     "t": 5199
+    },
+    {
+     "code": "graph(draw_em_net(theta[\"p_g\"], theta[\"p_r_given_g\"]))  # @stepover",
+     "t": 5199,
+     "copy": 1
+    },
+    {
+     "code": "text(\"The probabilities are a bit smoother to account for more heterogeneous assignments.\")",
+     "t": 5199
+    },
+    {
+     "code": "text(\"Notes about EM:\")",
+     "t": 5222
+    },
+    {
+     "code": "text(\"- Guaranteed to increase the likelihood each iteration and converge to a local maximum\")",
+     "t": 5228
+    },
+    {
+     "code": "text(\"- Not guaranteed to converge to the global maximum\")",
+     "t": 5241
+    },
+    {
+     "code": "text(\"- Need to initialize at a non-uniform distribution to break symmetries\")",
+     "t": 5250
+    },
+    {
+     "code": "text(\"- Can only recover the unobserved variable up to permutation of labels (can switch drama and comedy)\")",
+     "t": 5258
+    },
+    {
+     "code": "def expectation_maximization(training_data, num_iterations: int, draw: bool = True):",
+     "t": 4694
+    },
+    {
+     "code": "p_g = {\"drama\": 0.5, \"comedy\": 0.5}",
+     "t": 4694
+    },
+    {
+     "code": "p_r_given_g = {",
+     "t": 4694
+    },
+    {
+     "code": "\"comedy\": {1: 0.4, 2: 0.6},  # e.g., p(r = 1 | g = comedy) = 0.4",
+     "t": 4694
+    },
+    {
+     "code": "\"drama\": {1: 0.6, 2: 0.4},",
+     "t": 4694
+    },
+    {
+     "code": "if draw:",
+     "t": 4694,
+     "copy": 2
+    },
+    {
+     "code": "graph(draw_em_net(p_g, p_r_given_g))  # @stepover",
+     "t": 4704
+    },
+    {
+     "code": "for iteration in range(num_iterations):  # @inspect iteration",
+     "t": 4704
+    },
+    {
+     "code": "weighted_training_data = []  # Hallucinated training data  @inspect weighted_training_data",
+     "t": 4769
+    },
+    {
+     "code": "for x in training_data:",
+     "t": 4784
+    },
+    {
+     "code": "q = {}  # q(g) = P(G = g | R1 = r1, R2 = r2; θ) @inspect q",
+     "t": 4784
+    },
+    {
+     "code": "for g in p_g:",
+     "t": 4789
+    },
+    {
+     "code": "q[g] = p_g[g] * p_r_given_g[g][x[\"R1\"]] * p_r_given_g[g][x[\"R2\"]]  # @inspect q",
+     "t": 4789
+    },
+    {
+     "code": "q = normalize_dict(q)  # @inspect q @stepover",
+     "t": 4826
+    },
+    {
+     "code": "for g in q:",
+     "t": 4832
+    },
+    {
+     "code": "weighted_training_data.append((x | {\"G\": g}, q[g]))  # @inspect weighted_training_data",
+     "t": 4842
+    },
+    {
+     "code": "counts_g = defaultdict(float)  # @clear q",
+     "t": 4873
+    },
+    {
+     "code": "counts_gr = defaultdict(lambda: defaultdict(float))",
+     "t": 4884,
+     "copy": 1
+    },
+    {
+     "code": "for x, weight in weighted_training_data:",
+     "t": 4888
+    },
+    {
+     "code": "counts_g[x[\"G\"]] += weight",
+     "t": 4919
+    },
+    {
+     "code": "counts_gr[x[\"G\"]][x[\"R1\"]] += weight",
+     "t": 4932
+    },
+    {
+     "code": "counts_gr[x[\"G\"]][x[\"R2\"]] += weight",
+     "t": 4956
+    },
+    {
+     "code": "if draw:",
+     "t": 4994,
+     "copy": 3
+    },
+    {
+     "code": "graph(draw_shared_parameters_net(counts_g, counts_gr, counts=True, x=x))  # @stepover",
+     "t": 5004,
+     "copy": 1
+    },
+    {
+     "code": "p_g = normalize_dict(counts_g)",
+     "t": 5009,
+     "copy": 4
+    },
+    {
+     "code": "p_r_given_g = {}",
+     "t": 5015,
+     "copy": 2
+    },
+    {
+     "code": "for g in counts_gr:",
+     "t": 5027
+    },
+    {
+     "code": "p_r_given_g[g] = normalize_dict(counts_gr[g])",
+     "t": 5043,
+     "copy": 2
+    },
+    {
+     "code": "if draw:",
+     "t": 5051,
+     "copy": 4
+    },
+    {
+     "code": "graph(draw_em_net(p_g, p_r_given_g))  # @stepover",
+     "t": 5055,
+     "copy": 1
+    },
+    {
+     "code": "return {\"p_g\": p_g, \"p_r_given_g\": p_r_given_g}",
+     "t": 5072
+    }
+   ]
+  }
+ ]
+}

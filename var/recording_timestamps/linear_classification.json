@@ -1,0 +1,1898 @@
+{
+ "format": 1,
+ "lecture": "linear_classification",
+ "file": "linear_classification.py",
+ "recordings": [
+  {
+   "term": "Autumn 2026",
+   "date": "2026-09-29",
+   "panopto": {
+    "host": "https://stanford-pilot.hosted.panopto.com",
+    "session": "f76ff11b-f771-4ced-96ff-b4c20169e861"
+   },
+   "notes_commit": "b17f141223b0d34fa1217e55c53959e865c6d1e7",
+   "aligner": "hmm (no descriptions)",
+   "lines": [
+    {
+     "code": "def main():",
+     "t": 0
+    },
+    {
+     "code": "text(\"# Linear classification\")",
+     "t": 48
+    },
+    {
+     "code": "text(\"Last unit: linear regression\")",
+     "t": 139
+    },
+    {
+     "code": "text(\"- Prediction task (regression): [input: vector] → [output: number]\")",
+     "t": 261
+    },
+    {
+     "code": "text(\"- Hypothesis class: linear functions\")",
+     "t": 261
+    },
+    {
+     "code": "text(\"This unit: linear classification\")",
+     "t": 274
+    },
+    {
+     "code": "text(\"- Prediction task: [input: vector] → [output (a.k.a. class, label): one of K discrete choices]\")",
+     "t": 277
+    },
+    {
+     "code": "text(\"- Hypothesis class: (thresholded) linear functions\")",
+     "t": 297
+    },
+    {
+     "code": "text(\"Let's walk through the same steps as for linear regression and see what changes...\")",
+     "t": 310
+    },
+    {
+     "code": "prediction_task()",
+     "t": 318
+    },
+    {
+     "code": "machine_learning_problem()",
+     "t": 624
+    },
+    {
+     "code": "hypothesis_class()              # 1. What predictors are we considering?",
+     "t": 730
+    },
+    {
+     "code": "zero_one_loss_function()        # 2. How good is a predictor?",
+     "t": 1202
+    },
+    {
+     "code": "zero_one_loss_optimization()    # 3. How do we find a good predictor?",
+     "t": 1888
+    },
+    {
+     "code": "logistic_loss_function()        # 2. How good is a predictor?",
+     "t": 2068
+    },
+    {
+     "code": "logistic_loss_optimization()    # 3. How do we find a good predictor?",
+     "t": 3016
+    },
+    {
+     "code": "multiclass_classification()",
+     "t": 3358
+    },
+    {
+     "code": "representing_text()",
+     "t": 4323
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 4969
+    },
+    {
+     "code": "text(\"- Linear classification: linear function → one of $K$ choices\")",
+     "t": 4969
+    },
+    {
+     "code": "text(\"- Zero-one loss: leads to zero gradients almost everywhere\")",
+     "t": 4984
+    },
+    {
+     "code": "text(\"- Logistic loss: classifier outputs probabilities, leads to non-zero gradients\")",
+     "t": 4994
+    },
+    {
+     "code": "text(\"- Multiclass classification: one logit per class, convert to probabilities with softmax\")",
+     "t": 5008
+    },
+    {
+     "code": "text(\"- Representing text as tensors: tokenize + convert tokens to indices (one-hot vectors)\")",
+     "t": 5021
+    },
+    {
+     "code": "def prediction_task():",
+     "t": 318
+    },
+    {
+     "code": "text(\"Example task: image classification\")",
+     "t": 324
+    },
+    {
+     "code": "text(\"- **Input** $x$: an image; e.g.\")",
+     "t": 324
+    },
+    {
+     "code": "image(\"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Felis_catus-cat_on_snow.jpg/1920px-Felis_catus-cat_on_snow.jpg\", width=200)",
+     "t": 331
+    },
+    {
+     "code": "text(\"- **Output** $y$: what kind of object it is (e.g., cat)\")",
+     "t": 331
+    },
+    {
+     "code": "text(\"Example task: sentiment classification\")",
+     "t": 336
+    },
+    {
+     "code": "text(\"- **Input** $x$: a document\")",
+     "t": 338
+    },
+    {
+     "code": "text(\"- **Output** $y$: the sentiment of the document (e.g., positive)\")",
+     "t": 338
+    },
+    {
+     "code": "text(\"What's the type of the **input**?\")",
+     "t": 346
+    },
+    {
+     "code": "text(r\"- Image: $x \\in \\mathbb R^{W \\times H \\times 3}$ is width x height x 3 (RGB) tensor\")",
+     "t": 355
+    },
+    {
+     "code": "text(r\"- Text: $x \\in \\text{Strings}$ is a string (hmm, not a tensor...we'll come back to this later)\")",
+     "t": 370
+    },
+    {
+     "code": "text(\"What's the type of the **output**?\")",
+     "t": 378
+    },
+    {
+     "code": "text(r\"- Binary classification (two choices): usually $y \\in \\\\{-1, +1\\\\}$\")",
+     "t": 378
+    },
+    {
+     "code": "text(r\"- Multiclass classification ($K$ choices): usually $y \\in \\\\{0, 1, \\dots, K-1\\\\}$\")",
+     "t": 395
+    },
+    {
+     "code": "text(\"A **predictor** is a function that takes an input and produces a predicted output.\")",
+     "t": 415
+    },
+    {
+     "code": "text(r\"In math: predictor $f : \\mathcal X \\to \\mathcal Y$ maps an input $x \\in \\mathcal X$ to a predicted output $f(x) \\in \\mathcal Y$\")",
+     "t": 429
+    },
+    {
+     "code": "text(r\"Here's an example predictor for binary classification ($x \\in \\mathbb R^d$, $y \\in \\\\{-1, +1\\\\}$):\")",
+     "t": 437
+    },
+    {
+     "code": "def simple_binary_classifier(x: np.ndarray) -> int:  # @inspect x",
+     "t": 446
+    },
+    {
+     "code": "logit = x[0] - x[1] - 1  # @inspect logit",
+     "t": 455
+    },
+    {
+     "code": "if logit > 0:",
+     "t": 467
+    },
+    {
+     "code": "predicted_y = 1  # Positive label @inspect predicted_y",
+     "t": 500
+    },
+    {
+     "code": "predicted_y = -1  # Negative label @inspect predicted_y",
+     "t": 478
+    },
+    {
+     "code": "return predicted_y",
+     "t": 488
+    },
+    {
+     "code": "text(\"Given an input, call the predictor on it:\")",
+     "t": 450
+    },
+    {
+     "code": "x_a = np.array([1, 2])  # @inspect x_a",
+     "t": 455
+    },
+    {
+     "code": "predicted_y_a = simple_binary_classifier(x_a)  # @inspect predicted_y_a",
+     "t": 455
+    },
+    {
+     "code": "x_b = np.array([2, 0])  #  @inspect x_b",
+     "t": 491
+    },
+    {
+     "code": "predicted_y_b = simple_binary_classifier(x_b)  # @inspect predicted_y_b",
+     "t": 496
+    },
+    {
+     "code": "x_c = np.array([0, 0])  #  @inspect x_c",
+     "t": 505
+    },
+    {
+     "code": "predicted_y_c = simple_binary_classifier(x_c)  # @inspect predicted_y_c @stepover",
+     "t": 510
+    },
+    {
+     "code": "text(\"Predictor returns +1 (positive) or -1 (negative) depending on the sign of the logit.\")",
+     "t": 510
+    },
+    {
+     "code": "text(\"Note: when logit = 0, we break ties arbitrarily (return -1).\")",
+     "t": 524
+    },
+    {
+     "code": "text(\"A predictor divides the input space into two regions:\")",
+     "t": 535
+    },
+    {
+     "code": "text(\"- Positive inputs (logit > 0)\")",
+     "t": 551
+    },
+    {
+     "code": "text(\"- Negative inputs (logit < 0)\")",
+     "t": 551
+    },
+    {
+     "code": "text(\"...separated by the **decision boundary** (logit = 0).\")",
+     "t": 561
+    },
+    {
+     "code": "plot(make_plot(None, \"x0\", \"x1\", lambda x0: x0 - 1, points=[example_to_point(Example(x=x_a, target_y=predicted_y_a)), example_to_point(Example(x=x_b, target_y=predicted_y_b)), example_to_point(Example(x=x_c, target_y=predicted_y_c))], line_color=DECISION_BOUNDARY_COLOR, above_color=\"blue\", below_color=\"red\", arrow=((0, -1), (1, -2)), domain=(-4, 4)))  # @stepover",
+     "t": 564
+    },
+    {
+     "code": "text(\"But how do we get the predictor?\")",
+     "t": 600
+    },
+    {
+     "code": "def machine_learning_problem():",
+     "t": 624
+    },
+    {
+     "code": "text(r\"The **training data** $\\mathcal D$ is a set of examples that demonstrate the task.\")",
+     "t": 628
+    },
+    {
+     "code": "text(r\"Each **example** $(x, y)$ consists of an input $x \\in \\mathbb R^d$ and a target output $y \\in \\\\{-1, +1\\\\}$.\")",
+     "t": 636
+    },
+    {
+     "code": "training_data = get_training_data()  # @inspect training_data @stepover",
+     "t": 644
+    },
+    {
+     "code": "data = [example_to_point(example) for example in training_data]  # @stepover @hide",
+     "t": 648
+    },
+    {
+     "code": "plot(make_plot(\"training data\", \"x0\", \"x1\", f=None, points=data))  # @stepover",
+     "t": 662
+    },
+    {
+     "code": "text(\"A **learning algorithm** takes the training data and produces a predictor.\")",
+     "t": 676
+    },
+    {
+     "code": "text(\"Key questions:\")",
+     "t": 711
+    },
+    {
+     "code": "text(\"1. Which predictors are possible? **hypothesis class**\")",
+     "t": 714
+    },
+    {
+     "code": "text(\"2. How good is a predictor? **loss function**\")",
+     "t": 719
+    },
+    {
+     "code": "text(\"3. How do we compute the best predictor? **optimization algorithm**\")",
+     "t": 723
+    },
+    {
+     "code": "def hypothesis_class():",
+     "t": 730
+    },
+    {
+     "code": "text(\"Which predictors (classifiers) are possible?\")",
+     "t": 734
+    },
+    {
+     "code": "text(\"As before, we will parameterize our predictors.\")",
+     "t": 744
+    },
+    {
+     "code": "text(r\"For linear classifiers, each set of parameters $\\theta = (\\mathbf w, b)$ has:\")",
+     "t": 749
+    },
+    {
+     "code": "text(r\"- a **weight vector** $\\mathbf w \\in \\mathbb R^d$ (`params.weight`), and\")",
+     "t": 757
+    },
+    {
+     "code": "text(r\"- a **bias** $b \\in \\mathbb R$ (`params.bias`).\")",
+     "t": 765
+    },
+    {
+     "code": "params = Parameters(weight=np.array([1, -1]), bias=-1)",
+     "t": 774
+    },
+    {
+     "code": "text(r\"Suppose we have an input $x \\in \\mathbb R^d$.\")",
+     "t": 774
+    },
+    {
+     "code": "x = np.array([1, 1])  #  @inspect x",
+     "t": 792
+    },
+    {
+     "code": "text(r\"We make a prediction by first computing the **logit**: $\\mathbf w \\cdot \\mathbf x + b$\")",
+     "t": 792
+    },
+    {
+     "code": "text(\"Then the classifier is defined by the sign of the logit:\")",
+     "t": 797
+    },
+    {
+     "code": "text(r\"**Linear classifier**: $f_{\\mathbf w, b}(\\mathbf x) = \\text{sign}(\\mathbf w \\cdot \\mathbf x + b) = \\begin{cases} +1 & \\text{if } \\mathbf w \\cdot \\mathbf x + b > 0 \\\\\\\\ -1 & \\text{if } \\mathbf w \\cdot \\mathbf x + b \\le 0 \\end{cases}$\")",
+     "t": 803
+    },
+    {
+     "code": "predicted_y = binary_classifier(params, x)  # @inspect predicted_y",
+     "t": 838
+    },
+    {
+     "code": "plot(make_plot(\"binary classifier\", \"x0\", \"x1\", lambda x0: x0 - 1, points=[example_to_point(Example(x=x, target_y=predicted_y))], line_color=DECISION_BOUNDARY_COLOR, above_color=\"blue\", below_color=\"red\", arrow=((0, params.bias), (params.weight[0], params.weight[1] + params.bias)), domain=(-4, 4)))  # @stepover",
+     "t": 904
+    },
+    {
+     "code": "text(\"Here's another predictor:\")  # @clear params x predicted_y",
+     "t": 963
+    },
+    {
+     "code": "params = Parameters(weight=np.array([-2, 1]), bias=0)",
+     "t": 985
+    },
+    {
+     "code": "x = np.array([1, 1])  #  @inspect x",
+     "t": 994,
+     "copy": 1
+    },
+    {
+     "code": "predicted_y = binary_classifier(params, x)  # @inspect predicted_y",
+     "t": 1002,
+     "copy": 1
+    },
+    {
+     "code": "plot(make_plot(\"binary classifier\", \"x0\", \"x1\", lambda x0: -(params.weight[0] * x0 + params.bias) / params.weight[1], points=[example_to_point(Example(x=x, target_y=predicted_y))], line_color=DECISION_BOUNDARY_COLOR, above_color=\"red\" if params.weight[1] > 0 else \"blue\", below_color=\"blue\" if params.weight[1] > 0 else \"red\", arrow=((0, -params.bias / params.weight[1]), (params.weight[0], params.weight[1] - params.bias / params.weight[1])), domain=(-4, 4)))  # @stepover",
+     "t": 1052
+    },
+    {
+     "code": "text(r\"The **hypothesis class** $\\mathcal F = \\\\{ f_\\theta \\\\}$ is the set of all predictors you can get by choosing parameters.\")",
+     "t": 1118
+    },
+    {
+     "code": "text(r\"For linear classification: $\\mathcal F = \\\\{f_{\\mathbf w, b} : \\mathbf w \\in \\mathbb R^d, b \\in \\mathbb R\\\\}$\")",
+     "t": 1139
+    },
+    {
+     "code": "text(r\"**Decision boundary** of $f_{\\mathbf w, b}$ is the points that are infinitessimally close to more than one label.\")",
+     "t": 1139
+    },
+    {
+     "code": "text(r\"For linear classification, decision boundary of $f_{\\mathbf w, b}$ is $\\\\{\\mathbf x : \\mathbf w \\cdot \\mathbf x + b = 0\\\\}$.\")",
+     "t": 1155
+    },
+    {
+     "code": "text(\"This is a \\\"straight cut\\\" but the boundary could be curved or disconnected in general.\")",
+     "t": 1174
+    },
+    {
+     "code": "def binary_classifier(params: Parameters, x: np.ndarray) -> float:  # @inspect params x",
+     "t": 843
+    },
+    {
+     "code": "logit = params.weight @ x + params.bias  # @inspect logit",
+     "t": 846
+    },
+    {
+     "code": "if logit > 0:",
+     "t": 871,
+     "copy": 1
+    },
+    {
+     "code": "predicted_y = 1  # @inspect predicted_y",
+     "t": 1567
+    },
+    {
+     "code": "predicted_y = -1  # @inspect predicted_y",
+     "t": 887
+    },
+    {
+     "code": "return predicted_y",
+     "t": 893,
+     "copy": 1
+    },
+    {
+     "code": "def zero_one_loss_function():",
+     "t": 1213
+    },
+    {
+     "code": "text(\"The next design decision is how to judge each of the infinitely many possible predictors.\")",
+     "t": 1213
+    },
+    {
+     "code": "text(r\"Let's consider a predictor $f_\\theta$:\")",
+     "t": 1213
+    },
+    {
+     "code": "params = Parameters(weight=np.array([1, 1]), bias=-1)  # @inspect params",
+     "t": 1218
+    },
+    {
+     "code": "text(r\"Recall the training data $\\mathcal D$:\")",
+     "t": 1218
+    },
+    {
+     "code": "training_data = get_training_data()  # @inspect training_data @stepover",
+     "t": 1229,
+     "copy": 1
+    },
+    {
+     "code": "points = [example_to_point(example) for example in training_data]  # @stepover @hide",
+     "t": 1236
+    },
+    {
+     "code": "plot(make_plot(None, \"x0\", \"x1\", lambda x0: -(params.weight[0] * x0 + params.bias) / params.weight[1], points=points, line_color=DECISION_BOUNDARY_COLOR, above_color=\"red\", below_color=\"blue\", arrow=((0, -params.bias / params.weight[1]), (params.weight[0], params.weight[1] - params.bias / params.weight[1])), domain=(-4, 4)))  # @stepover",
+     "t": 1259
+    },
+    {
+     "code": "text(r\"How well does `params` ($\\theta$) fit `training_data` ($\\mathcal D$)?\")",
+     "t": 1279
+    },
+    {
+     "code": "text(\"We define a loss function that measures how unhappy we are with `params` on a single example.\")",
+     "t": 1299
+    },
+    {
+     "code": "text(\"Recall that for regression, we used the squared loss.\")",
+     "t": 1321
+    },
+    {
+     "code": "text(\"Intuition: how far away the prediction is from the target.\")",
+     "t": 1321
+    },
+    {
+     "code": "text(r\"In math: $\\text{Loss}(\\mathbf x, y, \\theta) = (\\mathbf w \\cdot \\mathbf x + b - y)^2$\")",
+     "t": 1329
+    },
+    {
+     "code": "ex = training_data[0]  # @inspect ex",
+     "t": 1329
+    },
+    {
+     "code": "loss = squared_loss(ex, params)  # @inspect loss",
+     "t": 1329
+    },
+    {
+     "code": "plot(make_plot(\"squared loss\", \"residual\", \"loss\", lambda residual: residual ** 2))  # @stepover",
+     "t": 1394
+    },
+    {
+     "code": "text(\"This loss is consistent (in the sense that it is 0 when predicted = target).\")",
+     "t": 1429
+    },
+    {
+     "code": "text(\"But we're classifying, so we don't need precise values like in regression...\")",
+     "t": 1463
+    },
+    {
+     "code": "text(\"For binary classification, we use the **zero-one loss**.\")  # @clear loss",
+     "t": 1481
+    },
+    {
+     "code": "text(\"Intuition: whether the prediction has the same sign as the target.\")",
+     "t": 1506
+    },
+    {
+     "code": "text(r\"In math: $\\text{Loss}\\_{0\\text{-}1}(\\mathbf x, y, \\theta) = \\mathbf 1[f\\_\\theta(\\mathbf x) \\neq y]$\")",
+     "t": 1546
+    },
+    {
+     "code": "loss = zero_one_loss(Example(x=np.array([1, 2]), target_y=1), params)  # @inspect loss",
+     "t": 1546
+    },
+    {
+     "code": "loss = zero_one_loss(Example(x=np.array([2, 0]), target_y=-1), params)  # @inspect loss",
+     "t": 1581
+    },
+    {
+     "code": "text(\"We can rewrite the zero-one loss in terms of the **margin**.\")",
+     "t": 1587
+    },
+    {
+     "code": "text(r\"**Margin**: $y (\\mathbf w \\cdot \\mathbf x + b)$ (positive iff the prediction is correct)\")",
+     "t": 1591
+    },
+    {
+     "code": "text(r\"In math: $\\text{Loss}_{0\\text{-}1}(\\mathbf x, y, \\theta) = \\mathbf 1[y (\\mathbf w \\cdot \\mathbf x + b) \\le 0]$\")",
+     "t": 1620
+    },
+    {
+     "code": "loss = zero_one_loss_inline(Example(x=np.array([1, 2]), target_y=1), params)  # @inspect loss",
+     "t": 1620
+    },
+    {
+     "code": "text(\"Examples:\")",
+     "t": 1636
+    },
+    {
+     "code": "text(\"• target_y = +1, logit =  100 ⇒ margin =  100 (correct, high confidence)\", verbatim=True)",
+     "t": 1644
+    },
+    {
+     "code": "text(\"• target_y = +1, logit =    1 ⇒ margin =    1 (correct, low confidence)\", verbatim=True)",
+     "t": 1685
+    },
+    {
+     "code": "text(\"• target_y = -1, logit =  100 ⇒ margin = -100 (incorrect, high confidence)\", verbatim=True)",
+     "t": 1738
+    },
+    {
+     "code": "text(\"• target_y = -1, logit = -100 ⇒ margin =  100 (correct, high confidence)\", verbatim=True)",
+     "t": 1760
+    },
+    {
+     "code": "plot(make_plot(\"zero-one loss\", \"margin\", \"loss\", lambda margin: int(margin <= 0), num_points=1001))  # @stepover",
+     "t": 1771
+    },
+    {
+     "code": "text(\"The training loss is the average of the per-example losses over the training data.\")  # @clear loss",
+     "t": 1812
+    },
+    {
+     "code": "text(r\"In math: $\\displaystyle \\text{TrainLoss}(\\theta) = \\frac{1}{|\\mathcal D|} \\sum_{(\\mathbf x, y) \\in \\mathcal D} \\text{Loss}(\\mathbf x, y, \\theta)$\")",
+     "t": 1840
+    },
+    {
+     "code": "train_loss = train_zero_one_loss(params, training_data)  # @inspect params training_data train_loss",
+     "t": 1840
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 1849,
+     "copy": 1
+    },
+    {
+     "code": "text(\"- Logit: the raw score from the linear model (sign is prediction, magnitude is confidence)\")",
+     "t": 1849
+    },
+    {
+     "code": "text(\"- Margin (logit * target): sign is whether the prediction is correct or not\")",
+     "t": 1857
+    },
+    {
+     "code": "text(\"- Zero-one loss: 1 if wrong, 0 if right\")",
+     "t": 1878
+    },
+    {
+     "code": "text(\"- Train loss: average over training examples (error rate)\")",
+     "t": 1878
+    },
+    {
+     "code": "def squared_loss(example: Example, params: Parameters) -> float:  # @inspect example params",
+     "t": 1329
+    },
+    {
+     "code": "predicted_y = example.x @ params.weight + params.bias  # @inspect predicted_y",
+     "t": 1346
+    },
+    {
+     "code": "residual = predicted_y - example.target_y  # @inspect residual",
+     "t": 1350
+    },
+    {
+     "code": "loss = residual ** 2  # @inspect loss",
+     "t": 1364
+    },
+    {
+     "code": "return loss",
+     "t": 1382
+    },
+    {
+     "code": "def zero_one_loss(example: Example, params: Parameters) -> float:  # @inspect example params",
+     "t": 1550
+    },
+    {
+     "code": "predicted_y = binary_classifier(params, example.x)  # @inspect predicted_y",
+     "t": 1556
+    },
+    {
+     "code": "loss = int(predicted_y != example.target_y)  # Whether the prediction was wrong @inspect loss",
+     "t": 1570
+    },
+    {
+     "code": "return loss",
+     "t": 1581,
+     "copy": 1
+    },
+    {
+     "code": "def zero_one_loss_inline(example: Example, params: Parameters) -> float:  # @inspect example params",
+     "t": 1620
+    },
+    {
+     "code": "logit = example.x @ params.weight + params.bias  # @inspect logit",
+     "t": 1626
+    },
+    {
+     "code": "margin = logit * example.target_y  # @inspect margin",
+     "t": 1626
+    },
+    {
+     "code": "loss = int(margin <= 0)  # Whether the prediction was wrong @inspect loss",
+     "t": 1630
+    },
+    {
+     "code": "return loss",
+     "t": 1636,
+     "copy": 2
+    },
+    {
+     "code": "def train_zero_one_loss(params: Parameters, training_data: list[Example]) -> float:  # @inspect params training_data",
+     "t": 1840
+    },
+    {
+     "code": "losses = [zero_one_loss_inline(example, params) for example in training_data]  # @inspect losses @stepover",
+     "t": 1840
+    },
+    {
+     "code": "train_loss = np.mean(losses)  # @inspect train_loss",
+     "t": 1844
+    },
+    {
+     "code": "return train_loss",
+     "t": 1844
+    },
+    {
+     "code": "def zero_one_loss_optimization():",
+     "t": 1899
+    },
+    {
+     "code": "text(r\"Recall that for every set of parameters `params` ($\\theta$), we can compute the training loss `train_loss` ($\\text{TrainLoss}(\\theta)$).\")",
+     "t": 1899
+    },
+    {
+     "code": "text(\"Recall in linear regression we optimized the parameters using gradient descent.\")",
+     "t": 1909
+    },
+    {
+     "code": "text(\"So let's do the same thing here.\")",
+     "t": 1915
+    },
+    {
+     "code": "params = Parameters(weight=np.array([1, 1]), bias=-1)  # @inspect params",
+     "t": 1920,
+     "copy": 1
+    },
+    {
+     "code": "training_data = get_training_data()  # @inspect training_data @stepover",
+     "t": 1920,
+     "copy": 2
+    },
+    {
+     "code": "train_loss = train_zero_one_loss(params, training_data)  # @inspect train_loss",
+     "t": 1925
+    },
+    {
+     "code": "text(\"We want to find the parameters that yield the lowest training loss.\")",
+     "t": 1931
+    },
+    {
+     "code": "text(\"This is an optimization problem.\")",
+     "t": 1935
+    },
+    {
+     "code": "text(\"Let's take the gradient of the training loss.\")",
+     "t": 1935
+    },
+    {
+     "code": "grad = gradient_zero_one_loss(training_data[0], params)  # @inspect grad",
+     "t": 1940
+    },
+    {
+     "code": "text(\"We have a problem: the gradient is zero almost everywhere!\")",
+     "t": 1966
+    },
+    {
+     "code": "text(r\"In math: $\\nabla_{\\mathbf w} \\text{TrainLoss}_{0\\text{-}1}(\\theta) = \\mathbf 0$ (except where margin = 0, where it is undefined)\")",
+     "t": 2017
+    },
+    {
+     "code": "plot(make_plot(\"zero-one loss\", \"margin\", \"loss\", lambda margin: int(margin <= 0), num_points=1001))  # @stepover",
+     "t": 2023,
+     "copy": 1
+    },
+    {
+     "code": "text(\"So gradient descent won't update the parameters at all! 🫠\")",
+     "t": 2023
+    },
+    {
+     "code": "text(\"Intuition: if an example is wrong, moving the parameters a tiny bit won't make it right, so give up.\")",
+     "t": 2045
+    },
+    {
+     "code": "text(\"So what do we do?\")",
+     "t": 2068
+    },
+    {
+     "code": "def gradient_zero_one_loss(example: Example, params: Parameters) -> Parameters:  # @inspect example params",
+     "t": 1940
+    },
+    {
+     "code": "logit = example.x @ params.weight + params.bias  # @inspect logit",
+     "t": 1946,
+     "copy": 1
+    },
+    {
+     "code": "margin = logit * example.target_y  # @inspect margin",
+     "t": 1946,
+     "copy": 1
+    },
+    {
+     "code": "return Parameters(weight=np.zeros_like(params.weight), bias=0)",
+     "t": 1963
+    },
+    {
+     "code": "def logistic_function():",
+     "t": 2206
+    },
+    {
+     "code": "text(\"A logit is a number between -∞ and +∞.\")",
+     "t": 2206
+    },
+    {
+     "code": "text(\"We want to convert a logit $z$ into a probability $p$ (must be between 0 and 1).\")",
+     "t": 2214
+    },
+    {
+     "code": "text(\"There are many functions that do this, but the **logistic function** is a standard choice.\")",
+     "t": 2224
+    },
+    {
+     "code": "text(r\"In math: $\\sigma(z) = \\frac{1}{1 + e^{-z}}$\")",
+     "t": 2234
+    },
+    {
+     "code": "plot(make_plot(\"logistic function\", \"logit\", \"prob\", logistic, xrange=(-10, 10)))  # @stepover",
+     "t": 2245
+    },
+    {
+     "code": "logit = 0  # @inspect logit",
+     "t": 2250
+    },
+    {
+     "code": "prob = logistic(logit)  # @inspect prob",
+     "t": 2250
+    },
+    {
+     "code": "logit = 1  # @inspect logit",
+     "t": 2268
+    },
+    {
+     "code": "prob = logistic(logit)  # @inspect prob @stepover",
+     "t": 2271
+    },
+    {
+     "code": "logit = 8  # @inspect logit",
+     "t": 2271
+    },
+    {
+     "code": "prob = logistic(logit)  # @inspect prob @stepover",
+     "t": 2277,
+     "copy": 1
+    },
+    {
+     "code": "logit = -1  # @inspect logit",
+     "t": 2277
+    },
+    {
+     "code": "prob = logistic(logit)  # @inspect prob @stepover",
+     "t": 2283,
+     "copy": 2
+    },
+    {
+     "code": "logit = -8  # @inspect logit",
+     "t": 2290
+    },
+    {
+     "code": "prob = logistic(logit)  # @inspect prob @stepover",
+     "t": 2290,
+     "copy": 3
+    },
+    {
+     "code": "text(\"Another interpretation: log odds\") # @clear logit prob",
+     "t": 2296
+    },
+    {
+     "code": "text(\"Map from probability to logit:\")",
+     "t": 2305
+    },
+    {
+     "code": "prob = 0.2  # @inspect prob",
+     "t": 2323
+    },
+    {
+     "code": "odds = prob / (1 - prob)  # @inspect odds",
+     "t": 2323
+    },
+    {
+     "code": "logit = np.log(odds)  # @inspect logit",
+     "t": 2331
+    },
+    {
+     "code": "text(\"Roundtrip:\")",
+     "t": 2344
+    },
+    {
+     "code": "check_prob = logistic(logit)  # @inspect prob2 @stepover",
+     "t": 2348
+    },
+    {
+     "code": "assert np.allclose(prob, check_prob)  # @clear prob odds logit prob2",
+     "t": 2355
+    },
+    {
+     "code": "text(r\"In math: if $p = \\sigma(z) = \\frac{1}{1 + e^{-z}}$, then $z = \\log \\frac{p}{1 - p}$\")",
+     "t": 2369
+    },
+    {
+     "code": "text(\"Properties:\")",
+     "t": 2389
+    },
+    {
+     "code": "text(\"- As logit → -∞, prob → 0\")",
+     "t": 2393
+    },
+    {
+     "code": "text(\"- As logit → +∞, prob → 1\")",
+     "t": 2393
+    },
+    {
+     "code": "text(\"- As logit → 0, prob → 0.5\")",
+     "t": 2397
+    },
+    {
+     "code": "text(r\"- Symmetry: $\\sigma(z) + \\sigma(-z) = 1$\")",
+     "t": 2397
+    },
+    {
+     "code": "prob_pos = logistic(logit=3)  # @inspect prob1 @stepover",
+     "t": 2405
+    },
+    {
+     "code": "prob_neg = logistic(logit=-3)  # @inspect prob2 @stepover",
+     "t": 2413
+    },
+    {
+     "code": "assert np.allclose(prob_pos + prob_neg, 1)",
+     "t": 2413
+    },
+    {
+     "code": "text(\"The derivative of the logistic function is simple and elegant.\")",
+     "t": 2420
+    },
+    {
+     "code": "grad_prob = gradient_logistic(logit=3)  # @inspect grad_prob",
+     "t": 2432
+    },
+    {
+     "code": "text(r\"In math: $\\sigma'(z) = \\sigma(z) (1 - \\sigma(z))$\")",
+     "t": 2477
+    },
+    {
+     "code": "text(r\"As $|z| \\to \\infty$, we have $\\sigma'(z) \\to 0$\")",
+     "t": 2486
+    },
+    {
+     "code": "plot(make_plot(\"derivative of logistic function\", \"logit\", \"grad_prob\", gradient_logistic, xrange=(-10, 10), num_points=1001)) # @stepover",
+     "t": 2511
+    },
+    {
+     "code": "def logistic(logit: float) -> float:  # @inspect logit",
+     "t": 2250
+    },
+    {
+     "code": "prob = 1 / (1 + np.exp(-logit))  # @inspect prob",
+     "t": 2259
+    },
+    {
+     "code": "return prob",
+     "t": 2268
+    },
+    {
+     "code": "def gradient_logistic(logit: float) -> float:",
+     "t": 2443
+    },
+    {
+     "code": "prob = logistic(logit)  # @inspect prob @stepover",
+     "t": 2455,
+     "copy": 4
+    },
+    {
+     "code": "grad = prob * (1 - prob)  # @inspect grad",
+     "t": 2459
+    },
+    {
+     "code": "return grad",
+     "t": 2473
+    },
+    {
+     "code": "def logistic_loss_function():",
+     "t": 2076
+    },
+    {
+     "code": "text(\"To solve the zero gradient problem, we have to rethink the loss function\")",
+     "t": 2094
+    },
+    {
+     "code": "text(\"...and actually, even what our classifier outputs.\")",
+     "t": 2106
+    },
+    {
+     "code": "text(\"Let's take a set of parameters and an example.\")",
+     "t": 2117
+    },
+    {
+     "code": "params = Parameters(weight=np.array([1, 1]), bias=-1)  # @inspect params",
+     "t": 2122,
+     "copy": 2
+    },
+    {
+     "code": "example = Example(x=np.array([1, 2]), target_y=-1)  # @inspect example",
+     "t": 2122
+    },
+    {
+     "code": "text(\"So far, our predictor turns a logit into a single prediction\")",
+     "t": 2122
+    },
+    {
+     "code": "predicted_y = binary_classifier(params, example.x)  # @inspect predicted_y @stepover",
+     "t": 2142
+    },
+    {
+     "code": "text(\"Thresholding is a very discrete operation...\")",
+     "t": 2146
+    },
+    {
+     "code": "text(\"Instead, let us make things continuous by having a classifier output\")",
+     "t": 2152
+    },
+    {
+     "code": "text(\"...a probability distribution (continuous) over labels.\")",
+     "t": 2171
+    },
+    {
+     "code": "text(r\"$[1, 2] \\mapsto \\\\{ +1: 0.7, -1: 0.3 \\\\}$\")",
+     "t": 2179
+    },
+    {
+     "code": "text(\"The key to doing this will be the **logistic** function.\")",
+     "t": 2184
+    },
+    {
+     "code": "text(\"The logistic function was used in statistics in **logistic regression** [Berkson, 1944].\")",
+     "t": 2189
+    },
+    {
+     "code": "logistic_function()",
+     "t": 2199
+    },
+    {
+     "code": "text(\"Now we can compute the probability of y = 1 or -1 given x:\")",
+     "t": 2511
+    },
+    {
+     "code": "logit = example.x @ params.weight + params.bias  # @inspect logit",
+     "t": 2527,
+     "copy": 2
+    },
+    {
+     "code": "prob_pos = logistic(logit)  # p(y=1|x) @inspect prob_pos @stepover",
+     "t": 2527
+    },
+    {
+     "code": "prob_neg = logistic(-logit)  # p(y=-1|x) @inspect prob_neg @stepover",
+     "t": 2537
+    },
+    {
+     "code": "text(\"In math:\")",
+     "t": 2551
+    },
+    {
+     "code": "text(r\"- $p(y = +1 \\mid \\mathbf x) = \\sigma(\\mathbf w \\cdot \\mathbf x + b)$\")",
+     "t": 2557
+    },
+    {
+     "code": "text(r\"- $p(y = -1 \\mid \\mathbf x) = \\sigma(-(\\mathbf w \\cdot \\mathbf x + b))$\")",
+     "t": 2557
+    },
+    {
+     "code": "text(\"We can express both cases succinctly in terms of the margin:\")",
+     "t": 2557
+    },
+    {
+     "code": "margin = logit * example.target_y  # @inspect margin",
+     "t": 2566,
+     "copy": 2
+    },
+    {
+     "code": "prob_target = logistic(margin)  # p(y=target_y|x) @inspect prob_target @stepover",
+     "t": 2570
+    },
+    {
+     "code": "text(r\"In math: $p(y \\mid \\mathbf x) = \\sigma(y (\\mathbf w \\cdot \\mathbf x + b))$\")",
+     "t": 2592
+    },
+    {
+     "code": "text(\"**Maximum likelihood** principle: maximize the log probability of the training targets\")",
+     "t": 2618
+    },
+    {
+     "code": "text(r\"If we have multiple examples, we'd multiply the probabilities: $p(y_1 \\mid \\mathbf x_1) \\cdot p(y_2 \\mid \\mathbf x_2)$\")",
+     "t": 2653
+    },
+    {
+     "code": "text(r\"Equivalent to summing the log probabilities: $\\log p(y_1 \\mid \\mathbf x_1) + \\log p(y_2 \\mid \\mathbf x_2)$\")",
+     "t": 2663
+    },
+    {
+     "code": "text(r\"For the full dataset:\")",
+     "t": 2668
+    },
+    {
+     "code": "text(\"- Maximize $\\displaystyle \\prod_{(\\mathbf x, y) \\in \\mathcal D} p(y \\mid \\mathbf x)$\")",
+     "t": 2672
+    },
+    {
+     "code": "text(\"- Equivalently: maximize $\\displaystyle \\sum_{(\\mathbf x, y) \\in \\mathcal D} \\log p(y \\mid \\mathbf x)$\")",
+     "t": 2683
+    },
+    {
+     "code": "log_prob_target = np.log(prob_target)  # @inspect log_prob_target",
+     "t": 2766
+    },
+    {
+     "code": "text(\"To turn this into a loss, just negate it (maximize likelihood = minimize loss)\")",
+     "t": 2839
+    },
+    {
+     "code": "loss = -log_prob_target  # @inspect loss",
+     "t": 2853
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\text{Loss}(\\mathbf x, y, \\theta) = -\\log \\sigma(y (\\mathbf w \\cdot \\mathbf x + b))$\")",
+     "t": 2853
+    },
+    {
+     "code": "text(\"Let's package it up into a function:\")  # @clear logit prob_pos prob_neg prob_target log_prob_target loss",
+     "t": 2859
+    },
+    {
+     "code": "loss = logistic_loss(example, params)  # @inspect loss",
+     "t": 2859
+    },
+    {
+     "code": "text(\"Recall the zero-one loss, which has a sharp cliff at 0.\")",
+     "t": 2914
+    },
+    {
+     "code": "plot(make_plot(\"zero-one loss\", \"margin\", \"loss\", lambda margin: int(margin <= 0), num_points=1001))  # @stepover",
+     "t": 2922,
+     "copy": 2
+    },
+    {
+     "code": "text(\"The logistic loss is smooth, and goes to 0 as the margin grows.\")",
+     "t": 2922
+    },
+    {
+     "code": "plot(make_plot(\"logistic loss\", \"margin\", \"loss\", lambda margin: -np.log(logistic(margin))))  # @stepover",
+     "t": 2951
+    },
+    {
+     "code": "text(\"As before, the training loss is the average of the per-example losses.\")",
+     "t": 2967
+    },
+    {
+     "code": "training_data = get_training_data()  # @inspect training_data @clear example params loss @stepover",
+     "t": 2971
+    },
+    {
+     "code": "train_loss = train_logistic_loss(params, training_data)  # @inspect train_loss",
+     "t": 2977
+    },
+    {
+     "code": "def logistic_loss(example: Example, params: Parameters) -> float:  # @inspect example params",
+     "t": 2859
+    },
+    {
+     "code": "logit = example.x @ params.weight + params.bias  # @inspect logit",
+     "t": 2867,
+     "copy": 3
+    },
+    {
+     "code": "margin = logit * example.target_y  # @inspect margin",
+     "t": 2867,
+     "copy": 3
+    },
+    {
+     "code": "prob_target = logistic(margin)  # @inspect prob_target @stepover",
+     "t": 2867
+    },
+    {
+     "code": "loss = -np.log(prob_target)  # @inspect loss",
+     "t": 2876
+    },
+    {
+     "code": "return loss",
+     "t": 2914,
+     "copy": 3
+    },
+    {
+     "code": "def train_logistic_loss(params: Parameters, training_data: list[Example]) -> float:  # @inspect params training_data",
+     "t": 2987
+    },
+    {
+     "code": "losses = [logistic_loss(example, params) for example in training_data]  # @inspect losses @stepover",
+     "t": 2998
+    },
+    {
+     "code": "train_loss = np.mean(losses)  # @inspect train_loss",
+     "t": 3005,
+     "copy": 1
+    },
+    {
+     "code": "return train_loss",
+     "t": 3011,
+     "copy": 1
+    },
+    {
+     "code": "def logistic_loss_optimization():",
+     "t": 3027
+    },
+    {
+     "code": "text(\"Now we are ready to optimize the logistic loss.\")",
+     "t": 3027
+    },
+    {
+     "code": "text(\"Let's compute the gradient of the loss for one example:\")",
+     "t": 3071
+    },
+    {
+     "code": "params = Parameters(weight=np.array([1, 1]), bias=-1)  # @inspect params",
+     "t": 3085,
+     "copy": 3
+    },
+    {
+     "code": "example = Example(x=np.array([1, 2]), target_y=-1)  # @inspect example",
+     "t": 3085,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"- $\\frac{\\partial}{\\partial \\mathbf w} \\text{Loss}(\\mathbf x, y, \\theta) = -\\sigma(-y (\\mathbf w \\cdot \\mathbf x + b)) \\cdot y \\mathbf x$\")",
+     "t": 3089
+    },
+    {
+     "code": "text(r\"- $\\frac{\\partial}{\\partial b} \\text{Loss}(\\mathbf x, y, \\theta) = -\\sigma(-y (\\mathbf w \\cdot \\mathbf x + b)) \\cdot y$\")",
+     "t": 3090
+    },
+    {
+     "code": "grad = gradient_logistic_loss(example, params)  # @inspect grad",
+     "t": 3100
+    },
+    {
+     "code": "text(\"Now the gradient of the training loss is the average of the gradients of the examples.\")",
+     "t": 3157
+    },
+    {
+     "code": "training_data = get_training_data()  # @inspect training_data @clear example grad @stepover",
+     "t": 3172
+    },
+    {
+     "code": "grad = gradient_train_logistic_loss(params, training_data)  # @inspect grad",
+     "t": 3172
+    },
+    {
+     "code": "text(\"Now we can do gradient descent.\")",
+     "t": 3172
+    },
+    {
+     "code": "gradient_descent()",
+     "t": 3172
+    },
+    {
+     "code": "def gradient_logistic_loss(example: Example, params: Parameters) -> Parameters:  # @inspect example params",
+     "t": 3100
+    },
+    {
+     "code": "logit = example.x @ params.weight + params.bias  # @inspect logit",
+     "t": 3107,
+     "copy": 4
+    },
+    {
+     "code": "margin = logit * example.target_y  # @inspect margin",
+     "t": 3114,
+     "copy": 4
+    },
+    {
+     "code": "loss = -np.log(logistic(margin))  # @inspect loss @stepover",
+     "t": 3120
+    },
+    {
+     "code": "grad_margin = -logistic(-margin)  # d loss / d margin @inspect grad_margin @stepover",
+     "t": 3120
+    },
+    {
+     "code": "grad_weight = example.target_y * example.x * grad_margin  # @inspect grad_weight",
+     "t": 3135
+    },
+    {
+     "code": "grad_bias = example.target_y * grad_margin  # @inspect grad_bias",
+     "t": 3141
+    },
+    {
+     "code": "return Parameters(weight=grad_weight, bias=grad_bias)",
+     "t": 3149
+    },
+    {
+     "code": "def gradient_train_logistic_loss(params: Parameters, training_data: list[Example]) -> Parameters:  # @inspect params training_data",
+     "t": 3172
+    },
+    {
+     "code": "grads = [gradient_logistic_loss(example, params) for example in training_data]  # @inspect grads @stepover",
+     "t": 3172
+    },
+    {
+     "code": "mean_weight = np.mean([grad.weight for grad in grads], axis=0)  # @inspect mean_weight",
+     "t": 3172
+    },
+    {
+     "code": "mean_bias = np.mean([grad.bias for grad in grads])  # @inspect mean_bias",
+     "t": 3172
+    },
+    {
+     "code": "return Parameters(weight=mean_weight, bias=mean_bias)",
+     "t": 3172
+    },
+    {
+     "code": "def gradient_descent():",
+     "t": 3172
+    },
+    {
+     "code": "text(r\"Goal: minimize $\\text{TrainLoss(\\theta)$\")",
+     "t": 3181
+    },
+    {
+     "code": "text(r\"Let $\\eta$ be the learning rate.\")",
+     "t": 3186
+    },
+    {
+     "code": "text(r\"Repeatedly update the parameters $\\theta$ in the direction of the negative gradient:\")",
+     "t": 3191
+    },
+    {
+     "code": "text(r\"- $\\displaystyle \\mathbf \\theta \\leftarrow \\mathbf \\theta - \\eta \\nabla \\text{TrainLoss}(\\theta)$\")",
+     "t": 3196
+    },
+    {
+     "code": "training_data = get_training_data()  # @stepover",
+     "t": 3203
+    },
+    {
+     "code": "params = Parameters(weight=np.array([0, 0]), bias=0)  # @inspect params",
+     "t": 3207
+    },
+    {
+     "code": "learning_rate = 1",
+     "t": 3207
+    },
+    {
+     "code": "losses = []",
+     "t": 3216
+    },
+    {
+     "code": "for step in range(20):  # @inspect step",
+     "t": 3216
+    },
+    {
+     "code": "train_loss = train_logistic_loss(params, training_data)  # @inspect train_loss @stepover",
+     "t": 3219
+    },
+    {
+     "code": "grad = gradient_train_logistic_loss(params, training_data)  # @inspect grad @stepover",
+     "t": 3227
+    },
+    {
+     "code": "params = Parameters(  # @inspect params",
+     "t": 3227
+    },
+    {
+     "code": "weight=params.weight - learning_rate * grad.weight,",
+     "t": 3239
+    },
+    {
+     "code": "bias=params.bias - learning_rate * grad.bias,",
+     "t": 3246
+    },
+    {
+     "code": "losses.append(train_loss)",
+     "t": 3246
+    },
+    {
+     "code": "text(\"Learning curve:\")",
+     "t": 3251
+    },
+    {
+     "code": "plot(Chart(Data(values=[{\"step\": i, \"loss\": loss} for i, loss in enumerate(losses)])).mark_line().encode(x=\"step:Q\", y=\"loss:Q\").to_dict())",
+     "t": 3256
+    },
+    {
+     "code": "text(\"Plot the decision boundary:\")",
+     "t": 3260
+    },
+    {
+     "code": "points = [example_to_point(example) for example in training_data]  # @stepover @hide",
+     "t": 3271,
+     "copy": 1
+    },
+    {
+     "code": "plot(make_plot(\"decision boundary\", \"x0\", \"x1\", lambda x0: -(params.weight[0] * x0 + params.bias) / params.weight[1], points=points, line_color=DECISION_BOUNDARY_COLOR, above_color=\"red\" if params.weight[1] > 0 else \"blue\", below_color=\"blue\" if params.weight[1] > 0 else \"red\", arrow=((0, -params.bias / params.weight[1]), (params.weight[0], params.weight[1] - params.bias / params.weight[1])), domain=(-4, 4)))  # @stepover",
+     "t": 3279
+    },
+    {
+     "code": "text(\"The training logistic loss is not zero (probability of correct answer not 1).\")",
+     "t": 3284
+    },
+    {
+     "code": "text(\"However, the training zero-one loss is 0 (only care about the sign).\")",
+     "t": 3298
+    },
+    {
+     "code": "def multiclass_classification():",
+     "t": 3407
+    },
+    {
+     "code": "text(r\"Binary classification (output $y \\in \\\\{-1, +1\\\\}$)\")",
+     "t": 3483
+    },
+    {
+     "code": "text(r\"Multiclass classification (output $y \\in \\\\{0, 1, \\dots, K-1\\\\}$)\")",
+     "t": 3542
+    },
+    {
+     "code": "text(\"For binary classification, we compute a single logit for each input.\")",
+     "t": 3561
+    },
+    {
+     "code": "text(\"Sign of logit is the predicted class\")",
+     "t": 3576
+    },
+    {
+     "code": "x = np.array([2, 0])  # @inspect x",
+     "t": 3586
+    },
+    {
+     "code": "params = Parameters(weight=np.array([1, -1]), bias=-1)  # @inspect params",
+     "t": 3586
+    },
+    {
+     "code": "logit = x @ params.weight + params.bias  # @inspect logit",
+     "t": 3586
+    },
+    {
+     "code": "prob_pos = logistic(logit)  # @inspect prob_pos @stepover",
+     "t": 3597
+    },
+    {
+     "code": "prob_neg = 1 - prob_pos  # @inspect prob_neg",
+     "t": 3597
+    },
+    {
+     "code": "text(\"For multiclass classification\")  # @clear prob_pos prob_neg x params logit",
+     "t": 3603
+    },
+    {
+     "code": "text(\"- Define a weight vector for each class\")",
+     "t": 3613
+    },
+    {
+     "code": "text(\"- Compute a logit for each class\")",
+     "t": 3617
+    },
+    {
+     "code": "text(\"- Predict a distribution over classes\")",
+     "t": 3625
+    },
+    {
+     "code": "params = Parameters(weight=np.array([[1, -1], [1, -1], [0, 2]]), bias=np.array([1, 1, 0]))  # @inspect params",
+     "t": 3625
+    },
+    {
+     "code": "x = np.array([2, 0])  # @inspect x",
+     "t": 3645,
+     "copy": 1
+    },
+    {
+     "code": "logits = params.weight @ x + params.bias  # @inspect logits",
+     "t": 3645
+    },
+    {
+     "code": "text(r\"In math:\")",
+     "t": 3667
+    },
+    {
+     "code": "text(\"- weight vectors $\\mathbf w_0, \\dots, \\mathbf w_{K-1}$\")",
+     "t": 3667
+    },
+    {
+     "code": "text(\"- biases $b_0, \\dots, b_{K-1}$\")",
+     "t": 3677
+    },
+    {
+     "code": "text(\"- logit of class $k$ is $\\mathbf w_k \\cdot \\mathbf x + b_k$\")",
+     "t": 3677
+    },
+    {
+     "code": "text(\"How do we turn logits into probabilities?\")",
+     "t": 3677
+    },
+    {
+     "code": "introduce_softmax()",
+     "t": 3682
+    },
+    {
+     "code": "probs = softmax(logits)  # @inspect probs",
+     "t": 3838
+    },
+    {
+     "code": "text(\"Now let us define the cross entropy loss.\")",
+     "t": 3838
+    },
+    {
+     "code": "introduce_cross_entropy()",
+     "t": 3849
+    },
+    {
+     "code": "text(\"Now we can compute the cross entropy loss for an example:\")",
+     "t": 4115
+    },
+    {
+     "code": "text(r\"In math: $\\text{Loss}(\\mathbf x, y, \\mathbf W, \\mathbf b) = -\\log \\text{softmax}(\\mathbf W \\mathbf x + \\mathbf b)_y$\")",
+     "t": 4136
+    },
+    {
+     "code": "example = Example(x=x, target_y=0)  # @inspect example",
+     "t": 4161
+    },
+    {
+     "code": "cross_entropy = cross_entropy_loss(params, example)  # @inspect cross_entropy",
+     "t": 4161
+    },
+    {
+     "code": "text(\"Given this loss, we can perform gradient descent to optimize the parameters.\")",
+     "t": 4211
+    },
+    {
+     "code": "text(\"Summary\")",
+     "t": 4229
+    },
+    {
+     "code": "text(\"- Softmax: turn logits into probabilities\")",
+     "t": 4247
+    },
+    {
+     "code": "text(\"- Cross entropy: measures difference between target distribution and predicted distribution\")",
+     "t": 4258
+    },
+    {
+     "code": "text(\"- Cross entropy loss: generalizes logistic loss, predicted probability of target class\")",
+     "t": 4263
+    },
+    {
+     "code": "def introduce_softmax():",
+     "t": 3682
+    },
+    {
+     "code": "text(\"Recall: the logistic function maps (-∞, +∞) to (0, 1)\")",
+     "t": 3687
+    },
+    {
+     "code": "text(\"The softmax function generalizes this to multiple classes.\")",
+     "t": 3692
+    },
+    {
+     "code": "text(\"Let $\\mathbf z = (z_0, \\dots, z_{K-1})$ be the logits for the $K$ classes.\")",
+     "t": 3698
+    },
+    {
+     "code": "text(r\"Define $\\displaystyle \\text{softmax}(\\mathbf z)\\_k = \\frac{e^{z\\_k}}{\\sum\\_{j=0}^{K-1} e^{z\\_j}}$\")",
+     "t": 3698
+    },
+    {
+     "code": "logits = np.array([1, -1, 0])  # @inspect logits",
+     "t": 3698
+    },
+    {
+     "code": "probs = softmax(logits)  # @inspect probs",
+     "t": 3705,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Note that shifting all logits by a constant doesn't change the probabilities.\")",
+     "t": 3789
+    },
+    {
+     "code": "logits1 = np.array([1, -1, 0])  # @inspect logits1",
+     "t": 3809
+    },
+    {
+     "code": "probs1 = softmax(logits1)  # @inspect probs1 @stepover",
+     "t": 3819
+    },
+    {
+     "code": "logits2 = np.array(logits1 + 2)  # @inspect logits2",
+     "t": 3819
+    },
+    {
+     "code": "probs2 = softmax(logits2)  # @inspect probs2 @stepover",
+     "t": 3824
+    },
+    {
+     "code": "assert np.allclose(probs1, probs2)",
+     "t": 3838
+    },
+    {
+     "code": "def softmax(logits: np.ndarray) -> np.ndarray:  # @inspect logits",
+     "t": 3712
+    },
+    {
+     "code": "exp_logits = np.exp(logits)  # @inspect exp_logits",
+     "t": 3734
+    },
+    {
+     "code": "probs = exp_logits / np.sum(exp_logits)  # @inspect probs",
+     "t": 3734
+    },
+    {
+     "code": "return probs",
+     "t": 3789
+    },
+    {
+     "code": "def cross_entropy_loss(params: Parameters, example: Example) -> float:  # @inspect params example",
+     "t": 4161
+    },
+    {
+     "code": "num_classes = len(params.weight)  # @inspect num_classes",
+     "t": 4174
+    },
+    {
+     "code": "logits = [example.x @ params.weight[y] + params.bias[y] for y in range(num_classes)]  # @inspect logits",
+     "t": 4181
+    },
+    {
+     "code": "probs = softmax(logits)  # @inspect probs",
+     "t": 4187,
+     "copy": 2
+    },
+    {
+     "code": "cross_entropy = -np.log(probs[example.target_y])  # @inspect cross_entropy",
+     "t": 4197
+    },
+    {
+     "code": "return cross_entropy",
+     "t": 4206
+    },
+    {
+     "code": "def introduce_cross_entropy():",
+     "t": 3849
+    },
+    {
+     "code": "text(\"Cross entropy: measures the difference between a target distribution and a predicted distribution\")",
+     "t": 3849
+    },
+    {
+     "code": "text(r\"In math: $H(p, q) = -\\sum_k p(k) \\log q(k)$ for target $p$ and predicted $q$\")",
+     "t": 3862
+    },
+    {
+     "code": "target = np.array([0.5, 0.2, 0.3])  # @inspect target",
+     "t": 3879
+    },
+    {
+     "code": "predicted = np.array([0.1, 0.5, 0.4])  # @inspect predicted",
+     "t": 3886
+    },
+    {
+     "code": "text(\"Penalized when target puts high probability on outcome, and predicted puts low probability on it.\")",
+     "t": 3886
+    },
+    {
+     "code": "terms = target * -np.log(predicted)  # @inspect terms",
+     "t": 3924
+    },
+    {
+     "code": "cross_entropy = np.sum(terms)  # @inspect cross_entropy",
+     "t": 3956
+    },
+    {
+     "code": "text(\"For a fixed target, cross entropy is minimized when predicted = target\")",
+     "t": 4009
+    },
+    {
+     "code": "text(\"...and then the cross entropy is the entropy of the target.\")",
+     "t": 4021
+    },
+    {
+     "code": "text(\"Special case: target is a single label (represented as a one-hot vector)\") # @clear target predicted terms cross_entropy",
+     "t": 4034
+    },
+    {
+     "code": "target = np.array([0, 1, 0])  # @inspect target",
+     "t": 4057
+    },
+    {
+     "code": "predicted = np.array([0.1, 0.5, 0.4])  # @inspect predicted",
+     "t": 4057,
+     "copy": 1
+    },
+    {
+     "code": "terms = target * -np.log(predicted)  # @inspect terms",
+     "t": 4057,
+     "copy": 1
+    },
+    {
+     "code": "cross_entropy = np.sum(terms)  # @inspect cross_entropy",
+     "t": 4081,
+     "copy": 1
+    },
+    {
+     "code": "text(\"This is the same as the negative log probability of the target class.\")",
+     "t": 4089
+    },
+    {
+     "code": "text(r\"In math: if $p$ puts all its mass on class $y$, then $H(p, q) = -\\log q(y)$\")",
+     "t": 4105
+    },
+    {
+     "code": "def representing_text():",
+     "t": 4346
+    },
+    {
+     "code": "text(\"Prediction tasks involve text (strings), but machine learning operates on tensors.\")",
+     "t": 4368
+    },
+    {
+     "code": "string = \"the cat in the hat\"",
+     "t": 4368
+    },
+    {
+     "code": "text(\"How do we represent a string as a tensor?\")",
+     "t": 4368
+    },
+    {
+     "code": "text(\"1. Tokenization: convert a string into a sequence of integers.\")",
+     "t": 4397
+    },
+    {
+     "code": "text(\"2. Represent each integer as a one-hot vector.\")",
+     "t": 4403
+    },
+    {
+     "code": "vocab, indices = tokenization()  # @inspect indices",
+     "t": 4411
+    },
+    {
+     "code": "text(\"### Interpretation\")",
+     "t": 4527
+    },
+    {
+     "code": "text(\"Represent each index as a one-hot vector.\")",
+     "t": 4538
+    },
+    {
+     "code": "text(r\"In math: index $i$ is represented by $\\mathbf e_i \\in \\\\{0, 1\\\\}^V$ (1 in position $i$, 0 elsewhere), where $V$ is the vocabulary size\")",
+     "t": 4544
+    },
+    {
+     "code": "index = indices[4]  # @inspect index",
+     "t": 4588
+    },
+    {
+     "code": "vector = np.eye(len(vocab))[index]  # @inspect vector @stepover",
+     "t": 4595
+    },
+    {
+     "code": "text(\"So the string is represented as a sequence of vectors, or a matrix:\")",
+     "t": 4595
+    },
+    {
+     "code": "matrix = np.eye(len(vocab))[indices]  # @inspect matrix @stepover @clear index vector",
+     "t": 4624
+    },
+    {
+     "code": "text(\"### Operations\")",
+     "t": 4640
+    },
+    {
+     "code": "text(\"In practice, we store the indices and not the one-hot vectors to save memory.\")",
+     "t": 4640
+    },
+    {
+     "code": "text(\"We can operate directly using the indices.\")",
+     "t": 4651
+    },
+    {
+     "code": "text(\"Suppose we want to take the dot product of each position with `w`.\")",
+     "t": 4651
+    },
+    {
+     "code": "np.random.seed(1)",
+     "t": 4656
+    },
+    {
+     "code": "w = np.random.randn(len(vocab))  # @inspect w @stepover",
+     "t": 4665
+    },
+    {
+     "code": "y = matrix @ w  # @inspect y",
+     "t": 4665
+    },
+    {
+     "code": "y_index = w[indices]  # @inspect y_index",
+     "t": 4682
+    },
+    {
+     "code": "text(\"### Bag of words representation\")",
+     "t": 4704
+    },
+    {
+     "code": "text(\"Represent each token as a (one-hot) vector.\")",
+     "t": 4743
+    },
+    {
+     "code": "text(\"Represent each text as the average of the token vectors.\")",
+     "t": 4743
+    },
+    {
+     "code": "text(r\"In math: for token indices $t_1, \\dots, t_L$, the representation is $\\frac{1}{L} \\sum_{i=1}^L \\mathbf e_{t_i}$\")",
+     "t": 4750
+    },
+    {
+     "code": "bow = reduce(matrix, \"pos vocab -> vocab\", \"mean\")  # @inspect bow",
+     "t": 4769
+    },
+    {
+     "code": "text(\"Then we can operate on this fixed-dimensional vector.\")",
+     "t": 4806
+    },
+    {
+     "code": "y_bow = bow @ w  # @inspect y_bow",
+     "t": 4820
+    },
+    {
+     "code": "text(\"Equivalently, we can operate directly on the indices:\")",
+     "t": 4820
+    },
+    {
+     "code": "y_bow_index = np.mean(w[indices])  # @inspect y_bow_index",
+     "t": 4826
+    },
+    {
+     "code": "text(\"Bag of words:\")",
+     "t": 4849
+    },
+    {
+     "code": "text(\"- Pro: doesn't depend on the length of the text\")",
+     "t": 4861
+    },
+    {
+     "code": "text(\"- Con: doesn't pay attention to word order (*dog bites man* = *man bites dog*)\")",
+     "t": 4867
+    },
+    {
+     "code": "text(\"Summary\")",
+     "t": 4898,
+     "copy": 1
+    },
+    {
+     "code": "text(\"- Problem: convert strings to tensors for machine learning\")",
+     "t": 4923
+    },
+    {
+     "code": "text(\"- Solution: tokenization + one-hot encoding\")",
+     "t": 4933
+    },
+    {
+     "code": "text(\"- Tokenization: split strings into words and build up a vocabulary (string ↔ index)\")",
+     "t": 4944
+    },
+    {
+     "code": "text(\"- Mathematically work with one-hot vectors; in code, work with indices\")",
+     "t": 4951
+    },
+    {
+     "code": "def tokenization():",
+     "t": 4411
+    },
+    {
+     "code": "string = \"the cat in the hat\"",
+     "t": 4417,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Split a string by space into words and convert them into integers.\")",
+     "t": 4423
+    },
+    {
+     "code": "vocab = Vocabulary()  # @inspect vocab",
+     "t": 4434
+    },
+    {
+     "code": "words = string.split()  # @inspect words",
+     "t": 4459
+    },
+    {
+     "code": "indices = [vocab.get_index(word) for word in words]  # @inspect indices vocab @stepover",
+     "t": 4471
+    },
+    {
+     "code": "text(\"Language models use more sophisticated tokenizers (Byte-Pair Encoding) \"), link(\"https://arxiv.org/pdf/1508.07909\")",
+     "t": 4492
+    },
+    {
+     "code": "text(\"To get a feel for how tokenizers work, play with this \"), link(title=\"interactive site\", url=\"https://tiktokenizer.vercel.app/?encoder=gpt2\")",
+     "t": 4507
+    },
+    {
+     "code": "tokenizer = tiktoken.get_encoding(\"gpt2\")",
+     "t": 4516
+    },
+    {
+     "code": "gpt2_indices = tokenizer.encode(string)  # @inspect gpt2_indices",
+     "t": 4521
+    },
+    {
+     "code": "return vocab, indices",
+     "t": 4527
+    },
+    {
+     "code": "def __init__(self):",
+     "t": 4446
+    },
+    {
+     "code": "self.index_to_string: list[str] = []",
+     "t": 4446
+    },
+    {
+     "code": "self.string_to_index: dict[str, int] = {}",
+     "t": 4459
+    }
+   ]
+  }
+ ]
+}
