@@ -1,0 +1,634 @@
+{
+ "format": 1,
+ "lecture": "linear_regression",
+ "file": "linear_regression.py",
+ "recordings": [
+  {
+   "term": "Autumn 2026",
+   "date": "2026-09-24",
+   "panopto": {
+    "host": "https://stanford-pilot.hosted.panopto.com",
+    "session": "95af075b-faab-471f-a6bf-b4c20169e844"
+   },
+   "notes_commit": "fe21846c1a45c9c68c1d6c93f277872daacf37ef",
+   "aligner": "desc+hide",
+   "lines": [
+    {
+     "code": "def main():",
+     "t": 3771
+    },
+    {
+     "code": "text(\"# Linear regression\")",
+     "t": 3824
+    },
+    {
+     "code": "text(\"Last unit: tensors, backpropagation\")",
+     "t": 3841
+    },
+    {
+     "code": "text(\"This unit: the full pipeline of machine learning for **linear regression**.\")",
+     "t": 3841
+    },
+    {
+     "code": "prediction_task()",
+     "t": 3848
+    },
+    {
+     "code": "machine_learning_problem()",
+     "t": 3939
+    },
+    {
+     "code": "hypothesis_class()",
+     "t": 4012
+    },
+    {
+     "code": "loss_function()",
+     "t": 4167
+    },
+    {
+     "code": "optimization_algorithm()",
+     "t": 4364
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 4859
+    },
+    {
+     "code": "text(\"- Predictor: input → output\")",
+     "t": 4874
+    },
+    {
+     "code": "text(\"- Training data: set of (input, output) pairs\")",
+     "t": 4884
+    },
+    {
+     "code": "text(\"- Learning algorithm: training data → predictor\")",
+     "t": 4889
+    },
+    {
+     "code": "text(\"- Hypothesis class: set of possible predictors\")",
+     "t": 4912
+    },
+    {
+     "code": "text(\"- Loss function: how badly the predictor (parameters) fits the data\")",
+     "t": 4917
+    },
+    {
+     "code": "text(\"- Optimization algorithm: find parameters that minimize the loss function\")",
+     "t": 4923
+    },
+    {
+     "code": "text(\"- Gradient descent: iteratively update the parameters in the direction of the negative gradient\")",
+     "t": 5108
+    },
+    {
+     "code": "def prediction_task():",
+     "t": 3855
+    },
+    {
+     "code": "text(\"Predict how well you do on an exam given the number of hours you study\")",
+     "t": 3859
+    },
+    {
+     "code": "text(\"- **Input**: number of hours you study (e.g., 3)\")",
+     "t": 3868
+    },
+    {
+     "code": "text(\"- **Output**: your score on the exam (e.g., 70)\")",
+     "t": 3874
+    },
+    {
+     "code": "text(\"A **predictor** is a function that takes an input and produces an output.\")",
+     "t": 3874
+    },
+    {
+     "code": "text(\"Here's an example predictor:\")",
+     "t": 3882
+    },
+    {
+     "code": "def fixed_f(x: float) -> float:  # @inspect x",
+     "t": 3887
+    },
+    {
+     "code": "y = 2 * x + 1  # @inspect y",
+     "t": 3902
+    },
+    {
+     "code": "return y",
+     "t": 3902
+    },
+    {
+     "code": "text(\"Given an input `x`, we can get the output `y` by calling the predictor:\")",
+     "t": 3887
+    },
+    {
+     "code": "x1 = 1.0  # Input  @inspect x1",
+     "t": 3902
+    },
+    {
+     "code": "y1 = fixed_f(x1)  # Output  @inspect y1",
+     "t": 3902
+    },
+    {
+     "code": "x2 = 2.0  # Input  @inspect x2  @clear x1 y1",
+     "t": 3907
+    },
+    {
+     "code": "y2 = fixed_f(x2)  # Output  @inspect y2",
+     "t": 3907
+    },
+    {
+     "code": "text(\"We can also plot the predictor by passing in a range of inputs.\") # @clear x2 y2",
+     "t": 3907
+    },
+    {
+     "code": "values = [{\"x\": x, \"y\": fixed_f(x)} for x in np.linspace(0.0, 5.0, 30)]  # @stepover @inspect values",
+     "t": 3918
+    },
+    {
+     "code": "plot(Chart(Data(values=values)).mark_line().encode(x=\"x:Q\", y=\"y:Q\").to_dict())  # @clear values",
+     "t": 3918
+    },
+    {
+     "code": "text(\"But how do we get the predictor?\")",
+     "t": 3922
+    },
+    {
+     "code": "def machine_learning_problem():",
+     "t": 3943
+    },
+    {
+     "code": "text(\"The machine learning problem starts with training data, which demonstrates the task.\")",
+     "t": 3952
+    },
+    {
+     "code": "text(\"The **training data** is a set of examples.\")",
+     "t": 3952
+    },
+    {
+     "code": "text(\"Each **example** consists of an (input, output) pair.\")",
+     "t": 3956
+    },
+    {
+     "code": "training_data = get_training_data()  # @inspect training_data",
+     "t": 3964
+    },
+    {
+     "code": "text(\"A **learning algorithm** takes the training data and produces a predictor.\")",
+     "t": 3976
+    },
+    {
+     "code": "text(\"Key questions:\")",
+     "t": 3988
+    },
+    {
+     "code": "text(\"1. Which predictors are possible? **hypothesis class**\")",
+     "t": 3993
+    },
+    {
+     "code": "text(\"2. How good is a predictor? **loss function**\")",
+     "t": 4004
+    },
+    {
+     "code": "text(\"3. How do we compute the best predictor? **optimization algorithm**\")",
+     "t": 4004
+    },
+    {
+     "code": "def get_training_data():",
+     "t": 3964
+    },
+    {
+     "code": "return [",
+     "t": 3976
+    },
+    {
+     "code": "Example1D(input=1, output=4),",
+     "t": 3964
+    },
+    {
+     "code": "Example1D(input=2, output=6),",
+     "t": 3968
+    },
+    {
+     "code": "Example1D(input=4, output=7),",
+     "t": 3968
+    },
+    {
+     "code": "def hypothesis_class():",
+     "t": 4012
+    },
+    {
+     "code": "text(\"Which predictors are possible?\")",
+     "t": 4017
+    },
+    {
+     "code": "text(\"Before, we looked at only one predictor:\")",
+     "t": 4025
+    },
+    {
+     "code": "def fixed_f(x: float) -> float:",
+     "t": 4029
+    },
+    {
+     "code": "text(\"But what we'd like to do is to define a set of *possible* predictors\")",
+     "t": 4029
+    },
+    {
+     "code": "text(\"...so that the learning algorithm can choose the best one.\")",
+     "t": 4034
+    },
+    {
+     "code": "text(\"To define a set of predictors, we first define the notion of **parameters**.\")",
+     "t": 4040
+    },
+    {
+     "code": "text(\"For linear predictors, each set of parameters has a **weight vector** and a **bias**.\")",
+     "t": 4045
+    },
+    {
+     "code": "params = Parameters1D(weight=3, bias=1)",
+     "t": 4052
+    },
+    {
+     "code": "text(\"Given a set of parameters, we can define a predictor:\")",
+     "t": 4067
+    },
+    {
+     "code": "def f(params: Parameters1D, x: float) -> float:  # @inspect params x",
+     "t": 4073
+    },
+    {
+     "code": "y = params.weight * x + params.bias  # @inspect y",
+     "t": 4091
+    },
+    {
+     "code": "return y",
+     "t": 4096,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Let's take an input and apply the predictor:\")",
+     "t": 4091
+    },
+    {
+     "code": "x1 = 1  #  @inspect x1",
+     "t": 4091
+    },
+    {
+     "code": "y1 = f(params, x1)  # @inspect params y1",
+     "t": 4091
+    },
+    {
+     "code": "text(\"Here's another predictor:\")  # @clear params x1 y1",
+     "t": 4096
+    },
+    {
+     "code": "params = Parameters1D(weight=2, bias=0.2)",
+     "t": 4096
+    },
+    {
+     "code": "x1 = 1  #  @inspect x1",
+     "t": 4102,
+     "copy": 1
+    },
+    {
+     "code": "y1 = f(params, x1)  # @inspect params y1",
+     "t": 4108,
+     "copy": 1
+    },
+    {
+     "code": "text(\"The **hypothesis class** is the set of all predictors you can get by choosing parameters (weight, bias).\")",
+     "t": 4108
+    },
+    {
+     "code": "text(\"In deep learning:\")",
+     "t": 4123
+    },
+    {
+     "code": "text(\"- Hypothesis class is a **model architecture**\")",
+     "t": 4129
+    },
+    {
+     "code": "text(\"- Predictor is a **model**\")",
+     "t": 4147
+    },
+    {
+     "code": "text(\"In general, the parameters are a collection of tensors.\")",
+     "t": 4147
+    },
+    {
+     "code": "text(\"For example, here are the parameters of the DeepSeek-V3 model \"), link(\"https://arxiv.org/abs/2412.19437\")",
+     "t": 4160
+    },
+    {
+     "code": "link(\"https://huggingface.co/deepseek-ai/DeepSeek-V3?show_file_info=model.safetensors.index.json\", title=\"DeepSeek-V3 on Hugging Face\")",
+     "t": 4167
+    },
+    {
+     "code": "def loss_function():",
+     "t": 4173
+    },
+    {
+     "code": "text(\"The next design decision is how to judge each of the (infinitely) many possible predictors.\")",
+     "t": 4173
+    },
+    {
+     "code": "text(\"Let's consider a predictor:\")",
+     "t": 4188
+    },
+    {
+     "code": "params = Parameters1D(weight=2, bias=1)  # @inspect params",
+     "t": 4193
+    },
+    {
+     "code": "values = [{\"x\": x, \"y\": f(params, x)} for x in np.linspace(0.0, 5.0, 30)]  # @stepover @inspect values",
+     "t": 4193
+    },
+    {
+     "code": "plot(Chart(Data(values=values)).mark_line().encode(x=\"x:Q\", y=\"y:Q\").to_dict())  # @clear values",
+     "t": 4198,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Recall the training data:\")",
+     "t": 4198
+    },
+    {
+     "code": "training_data = get_training_data()  # @inspect training_data @stepover",
+     "t": 4204
+    },
+    {
+     "code": "text(\"How well does `params` fit `training_data`?\")",
+     "t": 4211
+    },
+    {
+     "code": "text(\"We define a **loss function** that measures how unhappy we are with `params` on a single example.\")",
+     "t": 4218
+    },
+    {
+     "code": "loss = compute_loss(params, training_data[0])  # @inspect loss",
+     "t": 4236
+    },
+    {
+     "code": "text(\"The training loss is the average of the per-example losses over the training data.\")  # @clear loss",
+     "t": 4285
+    },
+    {
+     "code": "train_loss = compute_train_loss(params, training_data)  # @inspect train_loss",
+     "t": 4301
+    },
+    {
+     "code": "image(\"images/residuals.svg\", width=400)",
+     "t": 4325
+    },
+    {
+     "code": "text(\"Here's another predictor:\")",
+     "t": 4337
+    },
+    {
+     "code": "params2 = Parameters1D(weight=1, bias=1)  # @inspect params2",
+     "t": 4352
+    },
+    {
+     "code": "train_loss2 = compute_train_loss(params2, training_data)  # @inspect train_loss2 @stepover",
+     "t": 4352
+    },
+    {
+     "code": "text(\"It has a higher training loss, so it's worse.\")",
+     "t": 4358
+    },
+    {
+     "code": "def f(params: Parameters1D, x: float) -> float:  # @inspect params x",
+     "t": 4249,
+     "copy": 1
+    },
+    {
+     "code": "y = params.weight * x + params.bias  # @inspect y",
+     "t": 4258,
+     "copy": 1
+    },
+    {
+     "code": "return y",
+     "t": 4258,
+     "copy": 2
+    },
+    {
+     "code": "def compute_loss(params: Parameters1D, example: Example1D) -> float:  # @inspect params example",
+     "t": 4244
+    },
+    {
+     "code": "residual = f(params, example.input) - example.output  # @inspect residual",
+     "t": 4249
+    },
+    {
+     "code": "loss = residual ** 2  # @inspect loss",
+     "t": 4271
+    },
+    {
+     "code": "return loss",
+     "t": 4285
+    },
+    {
+     "code": "def compute_train_loss(params: Parameters1D, training_data: list[Example1D]) -> float:  # @inspect params training_data",
+     "t": 4301
+    },
+    {
+     "code": "losses = [compute_loss(params, example) for example in training_data]  # @inspect losses @stepover",
+     "t": 4301
+    },
+    {
+     "code": "train_loss = np.mean(losses)  # @inspect train_loss",
+     "t": 4309
+    },
+    {
+     "code": "return train_loss",
+     "t": 4325
+    },
+    {
+     "code": "def compute_gradient_train_loss(params: Parameters1D, training_data: list[Example1D]) -> np.ndarray:  # @inspect params training_data",
+     "t": 4458
+    },
+    {
+     "code": "grads = [compute_grad_loss(params, example) for example in training_data]  # @inspect grads  @stepover",
+     "t": 4474
+    },
+    {
+     "code": "grad = np.mean(grads, axis=0)  # @inspect grad",
+     "t": 4474
+    },
+    {
+     "code": "return grad",
+     "t": 4482,
+     "copy": 1
+    },
+    {
+     "code": "def optimization_algorithm():",
+     "t": 4374
+    },
+    {
+     "code": "text(\"Recall that for every set of parameters `params`, we can compute the training loss `train_loss`.\")",
+     "t": 4387
+    },
+    {
+     "code": "params = Parameters1D(weight=0, bias=1)  # @inspect params",
+     "t": 4409
+    },
+    {
+     "code": "training_data = get_training_data()  # @inspect training_data @stepover",
+     "t": 4409,
+     "copy": 1
+    },
+    {
+     "code": "train_loss = compute_train_loss(params, training_data)  # @inspect train_loss",
+     "t": 4414,
+     "copy": 1
+    },
+    {
+     "code": "text(\"We want to find the parameters that yield the lowest training loss.\")",
+     "t": 4414
+    },
+    {
+     "code": "text(\"This is an optimization problem.\")",
+     "t": 4422
+    },
+    {
+     "code": "text(\"Solving this optimization problem might seem daunting.\")",
+     "t": 4424
+    },
+    {
+     "code": "text(\"Recall that the gradient provides the direction that increases the function the most.\")",
+     "t": 4435
+    },
+    {
+     "code": "text(\"So we just have to go in the opposite direction of the gradient!\")",
+     "t": 4447
+    },
+    {
+     "code": "text(\"Let us compute the gradient.\")",
+     "t": 4458
+    },
+    {
+     "code": "grad = compute_gradient_train_loss(params, training_data)  # @inspect grad",
+     "t": 4458
+    },
+    {
+     "code": "text(\"Then we can take a little step in the opposite direction.\")",
+     "t": 4496
+    },
+    {
+     "code": "learning_rate = 0.01",
+     "t": 4501
+    },
+    {
+     "code": "params = Parameters1D(  # @inspect params",
+     "t": 4506
+    },
+    {
+     "code": "weight=params.weight - learning_rate * grad[0],",
+     "t": 4528
+    },
+    {
+     "code": "bias=params.bias - learning_rate * grad[1],",
+     "t": 4534
+    },
+    {
+     "code": "text(\"Let's compute the training loss now:\")",
+     "t": 4549
+    },
+    {
+     "code": "new_train_loss = compute_train_loss(params, training_data)  # @inspect new_train_loss @stepover",
+     "t": 4553
+    },
+    {
+     "code": "text(\"It's lower than before!\")",
+     "t": 4568
+    },
+    {
+     "code": "text(\"If we do this repeatedly, that's the gradient descent algorithm.\")",
+     "t": 4588
+    },
+    {
+     "code": "gradient_descent()",
+     "t": 4593
+    },
+    {
+     "code": "text(\"Notes:\")",
+     "t": 4680
+    },
+    {
+     "code": "text(\"- Learning rate controls how fast you drive (trade off speed versus stability)\")",
+     "t": 4689
+    },
+    {
+     "code": "text(\"- Guaranteed to converge for convex functions (with a small enough learning rate), but not for deep learning\")",
+     "t": 4786
+    },
+    {
+     "code": "text(\"- Each gradient step can be computed on a random batch of examples\")",
+     "t": 4812
+    },
+    {
+     "code": "text(\"- Other optimization algorithms: stochastic gradient descent, Adam, Muon\")",
+     "t": 4855
+    },
+    {
+     "code": "def gradient_descent():",
+     "t": 4593
+    },
+    {
+     "code": "training_data = get_training_data()  # @stepover",
+     "t": 4593
+    },
+    {
+     "code": "params = Parameters1D(weight=0, bias=1)  # @inspect params",
+     "t": 4593,
+     "copy": 1
+    },
+    {
+     "code": "learning_rate = 0.01",
+     "t": 4593,
+     "copy": 1
+    },
+    {
+     "code": "losses = []",
+     "t": 4603
+    },
+    {
+     "code": "for step in range(10):  # @inspect step",
+     "t": 4603
+    },
+    {
+     "code": "train_loss = compute_train_loss(params, training_data)  # @inspect train_loss @stepover",
+     "t": 4617
+    },
+    {
+     "code": "grad = compute_gradient_train_loss(params, training_data)  # @inspect grad @stepover",
+     "t": 4626
+    },
+    {
+     "code": "params = Parameters1D(  # @inspect params",
+     "t": 4630,
+     "copy": 1
+    },
+    {
+     "code": "weight=params.weight - learning_rate * grad[0],",
+     "t": 4639,
+     "copy": 1
+    },
+    {
+     "code": "bias=params.bias - learning_rate * grad[1],",
+     "t": 4639,
+     "copy": 1
+    },
+    {
+     "code": "losses.append(float(train_loss))",
+     "t": 4639
+    },
+    {
+     "code": "plot(Chart(Data(values=[{\"step\": i, \"loss\": loss} for i, loss in enumerate(losses)])).mark_line().encode(x=\"step:Q\", y=\"loss:Q\").to_dict())",
+     "t": 4655
+    }
+   ]
+  }
+ ]
+}

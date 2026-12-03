@@ -1,0 +1,1654 @@
+{
+ "format": 1,
+ "lecture": "first_order_logic",
+ "file": "first_order_logic.py",
+ "recordings": [
+  {
+   "term": "Autumn 2026",
+   "date": "2026-11-19",
+   "panopto": {
+    "host": "https://stanford-pilot.hosted.panopto.com",
+    "session": "0153c56c-6542-4ba0-90b4-b4c20169e9f1"
+   },
+   "notes_commit": "034ae0d84b3bf0198b59b4e7eb60998269409c10",
+   "aligner": "hmm (no descriptions)",
+   "lines": [
+    {
+     "code": "def main():",
+     "t": 311
+    },
+    {
+     "code": "text(\"# First-order logic\")",
+     "t": 311
+    },
+    {
+     "code": "motivating_example()",
+     "t": 322
+    },
+    {
+     "code": "review_logic()",
+     "t": 554
+    },
+    {
+     "code": "limitations_of_propositional_logic()",
+     "t": 1258
+    },
+    {
+     "code": "introduce_first_order_logic()",
+     "t": 1584
+    },
+    {
+     "code": "text(\"📝 Summary:\")",
+     "t": 5273
+    },
+    {
+     "code": "text(\"- First-order logic: more powerful than propositional logic\")",
+     "t": 5291
+    },
+    {
+     "code": "text(\"- Introduces terms (denote objects), functions, predicates\")",
+     "t": 5308
+    },
+    {
+     "code": "text(r\"- Introduces variables and quantifiers ($\\forall$, $\\exists$) that operate over objects\")",
+     "t": 5308
+    },
+    {
+     "code": "text(\"- Model/interpretation function: maps symbols to objects in the domain\")",
+     "t": 5330
+    },
+    {
+     "code": "text(\"- Propositionalization: reduce first-order logic to propositional logic\")",
+     "t": 5330
+    },
+    {
+     "code": "text(\"- Modus ponens with substitution and unification: works on definite clauses\")",
+     "t": 5330
+    },
+    {
+     "code": "text(\"- Higher-order logics to represent more (*70% of students know machine learning*)\")",
+     "t": 5330
+    },
+    {
+     "code": "def motivating_example():",
+     "t": 332
+    },
+    {
+     "code": "kb = []",
+     "t": 353
+    },
+    {
+     "code": "text(\"*Alice is a student.*\")",
+     "t": 363
+    },
+    {
+     "code": "kb.append(Student(alice))",
+     "t": 372
+    },
+    {
+     "code": "text(\"*Alice is from Phoenix.*\")",
+     "t": 383
+    },
+    {
+     "code": "kb.append(From(alice, phoenix))",
+     "t": 389
+    },
+    {
+     "code": "text(\"*Phoenix is a hot city.*\")",
+     "t": 393
+    },
+    {
+     "code": "kb.append(And(Hot(phoenix), City(phoenix)))",
+     "t": 405
+    },
+    {
+     "code": "text(\"*Students are people.*\")",
+     "t": 405
+    },
+    {
+     "code": "kb.append(ForAll([x], Implies(Student(x), Person(x))))",
+     "t": 411
+    },
+    {
+     "code": "text(\"*Cities are places.*\")",
+     "t": 411
+    },
+    {
+     "code": "kb.append(ForAll([x], Implies(City(x), Place(x))))",
+     "t": 416
+    },
+    {
+     "code": "text(\"*If it is snowing, it is cold.*\")",
+     "t": 416
+    },
+    {
+     "code": "kb.append(Implies(Snowing, Cold))",
+     "t": 422
+    },
+    {
+     "code": "text(\"*Is it snowing?*\")",
+     "t": 422
+    },
+    {
+     "code": "result = ask(kb, Snowing)  # @inspect result @stepover",
+     "t": 429
+    },
+    {
+     "code": "text(\"*If a person is from a hot place and it is snowing, then they are unhappy.*\")",
+     "t": 447
+    },
+    {
+     "code": "kb.append(ForAll([x, y], Implies(And(Person(x), From(x, y), Hot(y), Place(y), Snowing), Not(Happy(x)))))",
+     "t": 460
+    },
+    {
+     "code": "text(\"*Is it snowing?*\")",
+     "t": 468,
+     "copy": 1
+    },
+    {
+     "code": "result = ask(kb, Snowing)  # @inspect result @stepover",
+     "t": 472,
+     "copy": 1
+    },
+    {
+     "code": "text(\"*Alice is happy.*\")",
+     "t": 480
+    },
+    {
+     "code": "kb.append(Happy(alice))",
+     "t": 485
+    },
+    {
+     "code": "text(\"*Is it snowing?*\")",
+     "t": 489,
+     "copy": 2
+    },
+    {
+     "code": "result = ask(kb, Snowing)  # @inspect result @stepover",
+     "t": 500,
+     "copy": 2
+    },
+    {
+     "code": "text(\"This is an example of performing inference in first-order logic.\")",
+     "t": 503
+    },
+    {
+     "code": "text(\"What can first-order logic *represent*?\")",
+     "t": 518
+    },
+    {
+     "code": "text(\"How can we do *inference* in first-order logic?\")",
+     "t": 530
+    },
+    {
+     "code": "def review_logic():",
+     "t": 560
+    },
+    {
+     "code": "text(\"Logic is a language for representing knowledge and reasoning about it.\")",
+     "t": 566
+    },
+    {
+     "code": "text(\"To define a logic, we need to define its syntax, semantics, and inference rules.\")",
+     "t": 574
+    },
+    {
+     "code": "image(\"images/syntax-semantics-rules.svg\", width=600)",
+     "t": 580
+    },
+    {
+     "code": "text(\"🔤 **Syntax**: what are valid formulas?\")",
+     "t": 580
+    },
+    {
+     "code": "text(\"⚛️ Propositional logic:\")",
+     "t": 602
+    },
+    {
+     "code": "text(r\"- Propositional symbols (e.g., $\\text{Rain}$, $\\text{Wet}$):\")",
+     "t": 602
+    },
+    {
+     "code": "Rain = Bool(\"Rain\")  # Rain",
+     "t": 613
+    },
+    {
+     "code": "Wet = Bool(\"Wet\")  # Wet",
+     "t": 613
+    },
+    {
+     "code": "symbols = [Rain, Wet]",
+     "t": 613
+    },
+    {
+     "code": "text(r\"- Recursively combined using logical connectives (e.g., $\\wedge$, $\\vee$, $\\neg$, $\\to$, $\\leftrightarrow$)\")",
+     "t": 613
+    },
+    {
+     "code": "formula = And(Rain, Not(Wet))  # Rain ∧ ¬Wet",
+     "t": 624
+    },
+    {
+     "code": "text(\"These are just symbols.\")",
+     "t": 630
+    },
+    {
+     "code": "text(\"💭 **Semantics**: what do these formulas mean?\")",
+     "t": 651
+    },
+    {
+     "code": "text(\"⚛️ Propositional logic:\")",
+     "t": 653,
+     "copy": 1
+    },
+    {
+     "code": "text(\"- Models: assignments of truth values to propositional symbols\")",
+     "t": 660
+    },
+    {
+     "code": "w = {Rain: True, Wet: False}",
+     "t": 669
+    },
+    {
+     "code": "text(\"- Interpretation function: maps a formula and a model to a truth value\")",
+     "t": 677
+    },
+    {
+     "code": "formula = Not(Rain)",
+     "t": 686
+    },
+    {
+     "code": "result = I(formula, w)  # @inspect result",
+     "t": 701
+    },
+    {
+     "code": "text(r\"- Models of a formula: maps a formula $f$ to the set of models $\\mathcal{M}(f)$ that satisfy it\")",
+     "t": 723
+    },
+    {
+     "code": "models = get_models(formula, [Rain, Wet])  # @inspect models",
+     "t": 750
+    },
+    {
+     "code": "text(\"- Knowledge base: set of formulas (what we know)\")",
+     "t": 767
+    },
+    {
+     "code": "kb = [Rain, Implies(Rain, Wet)]  # Rain ∧ (Rain → Wet)",
+     "t": 790
+    },
+    {
+     "code": "f = Wet",
+     "t": 798
+    },
+    {
+     "code": "text(r\"Relationship between knowledge base KB and formula $f$:\")",
+     "t": 798
+    },
+    {
+     "code": "text(r\"Old models: $\\mathcal{M}(\\text{KB})$\")",
+     "t": 831
+    },
+    {
+     "code": "old_models = get_models(to_formula(kb), symbols)  # @inspect old_models",
+     "t": 846
+    },
+    {
+     "code": "text(r\"New models: $\\mathcal{M}(\\text{KB} \\cup \\{f\\})$\")",
+     "t": 846
+    },
+    {
+     "code": "new_models = get_models(to_formula(kb + [f]), symbols)  # @inspect new_models",
+     "t": 857
+    },
+    {
+     "code": "text(r\"Entailment: $\\mathcal{M}(\\text{KB}) = \\mathcal{M}(\\text{KB} \\cup \\{f\\})$\")",
+     "t": 864
+    },
+    {
+     "code": "if old_models == new_models:",
+     "t": 870
+    },
+    {
+     "code": "result = \"Entailment\"",
+     "t": 870
+    },
+    {
+     "code": "text(r\"Contradiction: $\\mathcal{M}(\\text{KB} \\cup \\{f\\}) = \\emptyset$\")",
+     "t": 870
+    },
+    {
+     "code": "if new_models == []:",
+     "t": 880
+    },
+    {
+     "code": "text(r\"Contingency: $\\emptyset \\neq \\mathcal{M}(\\text{KB} \\cup \\{f\\}) \\neq \\mathcal{M}(\\text{KB})$\")",
+     "t": 890
+    },
+    {
+     "code": "if new_models != [] and new_models != old_models:",
+     "t": 902
+    },
+    {
+     "code": "text(\"Used to implement:\")",
+     "t": 913
+    },
+    {
+     "code": "text(r\"- $\\text{Ask}[f]$: check if $f$ is entailed by the KB\")",
+     "t": 917
+    },
+    {
+     "code": "text(r\"- $\\text{Tell}[f]$: add $f$ to the KB if it is contingent with respect to the KB\")",
+     "t": 930
+    },
+    {
+     "code": "text(r\"Satisfiability: KB is satisfiable iff $\\mathcal{M}(\\text{KB}) \\neq \\emptyset$\")",
+     "t": 945
+    },
+    {
+     "code": "text(\"- Model checking: determine if a KB is satisfiable\")",
+     "t": 962
+    },
+    {
+     "code": "text(\"- Reduce entailment/contradiction/contingency to satisfiability\")",
+     "t": 976
+    },
+    {
+     "code": "text(\"⚙️ **Inference rules**: how to derive new valid formulas from existing ones?\")",
+     "t": 982
+    },
+    {
+     "code": "text(\"Rules (e.g., modus ponens) operate on the syntax\")",
+     "t": 1023
+    },
+    {
+     "code": "text(r\"Modus ponens: $p, p \\to q \\vdash q$\")",
+     "t": 1034
+    },
+    {
+     "code": "text(r\"Syntax: KB derives/proves $f$ ($\\text{KB} \\vdash f$) if there is a set of rules that produce $f$\")",
+     "t": 1050
+    },
+    {
+     "code": "text(r\"Semantics: KB entails $f$ ($\\text{KB} \\models f$) if $\\mathcal{M}(\\text{KB}) = \\mathcal{M}(\\text{KB} \\cup \\{f\\})$\")",
+     "t": 1064
+    },
+    {
+     "code": "text(\"Relationship between syntax and semantics:\")",
+     "t": 1078
+    },
+    {
+     "code": "text(r\"- Soundness: if $\\text{KB} \\vdash f$, then $\\text{KB} \\models f$\")",
+     "t": 1083
+    },
+    {
+     "code": "text(r\"- Completeness: if $\\text{KB} \\models f$, then $\\text{KB} \\vdash f$\")",
+     "t": 1087
+    },
+    {
+     "code": "text(\"Ideally want soundness (nothing but the truth) and completeness (the whole truth).\")",
+     "t": 1098
+    },
+    {
+     "code": "def limitations_of_propositional_logic():",
+     "t": 1279
+    },
+    {
+     "code": "text(\"Let's try to represent some facts in propositional logic.\")",
+     "t": 1299
+    },
+    {
+     "code": "text(\"*Alice and Bob both know arithmetic.*\")",
+     "t": 1329
+    },
+    {
+     "code": "AliceKnowsArithmetic = Bool(\"AliceKnowsArithmetic\")",
+     "t": 1337
+    },
+    {
+     "code": "BobKnowsArithmetic = Bool(\"BobKnowsArithmetic\")",
+     "t": 1350
+    },
+    {
+     "code": "formula = And(AliceKnowsArithmetic, BobKnowsArithmetic)",
+     "t": 1355
+    },
+    {
+     "code": "text(\"*All students know arithmetic.*\")",
+     "t": 1366
+    },
+    {
+     "code": "AliceIsStudent = Bool(\"AliceIsStudent\")",
+     "t": 1380
+    },
+    {
+     "code": "BobIsStudent = Bool(\"BobIsStudent\")",
+     "t": 1380
+    },
+    {
+     "code": "StanfordIsStudent = Bool(\"StanfordIsStudent\")",
+     "t": 1386
+    },
+    {
+     "code": "StanfordKnowsArithmetic = Bool(\"StanfordKnowsArithmetic\")",
+     "t": 1403
+    },
+    {
+     "code": "formula = And(Implies(AliceIsStudent, AliceKnowsArithmetic),",
+     "t": 1410
+    },
+    {
+     "code": "Implies(BobIsStudent, BobKnowsArithmetic),",
+     "t": 1422
+    },
+    {
+     "code": "Implies(StanfordIsStudent, StanfordKnowsArithmetic))",
+     "t": 1435
+    },
+    {
+     "code": "text(\"*Every even integer greater than 2 is the sum of two prime numbers.*\")",
+     "t": 1451
+    },
+    {
+     "code": "text(\"???\")",
+     "t": 1469
+    },
+    {
+     "code": "text(\"In these cases, propositional logic is very clunky or not expressive enough.\")",
+     "t": 1474
+    },
+    {
+     "code": "text(\"What's missing?\")",
+     "t": 1498
+    },
+    {
+     "code": "text(r\"- Objects and predicates: propositions (e.g., $\\text{AliceKnowsArithmetic}$) have more internal structure ($\\text{alice}$, $\\text{Knows}$, $\\text{arithmetic}$)\")",
+     "t": 1523
+    },
+    {
+     "code": "text(\"- Quantifiers and variables: *all* is a quantifier that applies to all objects, don't/can't enumerate them all\")",
+     "t": 1539
+    },
+    {
+     "code": "def introduce_first_order_logic():",
+     "t": 1603
+    },
+    {
+     "code": "image(\"images/syntax-semantics-rules.svg\", width=600)",
+     "t": 1612,
+     "copy": 1
+    },
+    {
+     "code": "first_order_logic_syntax()",
+     "t": 1621
+    },
+    {
+     "code": "first_order_logic_semantics()",
+     "t": 2201
+    },
+    {
+     "code": "propositionalization()",
+     "t": 3796
+    },
+    {
+     "code": "first_order_logic_inference_rules()",
+     "t": 3967
+    },
+    {
+     "code": "natural_language_to_first_order_logic()",
+     "t": 4913
+    },
+    {
+     "code": "def first_order_logic_syntax():",
+     "t": 1621
+    },
+    {
+     "code": "text(\"🔤 **Syntax**: what are valid formulas?\")",
+     "t": 1621,
+     "copy": 1
+    },
+    {
+     "code": "text(\"In propositional logic, formulas denote truth values.\")",
+     "t": 1626
+    },
+    {
+     "code": "text(\"In first-order logic, formulas denote truth values and terms denote objects.\")",
+     "t": 1637
+    },
+    {
+     "code": "text(\"🧱 **Terms** (denote objects)\")",
+     "t": 1646
+    },
+    {
+     "code": "text(\"🔹 Constants:\")",
+     "t": 1646
+    },
+    {
+     "code": "alice = Const(\"alice\", Object)  # alice",
+     "t": 1667
+    },
+    {
+     "code": "arithmetic = Const(\"arithmetic\", Object)  # arithmetic",
+     "t": 1667
+    },
+    {
+     "code": "text(\"🔸 Variables:\")",
+     "t": 1667
+    },
+    {
+     "code": "x = Const(\"x\", Object)  # x",
+     "t": 1678
+    },
+    {
+     "code": "y = Const(\"y\", Object)  # y",
+     "t": 1678
+    },
+    {
+     "code": "text(\"⚙️ Functions:\")",
+     "t": 1682
+    },
+    {
+     "code": "father = Function(\"father\", Object, Object)  # father",
+     "t": 1690
+    },
+    {
+     "code": "add = Function(\"add\", Object, Object, Object)  # add",
+     "t": 1695
+    },
+    {
+     "code": "term = father(alice)  # father(alice)",
+     "t": 1705
+    },
+    {
+     "code": "term = add(x, y)  # add(x, y)",
+     "t": 1717
+    },
+    {
+     "code": "text(\"📋 **Formulas** (denote truth values)\")",
+     "t": 1725
+    },
+    {
+     "code": "text(\"⚛️ Atomic formulas (predicate applied to terms):\")",
+     "t": 1740
+    },
+    {
+     "code": "Snowing = Bool(\"Snowing\")  # 0-arity predicate (from propositional logic)",
+     "t": 1798
+    },
+    {
+     "code": "Student = Function(\"Student\", Object, BoolSort())  # 1-arity predicate (unary)",
+     "t": 1821
+    },
+    {
+     "code": "Knows = Function(\"Knows\", Object, Object, BoolSort())  # 2-arity predicate (binary)",
+     "t": 1828
+    },
+    {
+     "code": "formula = Knows(x, arithmetic)  # Knows(x, arithmetic)",
+     "t": 1836
+    },
+    {
+     "code": "text(\"🔗 Connectives applied to formulas (just like propositional logic):\")",
+     "t": 1895
+    },
+    {
+     "code": "formula = Implies(Student(x), Knows(x, arithmetic))  # Student(x) → Knows(x, arithmetic)",
+     "t": 1899
+    },
+    {
+     "code": "text(\"♾️ Quantifiers applied to formulas:\")",
+     "t": 1905
+    },
+    {
+     "code": "formula = ForAll([x], Implies(Student(x), Knows(x, arithmetic)))",
+     "t": 1934
+    },
+    {
+     "code": "formula = Exists([x], And(Student(x), Knows(x, arithmetic)))",
+     "t": 1957
+    },
+    {
+     "code": "text(\"🚫 Non-formulas (in first-order logic):\")",
+     "t": 1986
+    },
+    {
+     "code": "text(r\"- $\\text{father}(x)$\")",
+     "t": 2030
+    },
+    {
+     "code": "text(r\"- $\\text{Knows}(\\text{Student}, \\text{arithmetic})$\")",
+     "t": 2063
+    },
+    {
+     "code": "text(r\"- $\\text{Student}(\\text{Knows}(\\text{alice}, \\text{arithmetic}))$\")",
+     "t": 2135
+    },
+    {
+     "code": "text(\"📏 Convention:\")",
+     "t": 2154
+    },
+    {
+     "code": "text(r\"- Use lowercase for terms (e.g., $\\text{alice}$, $x$, $\\text{father}(\\text{alice})$)\")",
+     "t": 2168
+    },
+    {
+     "code": "text(r\"- Use uppercase for formulas (e.g., $\\text{Knows}(x, \\text{arithmetic})$)\")",
+     "t": 2168
+    },
+    {
+     "code": "text(\"📝 Summary:\")",
+     "t": 2184,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"- Terms (denote objects): $\\text{arithmetic}$, $x$, $y$, $\\text{father}(x)$\")",
+     "t": 2189
+    },
+    {
+     "code": "text(r\"- Formulas (denote truth values): $\\forall x. \\, \\text{Student}(x) \\to \\text{Knows}(x, \\text{arithmetic})$\")",
+     "t": 2189
+    },
+    {
+     "code": "def first_order_logic_semantics():",
+     "t": 2216
+    },
+    {
+     "code": "text(\"💭 **Semantics**: what do these formulas mean?\")",
+     "t": 2221,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Recall that a model represents a possible world.\")",
+     "t": 2236
+    },
+    {
+     "code": "text(\"In propositional logic, a model is an assignment of truth values to atomic formulas (propositional symbols).\")",
+     "t": 2252
+    },
+    {
+     "code": "AliceKnowsArithmetic = Bool(\"AliceKnowsArithmetic\")",
+     "t": 2269,
+     "copy": 1
+    },
+    {
+     "code": "BobKnowsArithmetic = Bool(\"BobKnowsArithmetic\")",
+     "t": 2269,
+     "copy": 1
+    },
+    {
+     "code": "w = {AliceKnowsArithmetic: True, BobKnowsArithmetic: True}",
+     "t": 2269
+    },
+    {
+     "code": "text(\"What about in first-order logic?\")",
+     "t": 2275
+    },
+    {
+     "code": "text(\"🧪 **Attempt 1**\")",
+     "t": 2318
+    },
+    {
+     "code": "text(\"Recall that in first-order logic, atomic formulas are predicates applied to terms.\")",
+     "t": 2331
+    },
+    {
+     "code": "formula = Knows(alice, arithmetic)",
+     "t": 2336
+    },
+    {
+     "code": "formula = Student(alice)",
+     "t": 2343
+    },
+    {
+     "code": "text(\"So let's define a model as an assignment of truth values to atomic formulas.\")",
+     "t": 2343
+    },
+    {
+     "code": "w = {Student(alice): True, Knows(alice, arithmetic): True}",
+     "t": 2350
+    },
+    {
+     "code": "text(\"🚧 Problem 1: what about atomic formulas with functions?\")",
+     "t": 2354
+    },
+    {
+     "code": "father = Function(\"father\", Object, Object)  # function father",
+     "t": 2396
+    },
+    {
+     "code": "term = father(alice)",
+     "t": 2396
+    },
+    {
+     "code": "term = father(father(alice))",
+     "t": 2396
+    },
+    {
+     "code": "term = father(father(father(alice)))",
+     "t": 2401
+    },
+    {
+     "code": "term = father(father(father(father(alice))))",
+     "t": 2401
+    },
+    {
+     "code": "text(\"There are an infinite number of atomic formulas!\")",
+     "t": 2404
+    },
+    {
+     "code": "text(\"👎 So a single model has to assign truth values to an infinite number of atomic formulas...not good.\")",
+     "t": 2419
+    },
+    {
+     "code": "text(\"🚧 Problem 2: two terms (different syntax) might actually refer to the same object.\")",
+     "t": 2425
+    },
+    {
+     "code": "term = father(alice)",
+     "t": 2440,
+     "copy": 1
+    },
+    {
+     "code": "term = bob",
+     "t": 2440
+    },
+    {
+     "code": "text(\"It could be the case that Bob is Alice's father!\")",
+     "t": 2440
+    },
+    {
+     "code": "text(\"But these two terms behave independently of each other in the model...not good.\")",
+     "t": 2449
+    },
+    {
+     "code": "w = {Knows(father(alice), arithmetic): True, Knows(bob, arithmetic): False}",
+     "t": 2465
+    },
+    {
+     "code": "text(\"💡 **Attempt 2**\")",
+     "t": 2483
+    },
+    {
+     "code": "text(\"🔑 Key idea: introduce a layer of indirection\")",
+     "t": 2488
+    },
+    {
+     "code": "text(\"Define **domain** to be a set of objects.\")",
+     "t": 2500
+    },
+    {
+     "code": "domain = [\"o1\", \"o2\", \"o3\"]",
+     "t": 2506
+    },
+    {
+     "code": "text(\"Define **interpretation function** to map symbols to objects (or tuples of objects).\")",
+     "t": 2515
+    },
+    {
+     "code": "text(\"We start with the primitive symbols: constants, functions, and predicates.\")",
+     "t": 2537
+    },
+    {
+     "code": "constants = {",
+     "t": 2561
+    },
+    {
+     "code": "alice: \"o1\",",
+     "t": 2543
+    },
+    {
+     "code": "bob: \"o2\",",
+     "t": 2553
+    },
+    {
+     "code": "arithmetic: \"o3\",",
+     "t": 2561
+    },
+    {
+     "code": "functions = {",
+     "t": 2626
+    },
+    {
+     "code": "father: {\"o1\": \"o2\"},",
+     "t": 2572
+    },
+    {
+     "code": "predicates = {",
+     "t": 2846
+    },
+    {
+     "code": "Knows: {",
+     "t": 2646
+    },
+    {
+     "code": "(\"o1\", \"o3\"): True,",
+     "t": 2663
+    },
+    {
+     "code": "(\"o2\", \"o3\"): True,",
+     "t": 2681
+    },
+    {
+     "code": "Student: {",
+     "t": 2731
+    },
+    {
+     "code": "\"o1\": True,",
+     "t": 2760
+    },
+    {
+     "code": "interpretation = Interpretation(",
+     "t": 2850
+    },
+    {
+     "code": "constants=constants,",
+     "t": 2858
+    },
+    {
+     "code": "functions=functions,",
+     "t": 2873
+    },
+    {
+     "code": "predicates=predicates,",
+     "t": 2889
+    },
+    {
+     "code": "text(\"The model is therefore the domain and the interpretation function.\")",
+     "t": 2894
+    },
+    {
+     "code": "w = FirstOrderLogicModel(",
+     "t": 2942
+    },
+    {
+     "code": "domain=domain,",
+     "t": 2975
+    },
+    {
+     "code": "interpretation=interpretation,",
+     "t": 2988
+    },
+    {
+     "code": "graph(draw_model(w))  # @stepover",
+     "t": 3003
+    },
+    {
+     "code": "text(\"The interpretation of an arbitrary formula is defined recursively.\")",
+     "t": 3092
+    },
+    {
+     "code": "text(r\"As in propositional logic, we define the interpretation function $\\mathcal{I}(f, w)$...\")",
+     "t": 3186
+    },
+    {
+     "code": "text(r\"...to map a formula $f$ and a model $w$ to a truth value (true/false).\")",
+     "t": 3193
+    },
+    {
+     "code": "result = interpret_formula(Knows(alice, arithmetic), w)  # @inspect result",
+     "t": 3197
+    },
+    {
+     "code": "result = interpret_formula(ForAll([x], Knows(x, arithmetic)), w)  # @inspect result",
+     "t": 3474
+    },
+    {
+     "code": "text(\"📝 Summary:\")",
+     "t": 3669,
+     "copy": 2
+    },
+    {
+     "code": "text(r\"- Semantics defined by interpretation function $\\mathcal{I}(f, w)$\")",
+     "t": 3689
+    },
+    {
+     "code": "text(r\"- Model $w = (\\text{domain}, \\text{interpretation})$\")",
+     "t": 3711
+    },
+    {
+     "code": "text(\"- Interpretation maps symbols (constants, functions, predicates) to objects in the domain\")",
+     "t": 3722
+    },
+    {
+     "code": "text(\"- Recursively interpret larger formulas and terms\")",
+     "t": 3733
+    },
+    {
+     "code": "text(\"How can we perform logical inference with respect to these semantics?\")",
+     "t": 3763
+    },
+    {
+     "code": "def interpret_formula(f: Formula, w: FirstOrderLogicModel, subst: dict[Variable, str] = {}) -> bool:  # @inspect f w subst",
+     "t": 3202
+    },
+    {
+     "code": "if is_quantifier(f) and f.is_forall():",
+     "t": 3208
+    },
+    {
+     "code": "assert f.num_vars() == 1  # Only support one variable for now",
+     "t": 3481
+    },
+    {
+     "code": "variable = Var(0, f.var_sort(0))  # @inspect variable # Warning: this doesn't work for nested quantifiers",
+     "t": 3489
+    },
+    {
+     "code": "body = f.body()  # @inspect body",
+     "t": 3589
+    },
+    {
+     "code": "result = True",
+     "t": 3589
+    },
+    {
+     "code": "for o in w.domain:  # @inspect o",
+     "t": 3610
+    },
+    {
+     "code": "result = result and interpret_formula(body, w, subst | {variable: o}) # @inspect result",
+     "t": 3618
+    },
+    {
+     "code": "elif is_quantifier(f) and f.is_exists():",
+     "t": 3208
+    },
+    {
+     "code": "elif f.num_args() == 0:",
+     "t": 3214
+    },
+    {
+     "code": "elif f.num_args() == 1:",
+     "t": 3224
+    },
+    {
+     "code": "elif f.num_args() == 2:",
+     "t": 3229
+    },
+    {
+     "code": "if is_and(f):",
+     "t": 3238
+    },
+    {
+     "code": "elif is_or(f):",
+     "t": 3243
+    },
+    {
+     "code": "elif is_implies(f):",
+     "t": 3254
+    },
+    {
+     "code": "elif is_eq(f):",
+     "t": 3262
+    },
+    {
+     "code": "predicate, arg1, arg2 = f.decl(), f.arg(0), f.arg(1)  # @inspect predicate arg1 arg2",
+     "t": 3274
+    },
+    {
+     "code": "predicate_value = w.interpretation.predicates[predicate]  # @inspect predicate_value",
+     "t": 3292,
+     "copy": 1
+    },
+    {
+     "code": "arg1_value = interpret_term(arg1, w, subst)  # @inspect arg1_value",
+     "t": 3316
+    },
+    {
+     "code": "arg2_value = interpret_term(arg2, w, subst)  # @inspect arg2_value",
+     "t": 3369
+    },
+    {
+     "code": "result = predicate_value.get((arg1_value, arg2_value), False) # @inspect result",
+     "t": 3381
+    },
+    {
+     "code": "return result",
+     "t": 3411
+    },
+    {
+     "code": "def interpret_term(t: Term, w: FirstOrderLogicModel, subst: dict[Variable, str]) -> str:  # @inspect t w subst",
+     "t": 3321
+    },
+    {
+     "code": "if is_var(t):",
+     "t": 3321
+    },
+    {
+     "code": "result = subst[t] # @inspect result",
+     "t": 3632
+    },
+    {
+     "code": "elif t.num_args() == 0:",
+     "t": 3321
+    },
+    {
+     "code": "result = w.interpretation.constants[t] # @inspect result",
+     "t": 3345
+    },
+    {
+     "code": "return result",
+     "t": 3362,
+     "copy": 1
+    },
+    {
+     "code": "def propositionalization():",
+     "t": 3796
+    },
+    {
+     "code": "text(\"How do we perform inference in first-order logic?\")",
+     "t": 3804
+    },
+    {
+     "code": "text(\"Suppose we have the following knowledge base:\")",
+     "t": 3804
+    },
+    {
+     "code": "kb = [",
+     "t": 3817
+    },
+    {
+     "code": "Student(alice),",
+     "t": 3811
+    },
+    {
+     "code": "Student(bob),",
+     "t": 3811
+    },
+    {
+     "code": "ForAll([x], Implies(Student(x), Knows(x, arithmetic))),",
+     "t": 3817
+    },
+    {
+     "code": "Exists([x], And(Student(x), Knows(x, arithmetic))),",
+     "t": 3817
+    },
+    {
+     "code": "text(\"Let's reduce to propositional logic.\")",
+     "t": 3817
+    },
+    {
+     "code": "text(\"We can't do this in general (because first-order logic is more powerful).\")",
+     "t": 3830
+    },
+    {
+     "code": "text(\"But we can do it if we assume two things about the model:\")",
+     "t": 3837
+    },
+    {
+     "code": "image(\"images/unique-names-domain-closure.svg\", width=600)",
+     "t": 3844
+    },
+    {
+     "code": "text(r\"- Unique names: each object corresponds to **at most one** constant (not $w_2$).\")",
+     "t": 3844
+    },
+    {
+     "code": "text(r\"- Domain closure: each object corresponds to **at least one** constant (not $w_3$).\")",
+     "t": 3861
+    },
+    {
+     "code": "text(\"In this case, we can **propositionalize** the knowledge base.\")",
+     "t": 3871
+    },
+    {
+     "code": "StudentAlice = Bool(\"StudentAlice\")",
+     "t": 3878
+    },
+    {
+     "code": "StudentBob = Bool(\"StudentBob\")",
+     "t": 3889
+    },
+    {
+     "code": "KnowsAliceArithmetic = Bool(\"KnowsAliceArithmetic\")",
+     "t": 3889
+    },
+    {
+     "code": "KnowsBobArithmetic = Bool(\"KnowsBobArithmetic\")",
+     "t": 3889
+    },
+    {
+     "code": "kb = [",
+     "t": 3904,
+     "copy": 1
+    },
+    {
+     "code": "StudentAlice,",
+     "t": 3897
+    },
+    {
+     "code": "StudentBob,",
+     "t": 3897
+    },
+    {
+     "code": "And(Implies(StudentAlice, KnowsAliceArithmetic), Implies(StudentBob, KnowsBobArithmetic)),",
+     "t": 3897
+    },
+    {
+     "code": "Or(And(StudentAlice, KnowsAliceArithmetic), And(StudentBob, KnowsBobArithmetic)),",
+     "t": 3904
+    },
+    {
+     "code": "text(\"This is just propositional logic, and we can use any techniques from before (e.g., model checking).\")",
+     "t": 3904
+    },
+    {
+     "code": "text(\"In this regime, first-order logic is syntactic sugar for propositional logic.\")",
+     "t": 3920
+    },
+    {
+     "code": "text(\"In other words, it's the same expressivity, but easier to read/write.\")",
+     "t": 3926
+    },
+    {
+     "code": "text(\"But what if we don't have these assumptions?\")",
+     "t": 3951
+    },
+    {
+     "code": "def first_order_logic_inference_rules():",
+     "t": 3967
+    },
+    {
+     "code": "text(\"Recall that inference rules match formulas in the KB and produce new formulas.\")",
+     "t": 4009
+    },
+    {
+     "code": "text(\"Let us now define the modus ponens inference rule.\")",
+     "t": 4018
+    },
+    {
+     "code": "text(\"This rule operates on a special type of formula called a definite clause.\")",
+     "t": 4024
+    },
+    {
+     "code": "text(\"Definition: a **definite clause** is a formula of the following form:\")",
+     "t": 4034
+    },
+    {
+     "code": "text(r\"$\\forall x_1, \\dots, x_n. \\, (a_1 \\wedge \\dots \\wedge a_k) \\to b$\")",
+     "t": 4038
+    },
+    {
+     "code": "text(r\"...where $x_1, \\dots, x_n$ are variables, $a_1, \\dots, a_k, b$ are atomic formulas.\")",
+     "t": 4038
+    },
+    {
+     "code": "text(r\"Example: $\\forall x, y, z. \\, (\\text{Takes}(x, y) \\wedge \\text{Covers}(y, z)) \\to \\text{Knows}(x, z)$\")",
+     "t": 4052
+    },
+    {
+     "code": "text(\"Here:\")",
+     "t": 4068
+    },
+    {
+     "code": "text(r\"- Variables are $x, y, z$\")",
+     "t": 4068
+    },
+    {
+     "code": "text(r\"- Atomic formulas are $a_1 = \\text{Takes}(x, y)$, $a_2 = \\text{Covers}(y, z)$, $b = \\text{Knows}(x, z)$\")",
+     "t": 4068
+    },
+    {
+     "code": "formula = ForAll([x, y, z], Implies(And(Takes(x, y), Covers(y, z)), Knows(x, z)))",
+     "t": 4083
+    },
+    {
+     "code": "text(\"Non-example (disjunction):\")",
+     "t": 4095
+    },
+    {
+     "code": "formula = Or(Student(alice), Student(bob))",
+     "t": 4100
+    },
+    {
+     "code": "formula = Exists([x], And(Student(x), Knows(x, arithmetic)))",
+     "t": 4112,
+     "copy": 1
+    },
+    {
+     "code": "text(\"🧪 **Attempt 1**: modus ponens with exact match\")",
+     "t": 4126
+    },
+    {
+     "code": "text(\"Premises:\")",
+     "t": 4155
+    },
+    {
+     "code": "text(r\"- $a_1$\")",
+     "t": 4168
+    },
+    {
+     "code": "text(r\"- $\\dots$\")",
+     "t": 4177
+    },
+    {
+     "code": "text(r\"- $a_k$\")",
+     "t": 4177
+    },
+    {
+     "code": "text(r\"- $\\forall x_1, \\dots, x_n. \\, (a_1 \\wedge \\dots \\wedge a_k) \\to b$\")",
+     "t": 4182
+    },
+    {
+     "code": "text(\"Conclusion:\")",
+     "t": 4182
+    },
+    {
+     "code": "text(r\"- $b$\")",
+     "t": 4182
+    },
+    {
+     "code": "kb = [",
+     "t": 4212,
+     "copy": 2
+    },
+    {
+     "code": "Takes(alice, cs221),",
+     "t": 4189
+    },
+    {
+     "code": "Covers(cs221, logic),",
+     "t": 4196
+    },
+    {
+     "code": "ForAll([x, y, z], Implies(And(Takes(x, y), Covers(y, z)), Knows(x, z))),",
+     "t": 4196
+    },
+    {
+     "code": "text(r\"We would like to conclude $b$: $\\text{Knows}(\\text{alice}, \\text{logic})$\")",
+     "t": 4212
+    },
+    {
+     "code": "text(r\"However, $\\text{Takes}(\\text{alice}, \\text{cs221}) \\neq \\text{Takes}(x, y)$\")",
+     "t": 4245
+    },
+    {
+     "code": "text(\"So we can't apply the rule (no exact match).\")",
+     "t": 4273
+    },
+    {
+     "code": "text(\"💡 Solution: substitution and unification\")",
+     "t": 4384
+    },
+    {
+     "code": "introduce_substitution()",
+     "t": 4394
+    },
+    {
+     "code": "introduce_unification()",
+     "t": 4498
+    },
+    {
+     "code": "text(\"💡 **Attempt 2**: modus ponens with substitution and unification\")",
+     "t": 4636
+    },
+    {
+     "code": "text(\"Premises:\")",
+     "t": 4650,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"- $a_1'$\")",
+     "t": 4658
+    },
+    {
+     "code": "text(r\"- $\\dots$\")",
+     "t": 4658,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"- $a_k'$\")",
+     "t": 4664
+    },
+    {
+     "code": "text(r\"- $\\forall x_1, \\dots, x_n. \\, (a_1 \\wedge \\dots \\wedge a_k) \\to b$\")",
+     "t": 4664,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"- $\\theta = \\text{unify}(a_1' \\wedge \\dots \\wedge a_k', a_1 \\wedge \\dots \\wedge a_k)$\")",
+     "t": 4664
+    },
+    {
+     "code": "text(\"Conclusion:\")",
+     "t": 4676,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"- $\\text{substitute}(b, \\theta) = b'$\")",
+     "t": 4691
+    },
+    {
+     "code": "kb = [",
+     "t": 4700,
+     "copy": 3
+    },
+    {
+     "code": "Takes(alice, cs221),",
+     "t": 4691,
+     "copy": 1
+    },
+    {
+     "code": "Covers(cs221, logic),",
+     "t": 4691,
+     "copy": 1
+    },
+    {
+     "code": "ForAll([x, y, z], Implies(And(Takes(x, y), Covers(y, z)), Knows(x, z))),",
+     "t": 4700,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"Find the substitution to make $a_1' \\wedge a_2'$ equal to $a_1 \\wedge a_2$\")",
+     "t": 4700
+    },
+    {
+     "code": "theta = unify(  # @inspect theta @stepover",
+     "t": 4723
+    },
+    {
+     "code": "And(Takes(alice, cs221), Covers(cs221, logic)),",
+     "t": 4728
+    },
+    {
+     "code": "And(Takes(x, y), Covers(y, z)),",
+     "t": 4737
+    },
+    {
+     "code": "{})",
+     "t": 4737
+    },
+    {
+     "code": "if theta is not None:",
+     "t": 4737
+    },
+    {
+     "code": "result = substitute(Knows(x, z), theta) # @inspect result @stepover",
+     "t": 4737
+    },
+    {
+     "code": "text(\"⏱️ Complexity:\")",
+     "t": 4767
+    },
+    {
+     "code": "text(r\"- Each application of modus ponens produces an atomic formula (e.g., $\\text{Knows}(\\text{alice}, \\text{logic})$)\")",
+     "t": 4782
+    },
+    {
+     "code": "text(r\"- If we have no functions, then the complexity is $(\\text{number-of-constant-symbols})^{\\text{maximum-predicate-arity}}$\")",
+     "t": 4789
+    },
+    {
+     "code": "text(\"- If we have functions, then the complexity is possibly infinite:\")",
+     "t": 4797
+    },
+    {
+     "code": "Knows(alice, logic)",
+     "t": 4804
+    },
+    {
+     "code": "Knows(father(alice), logic)",
+     "t": 4810
+    },
+    {
+     "code": "Knows(father(father(alice)), logic)",
+     "t": 4810
+    },
+    {
+     "code": "Knows(father(father(father(alice))), logic)",
+     "t": 4817
+    },
+    {
+     "code": "text(\"✅ Properties of modus ponens:\")",
+     "t": 4817
+    },
+    {
+     "code": "text(r\"- Sound: if KB proves $f$ ($\\text{KB} \\vdash f$), then KB entails $f$ ($\\text{KB} \\models f$)\")",
+     "t": 4822
+    },
+    {
+     "code": "text(r\"- Not complete: there are formulas where KB entails $f$ ($\\text{KB} \\models f$) but KB doesn't prove $f$ ($\\text{KB} \\vdash f$)\")",
+     "t": 4826
+    },
+    {
+     "code": "text(r\"  * Example: $\\text{KB} = \\{\\text{Rain} \\vee \\text{Snow}, \\text{Rain} \\to \\text{Wet}, \\text{Snow} \\to \\text{Wet}\\}$ entails $\\text{Wet}$, but modus ponens can't derive it (the disjunction isn't a definite clause)\")",
+     "t": 4839
+    },
+    {
+     "code": "text(\"- Need the resolution rule to be complete\")",
+     "t": 4857
+    },
+    {
+     "code": "text(\"📝 Summary:\")",
+     "t": 4866,
+     "copy": 3
+    },
+    {
+     "code": "text(\"- Modus ponens: works on definite clauses\")",
+     "t": 4866
+    },
+    {
+     "code": "text(\"- Intuition: no disjunction (or, exists) allowed\")",
+     "t": 4874
+    },
+    {
+     "code": "text(\"- Substitution: search and replace on terms in a formula\")",
+     "t": 4908
+    },
+    {
+     "code": "text(\"- Unification: find a substitution that makes two terms equal\")",
+     "t": 4913
+    },
+    {
+     "code": "def introduce_substitution():",
+     "t": 4394
+    },
+    {
+     "code": "text(\"🔁 Substitution: search and replace on terms in a formula\")",
+     "t": 4394
+    },
+    {
+     "code": "formula = Knows(x, y)",
+     "t": 4403
+    },
+    {
+     "code": "subst = {x: alice, y: cs221}",
+     "t": 4416
+    },
+    {
+     "code": "result = substitute(formula, subst) # @inspect result",
+     "t": 4416
+    },
+    {
+     "code": "formula = And(Student(x), Knows(x, y))  # Student(x) ∧ Knows(x, y)",
+     "t": 4463
+    },
+    {
+     "code": "subst = {x: alice, y: z}",
+     "t": 4463
+    },
+    {
+     "code": "result = substitute(formula, subst) # @inspect result @stepover",
+     "t": 4485
+    },
+    {
+     "code": "def substitute(f: Formula, subst: dict[Variable, Term]) -> Formula:  # @inspect f subst",
+     "t": 4416
+    },
+    {
+     "code": "if f in subst:",
+     "t": 4416
+    },
+    {
+     "code": "result = subst[f] # @inspect result",
+     "t": 4424
+    },
+    {
+     "code": "new_args = [substitute(f.arg(i), subst) for i in range(f.num_args())]  # @inspect new_args",
+     "t": 4420
+    },
+    {
+     "code": "result = f.decl()(*new_args) # @inspect result",
+     "t": 4448
+    },
+    {
+     "code": "return result",
+     "t": 4428,
+     "copy": 2
+    },
+    {
+     "code": "def introduce_unification():",
+     "t": 4503
+    },
+    {
+     "code": "text(\"🧩 Unification: find a substitution that makes two terms equal\")",
+     "t": 4508
+    },
+    {
+     "code": "result = unify(Knows(x, y), Knows(alice, bob), {}) # @inspect result",
+     "t": 4517
+    },
+    {
+     "code": "result = unify(Knows(alice, y), Knows(x, z), {}) # @inspect result @stepover",
+     "t": 4592
+    },
+    {
+     "code": "result = unify(Knows(alice, y), Knows(bob, z), {}) # Should fail! @inspect result @stepover",
+     "t": 4606
+    },
+    {
+     "code": "def unify(f1: Formula, f2: Formula, subst: dict[Variable, Term]) -> dict[Variable, Term]:  # @inspect f1 f2 subst",
+     "t": 4549
+    },
+    {
+     "code": "if f1 == f2:",
+     "t": 4554
+    },
+    {
+     "code": "elif is_variable(f1):  # @stepover",
+     "t": 4554
+    },
+    {
+     "code": "subst[f1] = substitute(f2, subst)  # @inspect subst @stepover",
+     "t": 4583
+    },
+    {
+     "code": "return subst",
+     "t": 4583,
+     "copy": 1
+    },
+    {
+     "code": "elif is_variable(f2):  # @stepover",
+     "t": 4561
+    },
+    {
+     "code": "if f1.decl() != f2.decl():",
+     "t": 4569
+    },
+    {
+     "code": "for i in range(f1.num_args()):",
+     "t": 4573
+    },
+    {
+     "code": "if unify(f1.arg(i), f2.arg(i), subst) is None:",
+     "t": 4573
+    },
+    {
+     "code": "return subst",
+     "t": 4583,
+     "copy": 3
+    },
+    {
+     "code": "def natural_language_to_first_order_logic():",
+     "t": 4917
+    },
+    {
+     "code": "text(\"First-order logic can be used to encode natural language sentences.\")",
+     "t": 4921
+    },
+    {
+     "code": "text(\"*Alice and Bob both know arithmetic.*\")",
+     "t": 4944,
+     "copy": 1
+    },
+    {
+     "code": "formula = And(Knows(alice, arithmetic), Knows(bob, arithmetic))",
+     "t": 4953
+    },
+    {
+     "code": "text(\"*All students know arithmetic.*\")",
+     "t": 4953,
+     "copy": 1
+    },
+    {
+     "code": "formula = ForAll([x], Implies(Student(x), Knows(x, arithmetic)))",
+     "t": 4959,
+     "copy": 1
+    },
+    {
+     "code": "text(\"*Some student knows arithmetic.*\")",
+     "t": 4962
+    },
+    {
+     "code": "formula = Exists([x], And(Student(x), Knows(x, arithmetic)))",
+     "t": 4971,
+     "copy": 2
+    },
+    {
+     "code": "text(r\"Universal quantification ($\\forall$) is usually paired with an implication ($\\to$).\")",
+     "t": 4988
+    },
+    {
+     "code": "text(r\"Existential quantification ($\\exists$) is usually paired with a conjunction ($\\wedge$).\")",
+     "t": 5014
+    },
+    {
+     "code": "text(\"⚠️ Probably wrong:\")",
+     "t": 5020
+    },
+    {
+     "code": "formula = ForAll([x], And(Student(x), Knows(x, arithmetic)))",
+     "t": 5024
+    },
+    {
+     "code": "text(\"*Every object is both a student and knows arithmetic.*\")",
+     "t": 5035
+    },
+    {
+     "code": "formula = Exists([x], Implies(Student(x), Knows(x, arithmetic)))",
+     "t": 5041
+    },
+    {
+     "code": "text(\"*Some object is either not a student or knows arithmetic.*\")",
+     "t": 5048
+    },
+    {
+     "code": "text(\"*There is some course that every student has taken.*\")",
+     "t": 5057
+    },
+    {
+     "code": "formula = Exists([x], And(Course(x), ForAll([y], Implies(Student(y), Takes(y, x)))))",
+     "t": 5094
+    },
+    {
+     "code": "text(\"*If a student takes a course and the course covers a concept, then the student knows the concept.*\")",
+     "t": 5120
+    },
+    {
+     "code": "formula = ForAll([x, y, z], Implies(And(Student(x), Takes(x, y), Course(y), Covers(y, z), Concept(z)), Knows(x, z)))",
+     "t": 5195
+    },
+    {
+     "code": "text(\"*Every even integer greater than 2 is the sum of two prime numbers.*\")",
+     "t": 5230,
+     "copy": 1
+    },
+    {
+     "code": "formula = ForAll([x], Implies(And(Even(x), GreaterThan(x, two)), Exists([y, z], And(Prime(y), Prime(z), add(y, z) == x))))",
+     "t": 5245
+    }
+   ]
+  }
+ ]
+}

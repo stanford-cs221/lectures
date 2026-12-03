@@ -1,0 +1,1735 @@
+{
+ "format": 1,
+ "lecture": "improved_policy_gradient",
+ "file": "improved_policy_gradient.py",
+ "recordings": [
+  {
+   "term": "Autumn 2026",
+   "date": "2026-10-22",
+   "panopto": {
+    "host": "https://stanford-pilot.hosted.panopto.com",
+    "session": "5e2d4316-61ab-4dc4-b4f9-b4c20169e902"
+   },
+   "notes_commit": "6ace542b8bd5044ad0f5e60ffb9174e494d7ec71",
+   "aligner": "desc+hide",
+   "lines": [
+    {
+     "code": "def main():",
+     "t": 500
+    },
+    {
+     "code": "text(\"# Improved policy gradient\")",
+     "t": 507
+    },
+    {
+     "code": "text(r\"Last unit: policy gradient (REINFORCE) optimizes the policy $\\pi_\\theta(a \\mid s)$ directly\")",
+     "t": 507
+    },
+    {
+     "code": "text(\"This unit: better policy gradient methods\")",
+     "t": 522
+    },
+    {
+     "code": "review_policy_gradient()",
+     "t": 522
+    },
+    {
+     "code": "credit_assignment()",
+     "t": 1347
+    },
+    {
+     "code": "variance_reduction()",
+     "t": 1899
+    },
+    {
+     "code": "future_utility()",
+     "t": 2492
+    },
+    {
+     "code": "baselines()",
+     "t": 3261
+    },
+    {
+     "code": "bootstrapping()",
+     "t": 4334
+    },
+    {
+     "code": "critic_free()",
+     "t": 4681
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 4922
+    },
+    {
+     "code": "text(r\"- The game: find a low-bias, low-variance estimate of $\\mathbb E_{\\tau \\sim p_\\theta}[\\nabla_\\theta \\log p_\\theta(\\tau) u(\\tau)]$\")",
+     "t": 4927
+    },
+    {
+     "code": "text(\"- Variance reduction = better credit assignment\")",
+     "t": 4939
+    },
+    {
+     "code": "text(\"- Idea 1: use future utility $u_t$ instead of utility of entire rollout\")",
+     "t": 4949
+    },
+    {
+     "code": "text(\"- Idea 2: use baselines (is this action good relative to other actions?)\")",
+     "t": 4953
+    },
+    {
+     "code": "text(\"- Idea 3: use bootstrapping (use $\\hat Q(s_t, a_t)$ instead of $u_t$)\")",
+     "t": 4960
+    },
+    {
+     "code": "text(\"Next time: what if there are adversaries in the environment?\")",
+     "t": 4970
+    },
+    {
+     "code": "def review_policy_gradient():",
+     "t": 529
+    },
+    {
+     "code": "text(\"Three ways to get a policy:\")",
+     "t": 529
+    },
+    {
+     "code": "text(r\"- Model-based: estimate the MDP $\\to$ $\\hat Q(s, a)$ $\\to$ policy $\\pi(s)$\")",
+     "t": 539
+    },
+    {
+     "code": "image(\"images/rl-model-based.svg\", width=600)",
+     "t": 575
+    },
+    {
+     "code": "text(r\"- Value-based: estimate Q-values $\\hat Q(s, a)$ $\\to$ policy $\\pi(s)$\")",
+     "t": 584
+    },
+    {
+     "code": "image(\"images/rl-q-learning.svg\", width=600)",
+     "t": 616
+    },
+    {
+     "code": "text(r\"- Policy-based: estimate the policy $\\pi_\\theta(a \\mid s)$ directly\")",
+     "t": 649
+    },
+    {
+     "code": "image(\"images/rl-policy-gradient.svg\", width=600)",
+     "t": 652
+    },
+    {
+     "code": "text(r\"Think of the policy as a probabilistic classifier (input $s$ $\\to$ distribution over actions $a$).\")",
+     "t": 652
+    },
+    {
+     "code": "text(r\"**Imitation learning**: given an expert demonstration $(s_0, a_0, s_1, a_1, \\dots)$\")",
+     "t": 680
+    },
+    {
+     "code": "text(r\"- Maximize $\\displaystyle \\sum_t \\log \\pi_\\theta(a_t \\mid s_t)$\")",
+     "t": 726
+    },
+    {
+     "code": "text(r\"**Reinforcement learning**: we don't have demonstrations!\")",
+     "t": 726
+    },
+    {
+     "code": "text(\"- Agent has to actively collect its own data\")",
+     "t": 737
+    },
+    {
+     "code": "text(\"- Only get rewards (could be delayed!)\")",
+     "t": 743
+    },
+    {
+     "code": "text(r\"Given a fixed policy $\\pi_\\theta$\")",
+     "t": 767
+    },
+    {
+     "code": "text(r\"...we can sample a rollout $\\tau = (s_0, a_0, r_0, s_1, a_1, r_1, \\dots)$\")",
+     "t": 781
+    },
+    {
+     "code": "text(r\"...with utility $u(\\tau) = r_0 + \\gamma r_1 + \\gamma^2 r_2 + \\cdots$\")",
+     "t": 819
+    },
+    {
+     "code": "text(r\"...and probability $\\displaystyle p_\\theta(\\tau) = \\prod_t \\underbrace{\\pi_\\theta(a_t \\mid s_t)}_\\text{policy} \\, \\underbrace{T(s_t, a_t, s_{t+1})}_\\text{transitions}$\")",
+     "t": 825
+    },
+    {
+     "code": "text(r\"Objective: find the policy $\\pi_\\theta$ that maximizes expected utility\")",
+     "t": 882
+    },
+    {
+     "code": "text(r\"$\\displaystyle V(\\theta) = \\mathbb E_{\\tau \\sim p_\\theta}[u(\\tau)] = \\sum_\\tau p_\\theta(\\tau) u(\\tau)$\")",
+     "t": 906
+    },
+    {
+     "code": "text(r\"To optimize $V(\\theta)$, we need to take the gradient.\")",
+     "t": 933
+    },
+    {
+     "code": "text(r\"We can't compute $V(\\theta)$ or $\\nabla V(\\theta)$ exactly because of the sum over exponentially many rollouts $\\tau$.\")",
+     "t": 956
+    },
+    {
+     "code": "text(r\"**Policy gradient theorem**: $\\nabla_\\theta V(\\theta) = \\mathbb E_{\\tau \\sim p_\\theta}[u(\\tau) \\nabla_\\theta \\log p_\\theta(\\tau)]$\")",
+     "t": 979
+    },
+    {
+     "code": "text(\"This shows a natural way to estimate the gradient (REINFORCE):\")",
+     "t": 1015
+    },
+    {
+     "code": "text(r\"1. Sample rollout $\\tau \\sim p_\\theta$ given current policy $\\pi_\\theta$\")",
+     "t": 1035
+    },
+    {
+     "code": "text(r\"2. Compute $\\nabla_\\theta J(\\theta, \\tau) = u(\\tau) \\nabla_\\theta \\log p_\\theta(\\tau)$\")",
+     "t": 1048
+    },
+    {
+     "code": "text(r\"3. Update policy $\\pi_\\theta$ using gradient: $\\theta \\leftarrow \\theta + \\eta \\nabla_\\theta J(\\theta, \\tau)$ (gradient ascent)\")",
+     "t": 1065
+    },
+    {
+     "code": "text(\"REINFORCE provides an unbiased estimate of the policy gradient:\")",
+     "t": 1085
+    },
+    {
+     "code": "text(r\"- $\\mathbb E_{\\tau \\sim p_\\theta}[\\nabla_\\theta J(\\theta, \\tau)] = \\nabla_\\theta V(\\theta)$\")",
+     "t": 1111
+    },
+    {
+     "code": "text(r\"- Note: this only applies to the gradient, not the function: $\\mathbb E_{\\tau \\sim p_\\theta}[J(\\theta, \\tau)] \\neq V(\\theta)$\")",
+     "t": 1124
+    },
+    {
+     "code": "text(r\"The transitions $T$ don't depend on $\\theta$, so we don't need to know the MDP:\")",
+     "t": 1145
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\nabla_\\theta J(\\theta, \\tau) = u(\\tau) \\nabla_\\theta \\log p_\\theta(\\tau) = u(\\tau) \\sum_t \\nabla_\\theta \\log \\pi_\\theta(a_t \\mid s_t)$\")",
+     "t": 1171
+    },
+    {
+     "code": "text(\"Interpretation: imitation learning on the agent's own rollouts, weighted by their utility.\")",
+     "t": 1183
+    },
+    {
+     "code": "text(\"**Example**: flaky tram MDP\")",
+     "t": 1228
+    },
+    {
+     "code": "mdp = FlakyTramMDP(num_locs=6, failure_prob=0.1)  # @stepover",
+     "t": 1244
+    },
+    {
+     "code": "rollout = Rollout(steps=[  # @inspect rollout",
+     "t": 1253
+    },
+    {
+     "code": "Step(action=\"walk\", prob=1, reward=-1, state=2),",
+     "t": 1253
+    },
+    {
+     "code": "Step(action=\"walk\", prob=1, reward=-1, state=3),",
+     "t": 1253
+    },
+    {
+     "code": "Step(action=\"tram\", prob=1, reward=-2, state=6),",
+     "t": 1253
+    },
+    {
+     "code": "], discount=1)",
+     "t": 1282
+    },
+    {
+     "code": "graph(draw_rollout_graph(mdp, rollout))  # @stepover",
+     "t": 1312
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\nabla_\\theta J(\\theta, \\tau) = -4 \\big(\\nabla_\\theta \\log \\pi_\\theta(\\text{walk} \\mid 1) + \\nabla_\\theta \\log \\pi_\\theta(\\text{walk} \\mid 2) + \\nabla_\\theta \\log \\pi_\\theta(\\text{tram} \\mid 3)\\big)$\")",
+     "t": 1319
+    },
+    {
+     "code": "text(\"REINFORCE is the simplest policy gradient method.\")",
+     "t": 1327
+    },
+    {
+     "code": "text(\"How can we improve on REINFORCE?\")",
+     "t": 1331
+    },
+    {
+     "code": "def successors(self, state: Any) -> list[Step]:",
+     "t": 4495,
+     "copy": 2
+    },
+    {
+     "code": "if state == \"S\":  # Door: left is worth 1 point more than right",
+     "t": 4495
+    },
+    {
+     "code": "if state == \"A\":  # Spin a wheel: 0 or 20 points",
+     "t": 4495
+    },
+    {
+     "code": "return [",
+     "t": 4524,
+     "copy": 6
+    },
+    {
+     "code": "Step(action=\"spin\", prob=0.5, reward=0, state=\"E\"),",
+     "t": 4516
+    },
+    {
+     "code": "Step(action=\"spin\", prob=0.5, reward=20, state=\"E\"),",
+     "t": 4516
+    },
+    {
+     "code": "def credit_assignment():",
+     "t": 1347
+    },
+    {
+     "code": "text(\"Reinforcement learning is hard because:\")",
+     "t": 1347
+    },
+    {
+     "code": "text(\"1. Agent has to collect its own data (rollouts)\")",
+     "t": 1355
+    },
+    {
+     "code": "text(\"2. Rewards can be delayed\")",
+     "t": 1355
+    },
+    {
+     "code": "text(\"The immediate reward doesn't tell you how good the last action was!\")",
+     "t": 1362
+    },
+    {
+     "code": "text(\"**Example** (robotics):\")",
+     "t": 1387
+    },
+    {
+     "code": "image(\"https://rail.eecs.berkeley.edu/datasets/bridge_release/raw/bridge_data_v1/berkeley/toykitchen2/put_potato_in_pot_cardboard_fence/2022-01-28_11-25-48/raw/traj_group0/traj13/images0/im_0.jpg\", width=200)",
+     "t": 1393
+    },
+    {
+     "code": "text(\"- Task: put the potato in the pot\")",
+     "t": 1393
+    },
+    {
+     "code": "text(\"- States: camera image + positions of the robot's joints\")",
+     "t": 1401
+    },
+    {
+     "code": "text(\"- Actions: small motions of the gripper (move, rotate, open, close)\")",
+     "t": 1401
+    },
+    {
+     "code": "text(\"- Reward: 1 if the potato ends up in the pot (after hundreds of actions), 0 otherwise\")",
+     "t": 1413
+    },
+    {
+     "code": "text(\"- If the potato slips out at the end, was it the approach, the grasp, or the release?\")",
+     "t": 1425
+    },
+    {
+     "code": "text(\"**Example** (math):\")",
+     "t": 1437
+    },
+    {
+     "code": "text(\"- States: problem + solution generated so far\")",
+     "t": 1444
+    },
+    {
+     "code": "text(\"- Actions: generate next token\")",
+     "t": 1449
+    },
+    {
+     "code": "text(\"- Reward: 1 if the final answer is correct, 0 otherwise\")",
+     "t": 1457
+    },
+    {
+     "code": "text(\"Problem: *What is the sum of the first 100 positive integers?*\")",
+     "t": 1461
+    },
+    {
+     "code": "text(r\"Solution: *Pair up the numbers: $1 + 100 = 2 + 99 = \\cdots = 101$. There are $100$ pairs, so the sum is $100 \\cdot 101 = 10100$.*\")",
+     "t": 1466
+    },
+    {
+     "code": "text(\"- Reward: 0 (the answer is 5050)\")",
+     "t": 1473
+    },
+    {
+     "code": "text(\"- The idea of pairing up the numbers was great; the mistake is \\\"100 pairs\\\" (should be 50)\")",
+     "t": 1477
+    },
+    {
+     "code": "text(\"- Which tokens are to blame?\")",
+     "t": 1482
+    },
+    {
+     "code": "text(\"Examine the REINFORCE gradient:\")",
+     "t": 1493
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\nabla_\\theta J(\\theta, \\tau) = \\underbrace{u(\\tau)}_\\text{same for every $t$} \\sum_t \\nabla_\\theta \\log \\pi_\\theta(a_t \\mid s_t)$\")",
+     "t": 1498
+    },
+    {
+     "code": "text(r\"REINFORCE gives **every** action $a_t$ in the rollout the same credit (or blame) $u(\\tau)$.\")",
+     "t": 1505
+    },
+    {
+     "code": "text(\"Mathematically sound: it's still an unbiased estimate of the policy gradient!\")",
+     "t": 1541
+    },
+    {
+     "code": "text(\"After averaging over many rollouts, the good actions do come out ahead.\")",
+     "t": 1560
+    },
+    {
+     "code": "text(\"**Credit assignment problem**: which actions are responsible for the outcome?\")",
+     "t": 1573
+    },
+    {
+     "code": "text(\"**Example** (game show):\")",
+     "t": 1588
+    },
+    {
+     "code": "mdp = GameShow1MDP()  # @stepover",
+     "t": 1594
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp))  # @stepover",
+     "t": 1601
+    },
+    {
+     "code": "text(\"1. Choose a door: `left` (10 points) or `right` (1 point)\")",
+     "t": 1601
+    },
+    {
+     "code": "text(\"2. Choose a door: `left` (2 points) or `right` (1 point)\")",
+     "t": 1609
+    },
+    {
+     "code": "rollout = Rollout(steps=[Step(action=\"left\", prob=1, reward=10, state=\"A\"), Step(action=\"right\", prob=1, reward=1, state=\"E\")], discount=1)",
+     "t": 1642
+    },
+    {
+     "code": "graph(draw_rollout_graph(mdp, rollout, show_utility=True))  # @stepover",
+     "t": 1647
+    },
+    {
+     "code": "rollout = Rollout(steps=[Step(action=\"right\", prob=1, reward=1, state=\"A\"), Step(action=\"left\", prob=1, reward=2, state=\"E\")], discount=1)",
+     "t": 1651
+    },
+    {
+     "code": "graph(draw_rollout_graph(mdp, rollout, show_utility=True))  # @stepover",
+     "t": 1651,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Step 2: from A, `right` (utility 11) looks better than `left` (utility 3)\")",
+     "t": 1658
+    },
+    {
+     "code": "text(r\"Policy:\")",
+     "t": 1697
+    },
+    {
+     "code": "text(r\"- $\\pi_\\theta(\\text{left} \\mid S) = \\sigma(\\theta_S)$\")",
+     "t": 1704
+    },
+    {
+     "code": "text(r\"- $\\pi_\\theta(\\text{left} \\mid A) = \\sigma(\\theta_A)$\")",
+     "t": 1724
+    },
+    {
+     "code": "text(r\"- $\\sigma(\\theta) = (1 + e^{-\\theta})^{-1}$ is the logistic function\")",
+     "t": 1743
+    },
+    {
+     "code": "text(r\"- Initialize $\\theta = 0$, which gives a uniform distribution over $\\{\\text{left}, \\text{right}\\}$\")",
+     "t": 1766
+    },
+    {
+     "code": "text(\"Let's run REINFORCE (from last time) on this game show.\")",
+     "t": 1785
+    },
+    {
+     "code": "text(\"We train 10 times (with different random seeds) and average:\")",
+     "t": 1785
+    },
+    {
+     "code": "set_random_seed(0)  # So that the cache key is deterministic (run_rl seeds each trial itself)",
+     "t": 1795
+    },
+    {
+     "code": "learning_curves[\"REINFORCE\"] = cached(run_rl)(mdp, GameShowReinforce)  # @stepover",
+     "t": 1795
+    },
+    {
+     "code": "text(r\"Expected utility $V(\\theta)$ of the policy after each rollout (the best possible is 12):\")",
+     "t": 1803
+    },
+    {
+     "code": "plot_learning_curves(\"utility\", \"expected utility\")  # @stepover",
+     "t": 1826
+    },
+    {
+     "code": "text(r\"Probability of choosing `left` in step 2 (the better choice):\")",
+     "t": 1832
+    },
+    {
+     "code": "plot_learning_curves(\"pi_left_A\", \"π(left | A)\")  # @stepover",
+     "t": 1838
+    },
+    {
+     "code": "text(\"REINFORCE can get stuck choosing `right` in step 2:\")",
+     "t": 1846
+    },
+    {
+     "code": "text(\"- Once step 1 always chooses `left`, every rollout has utility 11 or 12\")",
+     "t": 1851
+    },
+    {
+     "code": "text(\"- So whatever step 2 chooses gets pushed up by about 11\")",
+     "t": 1860
+    },
+    {
+     "code": "text(\"- If `right` gets ahead early, it keeps getting pushed up\")",
+     "t": 1873
+    },
+    {
+     "code": "text(\"How do we fix this?\")",
+     "t": 1881
+    },
+    {
+     "code": "def variance_reduction():",
+     "t": 1902
+    },
+    {
+     "code": "text(\"We can understand improvements to REINFORCE through the lens of variance reduction.\")",
+     "t": 1909
+    },
+    {
+     "code": "text(\"Consider the simple mean estimation problem:\")",
+     "t": 1921
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\mu = \\mathbb E_{i \\sim p}[f(i)] = \\sum_i p(i) f(i)$\")",
+     "t": 1932
+    },
+    {
+     "code": "set_random_seed(3)",
+     "t": 1932
+    },
+    {
+     "code": "probs = torch.tensor([0.1, 0.4, 0.2, 0.3])  # p(0), p(1), ... @inspect probs",
+     "t": 1949
+    },
+    {
+     "code": "points = torch.tensor([-4., -6., 6., 8.])  # f(0), f(1), ... @inspect points",
+     "t": 1962
+    },
+    {
+     "code": "text(r\"This is the true mean $\\mu$ that we want to estimate (in general, unknown):\")",
+     "t": 1972
+    },
+    {
+     "code": "mu = probs @ points  # @inspect mu",
+     "t": 1980
+    },
+    {
+     "code": "text(r\"An **estimator** is any random variable that tries to get close to $\\mu$.\")",
+     "t": 1989
+    },
+    {
+     "code": "text(\"Each estimator has a **bias** and a **variance** (and a cost).\")",
+     "t": 1999
+    },
+    {
+     "code": "text(r\"**Estimator 1** (one sample)\")",
+     "t": 2008
+    },
+    {
+     "code": "text(r\"The simplest estimator of $\\mu$:\")",
+     "t": 2008
+    },
+    {
+     "code": "text(r\"Sample a single $i \\sim p$ and return $f(i)$.\")",
+     "t": 2014
+    },
+    {
+     "code": "def estimator1():",
+     "t": 2020
+    },
+    {
+     "code": "index = torch.multinomial(probs, num_samples=1)  # @inspect index",
+     "t": 2026
+    },
+    {
+     "code": "estimate = points[index]  # @inspect estimate",
+     "t": 2030
+    },
+    {
+     "code": "return estimate",
+     "t": 2030
+    },
+    {
+     "code": "estimate = estimator1()  # @inspect estimate",
+     "t": 2020
+    },
+    {
+     "code": "estimate = estimator1()  # @inspect estimate @stepover",
+     "t": 2039
+    },
+    {
+     "code": "estimate = estimator1()  # @inspect estimate @stepover",
+     "t": 2039,
+     "copy": 1
+    },
+    {
+     "code": "running_means = evaluate_estimator(estimator1)  # @stepover",
+     "t": 2046
+    },
+    {
+     "code": "plot_running_means(running_means, mu, title=\"one sample\")  # @stepover",
+     "t": 2052
+    },
+    {
+     "code": "text(r\"Each line is an independent run: the average of the first $n$ estimates (the dashed line is $\\mu$).\")",
+     "t": 2057
+    },
+    {
+     "code": "text(\"All runs converge to the true mean (the estimator is unbiased); how fast depends on the variance.\")",
+     "t": 2064
+    },
+    {
+     "code": "text(r\"**Estimator 2** (average of 5 samples)\")",
+     "t": 2077
+    },
+    {
+     "code": "text(\"A more expensive estimator is to sample 5 points and average them:\")",
+     "t": 2102
+    },
+    {
+     "code": "def estimator2():",
+     "t": 2107
+    },
+    {
+     "code": "indices = torch.multinomial(probs, num_samples=5, replacement=True)  # @inspect indices",
+     "t": 2117
+    },
+    {
+     "code": "values = points[indices]  # @inspect values",
+     "t": 2117
+    },
+    {
+     "code": "estimate = torch.mean(values)  # @inspect estimate",
+     "t": 2121
+    },
+    {
+     "code": "return estimate",
+     "t": 2121,
+     "copy": 1
+    },
+    {
+     "code": "estimate = estimator2()  # @inspect estimate",
+     "t": 2117
+    },
+    {
+     "code": "estimate = estimator2()  # @inspect estimate @stepover",
+     "t": 2121
+    },
+    {
+     "code": "estimate = estimator2()  # @inspect estimate @stepover",
+     "t": 2128,
+     "copy": 1
+    },
+    {
+     "code": "running_means = evaluate_estimator(estimator2)  # @stepover",
+     "t": 2128
+    },
+    {
+     "code": "plot_running_means(running_means, mu, title=\"average of 5 samples\")  # @stepover",
+     "t": 2137
+    },
+    {
+     "code": "text(r\"**Estimator 3** (one sample + noise)\")",
+     "t": 2144
+    },
+    {
+     "code": "text(\"A worse estimator is to add noise, but it's still unbiased:\")",
+     "t": 2168
+    },
+    {
+     "code": "def estimator3():",
+     "t": 2185
+    },
+    {
+     "code": "index = torch.multinomial(probs, num_samples=1)  # @inspect index",
+     "t": 2185,
+     "copy": 1
+    },
+    {
+     "code": "noise = 10 * torch.randn(1)  # @inspect noise",
+     "t": 2185
+    },
+    {
+     "code": "estimate = points[index] + noise  # @inspect estimate",
+     "t": 2198
+    },
+    {
+     "code": "return estimate",
+     "t": 2206,
+     "copy": 2
+    },
+    {
+     "code": "estimate = estimator3()  # @inspect estimate",
+     "t": 2185
+    },
+    {
+     "code": "estimate = estimator3()  # @inspect estimate @stepover",
+     "t": 2217
+    },
+    {
+     "code": "estimate = estimator3()  # @inspect estimate @stepover",
+     "t": 2222,
+     "copy": 1
+    },
+    {
+     "code": "running_means = evaluate_estimator(estimator3)  # @stepover",
+     "t": 2232
+    },
+    {
+     "code": "plot_running_means(running_means, mu, title=\"one sample + noise\")  # @stepover",
+     "t": 2232
+    },
+    {
+     "code": "text(r\"**Estimator 4** (one sample with offset)\")",
+     "t": 2239
+    },
+    {
+     "code": "text(r\"Suppose we have a magic function $\\text{offset}(i)$ that has mean 0: $\\mathbb E_{i \\sim p}[\\text{offset}(i)] = 0$.\")",
+     "t": 2239
+    },
+    {
+     "code": "text(r\"Then $\\mathbb E[f(i) - \\text{offset}(i)] = \\mathbb E[f(i)] - \\mathbb E[\\text{offset}(i)] = \\mathbb E[f(i)]$, so $f(i) - \\text{offset}(i)$ is also unbiased.\")",
+     "t": 2250
+    },
+    {
+     "code": "def estimator4():",
+     "t": 2313
+    },
+    {
+     "code": "offsets = torch.tensor([-6., -6., 6., 6.])",
+     "t": 2369
+    },
+    {
+     "code": "index = torch.multinomial(probs, num_samples=1)  # @inspect index",
+     "t": 2487,
+     "copy": 2
+    },
+    {
+     "code": "estimate = points[index] - offsets[index]  # @inspect estimate",
+     "t": 2487
+    },
+    {
+     "code": "return estimate",
+     "t": 2487,
+     "copy": 3
+    },
+    {
+     "code": "estimate = estimator4()  # @inspect estimate",
+     "t": 2340
+    },
+    {
+     "code": "estimate = estimator4()  # @inspect estimate @stepover",
+     "t": 2487
+    },
+    {
+     "code": "estimate = estimator4()  # @inspect estimate @stepover",
+     "t": 2487,
+     "copy": 1
+    },
+    {
+     "code": "running_means = evaluate_estimator(estimator4)  # @stepover",
+     "t": 2492
+    },
+    {
+     "code": "plot_running_means(running_means, mu, title=\"one sample with offset\")  # @stepover",
+     "t": 2492
+    },
+    {
+     "code": "text(\"Same cost as the simplest estimator, but much lower variance.\")",
+     "t": 2492
+    },
+    {
+     "code": "def future_utility():",
+     "t": 2499
+    },
+    {
+     "code": "text(r\"Policy gradient goal: estimate $\\nabla_\\theta V(\\theta)$, where $V(\\theta) = \\mathbb E_{\\tau \\sim p_\\theta}[u(\\tau)]$\")",
+     "t": 2499
+    },
+    {
+     "code": "text(\"REINFORCE is just one way to do it:\")",
+     "t": 2516
+    },
+    {
+     "code": "text(r\"- Sample rollout $\\tau \\sim p_\\theta$\")",
+     "t": 2523
+    },
+    {
+     "code": "text(r\"- Compute $\\displaystyle \\nabla_\\theta J(\\theta, \\tau) = \\sum_t u(\\tau) \\nabla_\\theta \\log \\pi_\\theta(a_t \\mid s_t)$\")",
+     "t": 2529
+    },
+    {
+     "code": "text(\"Problem: utility of entire rollout is applied to every action\")",
+     "t": 2529
+    },
+    {
+     "code": "text(\"Can we find a better estimate?\")",
+     "t": 2534
+    },
+    {
+     "code": "text(\"Recall the two-step game show:\")",
+     "t": 2534
+    },
+    {
+     "code": "mdp = GameShow1MDP()  # @stepover",
+     "t": 2544,
+     "copy": 1
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp))  # @stepover",
+     "t": 2544,
+     "copy": 1
+    },
+    {
+     "code": "graph(draw_rollout_graph(mdp, Rollout(steps=[Step(action=\"left\", prob=1, reward=10, state=\"A\"), Step(action=\"right\", prob=1, reward=1, state=\"E\")], discount=1), show_utility=True))  # @stepover",
+     "t": 2544
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\nabla_\\theta J(\\theta, \\tau) = 11 \\nabla_\\theta \\log \\pi_\\theta(\\text{left} \\mid S) + 11 \\nabla_\\theta \\log \\pi_\\theta(\\text{right} \\mid A)$\")",
+     "t": 2551
+    },
+    {
+     "code": "text(\"Intuitively, `right` shouldn't get credit for the 10 that came before it.\")",
+     "t": 2575
+    },
+    {
+     "code": "text(\"General observation: $a_t$ doesn't affect rewards before step $t$, so it shouldn't take credit for them.\")",
+     "t": 2612
+    },
+    {
+     "code": "text(r\"Key idea 💡: use the **future utility** from step $t$ on:\")",
+     "t": 2686
+    },
+    {
+     "code": "text(r\"- $u_t = r_t + \\gamma r_{t+1} + \\gamma^2 r_{t+2} + \\cdots$\")",
+     "t": 2692
+    },
+    {
+     "code": "text(r\"- $\\displaystyle \\nabla_\\theta J(\\theta, \\tau) = \\sum_t u_t \\nabla_\\theta \\log \\pi_\\theta(a_t \\mid s_t)$\")",
+     "t": 2709
+    },
+    {
+     "code": "text(r\"Revisit example:\")",
+     "t": 2729
+    },
+    {
+     "code": "text(\"- Rewards: $r_0 = 10, r_1 = 1$\")",
+     "t": 2736
+    },
+    {
+     "code": "text(\"- Future utilities: $u_0 = 10 + 1 = 11, u_1 = 1$\")",
+     "t": 2764
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\nabla_\\theta J(\\theta, \\tau) = 11 \\nabla_\\theta \\log \\pi_\\theta(\\text{left} \\mid S) + 1 \\nabla_\\theta \\log \\pi_\\theta(\\text{right} \\mid A)$\")",
+     "t": 2786
+    },
+    {
+     "code": "text(\"Now `right` in step 2 gets credit 1 (only for what happened after it).\")",
+     "t": 2802
+    },
+    {
+     "code": "text(\"Let's implement this by changing how REINFORCE computes the loss:\")",
+     "t": 2810
+    },
+    {
+     "code": "agent = FutureUtility(num_locs=2, actions=[\"left\", \"right\"], valid_actions=mdp.actions, discount=1, learning_rate=0.05)",
+     "t": 2815
+    },
+    {
+     "code": "agent.incorporate_feedback(state=\"S\", action=\"left\", reward=10, next_state=\"A\", is_end=False)",
+     "t": 2815
+    },
+    {
+     "code": "agent.incorporate_feedback(state=\"A\", action=\"right\", reward=1, next_state=\"E\", is_end=True)",
+     "t": 2851
+    },
+    {
+     "code": "text(\"Now let's train it like we trained REINFORCE:\")",
+     "t": 2983
+    },
+    {
+     "code": "set_random_seed(0)  # So that the cache key is deterministic (run_rl seeds each trial itself)",
+     "t": 2988,
+     "copy": 1
+    },
+    {
+     "code": "learning_curves[\"future utility\"] = cached(run_rl)(mdp, FutureUtility)  # @stepover",
+     "t": 2994
+    },
+    {
+     "code": "plot_learning_curves(\"utility\", \"expected utility\")  # @stepover",
+     "t": 2994,
+     "copy": 1
+    },
+    {
+     "code": "plot_learning_curves(\"pi_left_A\", \"π(left | A)\")  # @stepover",
+     "t": 2999,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Using the future utility learns to choose `left` in step 2 much more reliably.\")",
+     "t": 3003
+    },
+    {
+     "code": "text(\"Let's examine the gradients of all rollouts.\")",
+     "t": 3020
+    },
+    {
+     "code": "p = torch.sigmoid(torch.tensor(0.))  # π(left | s) at the start of training (θ = 0) @inspect p",
+     "t": 3044
+    },
+    {
+     "code": "rollouts = enumerate_rollouts(mdp, door_policy(p))  # All 4 rollouts with their probabilities @stepover @inspect rollouts",
+     "t": 3049
+    },
+    {
+     "code": "def reinforce_estimator(rollout: Rollout) -> torch.Tensor:",
+     "t": 3058
+    },
+    {
+     "code": "def future_utility_estimator(rollout: Rollout) -> torch.Tensor:",
+     "t": 3058
+    },
+    {
+     "code": "text(r\"Gradient $(\\partial / \\partial \\theta_S, \\partial / \\partial \\theta_A)$ for each rollout:\")",
+     "t": 3058
+    },
+    {
+     "code": "text(make_gradient_table(rollouts, {\"REINFORCE\": reinforce_estimator, \"future utility\": future_utility_estimator}))  # @stepover",
+     "t": 3058
+    },
+    {
+     "code": "text(\"For step 2:\")",
+     "t": 3065
+    },
+    {
+     "code": "text(\"- REINFORCE's gradient is between -5.5 and 6\")",
+     "t": 3079
+    },
+    {
+     "code": "text(\"- Future utility's gradient is between -0.5 and 1 (much better)\")",
+     "t": 3108
+    },
+    {
+     "code": "text(r\"Mean and variance of each estimator:\")",
+     "t": 3108
+    },
+    {
+     "code": "result1 = evaluate_gradient_estimator(reinforce_estimator, rollouts)  # @inspect result1",
+     "t": 3134
+    },
+    {
+     "code": "result2 = evaluate_gradient_estimator(future_utility_estimator, rollouts)  # @inspect result2 @stepover",
+     "t": 3142
+    },
+    {
+     "code": "text(\"Both are unbiased, but the variance for step 2 drops (step 1 is unchanged).\")",
+     "t": 3148
+    },
+    {
+     "code": "text(\"Note that this doesn't help when the reward is delayed.\")",
+     "t": 3178
+    },
+    {
+     "code": "text(\"Recall the math example: the only reward is at the end (1 if the final answer is correct).\")",
+     "t": 3220
+    },
+    {
+     "code": "text(r\"In this case, $u_t = u(\\tau)$ for every token $t$: every token still gets the same credit.\")",
+     "t": 3233
+    },
+    {
+     "code": "def baselines():",
+     "t": 3271
+    },
+    {
+     "code": "text(\"Here's another game show.\")",
+     "t": 3271
+    },
+    {
+     "code": "mdp = GameShow2MDP()  # @stepover",
+     "t": 3271
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp))  # @stepover",
+     "t": 3282,
+     "copy": 2
+    },
+    {
+     "code": "text(\"1. Choose a room: `left` (room A) or `right` (room B), 0 points\")",
+     "t": 3291
+    },
+    {
+     "code": "text(\"2. In room A: `left` (11 points) or `right` (10 points)\")",
+     "t": 3302
+    },
+    {
+     "code": "text(\"   In room B: `left` (2 points) or `right` (1 point)\")",
+     "t": 3343
+    },
+    {
+     "code": "graph(draw_rollout_graph(mdp, Rollout(steps=[Step(action=\"left\", prob=1, reward=0, state=\"A\"), Step(action=\"right\", prob=1, reward=10, state=\"E\")], discount=1), show_utility=True))  # @stepover",
+     "t": 3353
+    },
+    {
+     "code": "graph(draw_rollout_graph(mdp, Rollout(steps=[Step(action=\"right\", prob=1, reward=0, state=\"B\"), Step(action=\"left\", prob=1, reward=2, state=\"E\")], discount=1), show_utility=True))  # @stepover",
+     "t": 3365
+    },
+    {
+     "code": "text(\"Step 2: `right` in room A gets credit 10, but `left` in room B only gets credit 2.\")",
+     "t": 3370
+    },
+    {
+     "code": "text(\"Note that future utility doesn't help here: all the reward comes in the final step anyway.\")",
+     "t": 3388
+    },
+    {
+     "code": "text(\"But in both rooms, `left` is better by 1 point!\")",
+     "t": 3415
+    },
+    {
+     "code": "text(\"We should ask: was the outcome better or worse than usual **for this room**?\")",
+     "t": 3432
+    },
+    {
+     "code": "text(\"Recall the offset trick: subtract something with mean zero to reduce variance without adding bias.\")",
+     "t": 3449
+    },
+    {
+     "code": "text(\"So how do we find an offset with mean zero for the policy gradient?\")",
+     "t": 3467
+    },
+    {
+     "code": "text(\"Key identity:\")",
+     "t": 3483
+    },
+    {
+     "code": "text(r\"Let $b(s)$ be **any** function that only depends on the state $s$ (not the action $a$).\")",
+     "t": 3498
+    },
+    {
+     "code": "text(r\"Then $\\mathbb E_{a \\sim \\pi_\\theta(\\cdot \\mid s)}[\\nabla_\\theta \\log \\pi_\\theta(a \\mid s) b(s)] = 0$ for every state $s$.\")",
+     "t": 3510
+    },
+    {
+     "code": "text(\"Analogy: heuristics in A* search (use domain knowledge to improve the algorithm without changing the answer)\")",
+     "t": 3542
+    },
+    {
+     "code": "text(\"Proof:\")",
+     "t": 3601
+    },
+    {
+     "code": "text(r\"- $\\mathbb E_{a \\sim \\pi_\\theta(\\cdot \\mid s)}[b(s)] = b(s)$, which doesn't depend on $\\theta$\")",
+     "t": 3609
+    },
+    {
+     "code": "text(r\"- $\\nabla_\\theta \\mathbb E_{a \\sim \\pi_\\theta(\\cdot \\mid s)}[b(s)] = 0$\")",
+     "t": 3643
+    },
+    {
+     "code": "text(r\"- $\\nabla_\\theta \\sum_a \\pi_\\theta(a \\mid s) b(s) = 0$\")",
+     "t": 3643
+    },
+    {
+     "code": "text(r\"- $\\sum_a \\nabla_\\theta \\pi_\\theta(a \\mid s) b(s) = 0$\")",
+     "t": 3653
+    },
+    {
+     "code": "text(r\"- $\\sum_a \\pi_\\theta(a \\mid s) \\nabla_\\theta \\log \\pi_\\theta(a \\mid s) b(s) = 0$\")",
+     "t": 3653
+    },
+    {
+     "code": "text(r\"- $\\mathbb E_{a \\sim \\pi_\\theta(\\cdot \\mid s)}[\\nabla_\\theta \\log \\pi_\\theta(a \\mid s) b(s)] = 0$\")",
+     "t": 3653
+    },
+    {
+     "code": "text(\"This is basically the reverse direction of the policy gradient theorem.\")",
+     "t": 3666
+    },
+    {
+     "code": "text(r\"Key idea 💡: subtract a baseline $b(s_t)$ from the utility\")",
+     "t": 3716
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\nabla_\\theta J(\\theta, \\tau) = \\sum_t \\nabla_\\theta \\log \\pi_\\theta(a_t \\mid s_t) (u_t - b(s_t))$\")",
+     "t": 3758
+    },
+    {
+     "code": "text(\"Definition (**advantage**): how much better is a particular action than the policy's average action?\")",
+     "t": 3773
+    },
+    {
+     "code": "text(\"- $A(s, a) = Q(s, a) - V(s)$\")",
+     "t": 3861
+    },
+    {
+     "code": "text(\"Monte Carlo approximation of the advantage:\")",
+     "t": 3877
+    },
+    {
+     "code": "text(r\"- $\\hat A_t = u_t - b(s_t)$\")",
+     "t": 3896
+    },
+    {
+     "code": "text(r\"- Here, the baseline $b(s) = \\hat V(s)$ is an estimate of the value of the current policy (e.g., from TD learning)\")",
+     "t": 3896
+    },
+    {
+     "code": "image(\"images/rl-policy-gradient-baseline.svg\", width=600)",
+     "t": 3926
+    },
+    {
+     "code": "baseline_example()",
+     "t": 3938
+    },
+    {
+     "code": "def baseline_example():",
+     "t": 3967
+    },
+    {
+     "code": "text(\"Recall the game show with two rooms:\")",
+     "t": 4001
+    },
+    {
+     "code": "mdp = GameShow2MDP()  # @stepover",
+     "t": 4012,
+     "copy": 1
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp))  # @stepover",
+     "t": 4035,
+     "copy": 3
+    },
+    {
+     "code": "text(r\"Policy: $\\pi_\\theta(\\text{left} \\mid s) = \\sigma(\\theta_s)$ for each state $s \\in \\{S, A, B\\}$, starting with $\\theta = 0$\")",
+     "t": 4035
+    },
+    {
+     "code": "p = torch.sigmoid(torch.tensor(0.))  # π(left | s) @inspect p",
+     "t": 4035
+    },
+    {
+     "code": "pi = door_policy(p)",
+     "t": 4035
+    },
+    {
+     "code": "rollouts = enumerate_rollouts(mdp, pi)  # @stepover @inspect rollouts",
+     "t": 4039
+    },
+    {
+     "code": "text(\"Values (computed exactly here; in practice, they are estimated):\")",
+     "t": 4048
+    },
+    {
+     "code": "value_a = p * 11 + (1 - p) * 10  # V(A): room A @inspect value_a",
+     "t": 4048
+    },
+    {
+     "code": "value_b = p * 2 + (1 - p) * 1  # V(B): room B @inspect value_b",
+     "t": 4056
+    },
+    {
+     "code": "value_s = p * value_a + (1 - p) * value_b  # V(S) @inspect value_s",
+     "t": 4077
+    },
+    {
+     "code": "values = {\"S\": value_s, \"A\": value_a, \"B\": value_b}",
+     "t": 4077
+    },
+    {
+     "code": "text(r\"Future utility: step $t$ gets credit $u_t$\")",
+     "t": 4077
+    },
+    {
+     "code": "def future_utility_estimator(rollout: Rollout) -> torch.Tensor:",
+     "t": 4081,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"Constant baseline: step $t$ gets credit $u_t - V(S)$ (the same baseline in every state)\")",
+     "t": 4081
+    },
+    {
+     "code": "def constant_baseline_estimator(rollout: Rollout) -> torch.Tensor:",
+     "t": 4081
+    },
+    {
+     "code": "text(r\"State-dependent baseline: step $t$ gets credit $u_t - V(s_t)$\")",
+     "t": 4089
+    },
+    {
+     "code": "def baseline_estimator(rollout: Rollout) -> torch.Tensor:",
+     "t": 4110
+    },
+    {
+     "code": "text(r\"Gradient $(\\partial / \\partial \\theta_S, \\partial / \\partial \\theta_A, \\partial / \\partial \\theta_B)$ for each rollout:\")",
+     "t": 4110
+    },
+    {
+     "code": "text(make_gradient_table(rollouts, {  # @stepover",
+     "t": 4110
+    },
+    {
+     "code": "\"future utility\": future_utility_estimator,",
+     "t": 4117
+    },
+    {
+     "code": "\"constant baseline\": constant_baseline_estimator,",
+     "t": 4117
+    },
+    {
+     "code": "\"state-dependent baseline\": baseline_estimator,",
+     "t": 4117
+    },
+    {
+     "code": "text(\"Ideally, all numbers would be positive (`left` is just universally good).\")",
+     "t": 4117
+    },
+    {
+     "code": "text(\"- Future utility: not the case; whichever action we sample gets pushed up (all rewards are positive)\")",
+     "t": 4182
+    },
+    {
+     "code": "text(\"- Constant baseline: `left` is pushed up in state S, but not always in A and B\")",
+     "t": 4221
+    },
+    {
+     "code": "text(\"- State-dependent baseline: `left` is pushed up in all states\")",
+     "t": 4229
+    },
+    {
+     "code": "text(\"Mean and variance of each estimator:\")",
+     "t": 4237
+    },
+    {
+     "code": "result1 = evaluate_gradient_estimator(future_utility_estimator, rollouts)  # @inspect result1 @stepover",
+     "t": 4242
+    },
+    {
+     "code": "result2 = evaluate_gradient_estimator(constant_baseline_estimator, rollouts)  # @inspect result2 @stepover",
+     "t": 4246
+    },
+    {
+     "code": "result3 = evaluate_gradient_estimator(baseline_estimator, rollouts)  # @inspect result3 @stepover",
+     "t": 4250
+    },
+    {
+     "code": "text(\"All are unbiased, but:\")",
+     "t": 4255
+    },
+    {
+     "code": "text(\"- The constant baseline (6) helps in room A (worth about 10.5) but hurts in room B (worth about 1.5)\")",
+     "t": 4265
+    },
+    {
+     "code": "text(\"- The state-dependent baseline helps in both rooms: the baseline needs to depend on the state\")",
+     "t": 4311
+    },
+    {
+     "code": "def bootstrapping():",
+     "t": 4344
+    },
+    {
+     "code": "text(\"Policy gradient update with baseline:\")",
+     "t": 4350
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\nabla_\\theta J(\\theta, \\tau) = \\sum_t \\nabla_\\theta \\log \\pi_\\theta(a_t \\mid s_t) (u_t - \\hat V(s_t))$\")",
+     "t": 4355
+    },
+    {
+     "code": "text(r\"...where $u_t = r_t + \\gamma r_{t+1} + \\gamma^2 r_{t+2} + \\cdots$\")",
+     "t": 4355
+    },
+    {
+     "code": "text(r\"Disadvantage: have to wait until the end of the rollout to compute $u_t$ and update parameters.\")",
+     "t": 4364
+    },
+    {
+     "code": "text(\"In value-based RL:\")",
+     "t": 4379
+    },
+    {
+     "code": "text(\"- Model-free Monte Carlo uses $u_t$\")",
+     "t": 4385
+    },
+    {
+     "code": "text(r\"- SARSA uses $r_t + \\gamma \\hat Q(s_{t+1}, a_{t+1})$\")",
+     "t": 4385
+    },
+    {
+     "code": "text(r\"Key idea 💡: **bootstrapping**\")",
+     "t": 4396
+    },
+    {
+     "code": "text(r\"In the context of policy gradient, replace $u_t$ with $\\hat Q(s_t, a_t)$.\")",
+     "t": 4405
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\nabla_\\theta J(\\theta, \\tau) = \\sum_t \\nabla_\\theta \\log \\pi_\\theta(a_t \\mid s_t) (\\hat Q(s_t, a_t) - \\hat V(s_t))$\")",
+     "t": 4414
+    },
+    {
+     "code": "text(r\"**Actor-critic** methods simultaneously learn\")",
+     "t": 4422
+    },
+    {
+     "code": "text(r\"- **Actor**: the policy $\\pi_\\theta$ that we care about\")",
+     "t": 4426
+    },
+    {
+     "code": "text(r\"- **Critic**: the values $\\hat Q, \\hat V$ that tell us how well we're doing\")",
+     "t": 4430
+    },
+    {
+     "code": "image(\"images/rl-actor-critic.svg\", width=600)",
+     "t": 4444
+    },
+    {
+     "code": "bootstrapping_example()",
+     "t": 4456
+    },
+    {
+     "code": "text(\"**Proximal Policy Optimization (PPO)** \"), link(\"https://arxiv.org/abs/1707.06347\")",
+     "t": 4653
+    },
+    {
+     "code": "text(\"- An actor-critic method: the advantages $\\\\hat A_t$ come from a learned critic $\\\\hat V$\")",
+     "t": 4666
+    },
+    {
+     "code": "text(\"- Generating rollouts is expensive, so reuse each batch of rollouts for several gradient steps\")",
+     "t": 4666
+    },
+    {
+     "code": "text(r\"- But then the rollouts come from an older policy $\\pi_{\\theta_\\text{old}}$, so reweight by the ratio $\\rho_t = \\frac{\\pi_\\theta(a_t \\mid s_t)}{\\pi_{\\theta_\\text{old}}(a_t \\mid s_t)}$\")",
+     "t": 4666
+    },
+    {
+     "code": "text(r\"- Clip the ratio so the policy doesn't move too far from the one that generated the data: $\\displaystyle \\min\\big(\\rho_t \\hat A_t, \\text{clip}(\\rho_t, 1 - \\epsilon, 1 + \\epsilon) \\hat A_t\\big)$\")",
+     "t": 4666
+    },
+    {
+     "code": "text(\"- Widely used (e.g., games, robotics, and RLHF for language models)\")",
+     "t": 4666
+    },
+    {
+     "code": "def bootstrapping_example():",
+     "t": 4464
+    },
+    {
+     "code": "text(\"Example: a game show with a door and then a spin of a wheel\")",
+     "t": 4473
+    },
+    {
+     "code": "mdp = GameShow3MDP()  # @stepover",
+     "t": 4482
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp))  # @stepover",
+     "t": 4490,
+     "copy": 4
+    },
+    {
+     "code": "p = torch.sigmoid(torch.tensor(0.))  # π(left | S) @inspect p",
+     "t": 4490
+    },
+    {
+     "code": "pi = door_policy(p)",
+     "t": 4490,
+     "copy": 1
+    },
+    {
+     "code": "rollouts = enumerate_rollouts(mdp, pi)  # @stepover",
+     "t": 4490
+    },
+    {
+     "code": "true_gradient = p * (1 - p) * torch.tensor([1.])  # Left is 1 point better @inspect true_gradient",
+     "t": 4490
+    },
+    {
+     "code": "text(\"Values (computed exactly here; in practice, a critic learns them):\")",
+     "t": 4495
+    },
+    {
+     "code": "value_a = sum(step.prob * step.reward for step in mdp.successors(\"A\"))  # V(A): expected spin @inspect value_a",
+     "t": 4495
+    },
+    {
+     "code": "q_left = 1 + value_a  # Q(S, left) @inspect q_left",
+     "t": 4524
+    },
+    {
+     "code": "q_right = 0 + value_a  # Q(S, right) @inspect q_right",
+     "t": 4541
+    },
+    {
+     "code": "value_s = p * q_left + (1 - p) * q_right  # V(S) @inspect value_s",
+     "t": 4554
+    },
+    {
+     "code": "text(r\"Baseline: the door gets credit $u_0 - V(S)$, which includes the luck of the spin\")",
+     "t": 4571
+    },
+    {
+     "code": "def baseline_estimator(rollout: Rollout) -> torch.Tensor:",
+     "t": 4584,
+     "copy": 1
+    },
+    {
+     "code": "result1 = evaluate_gradient_estimator(baseline_estimator, rollouts)  # @inspect result1 @stepover",
+     "t": 4589
+    },
+    {
+     "code": "text(r\"Critic: the door gets credit $A(S, a_0) = Q(S, a_0) - V(S)$ (averages over the spin)\")",
+     "t": 4592
+    },
+    {
+     "code": "def critic_estimator(rollout: Rollout) -> torch.Tensor:",
+     "t": 4601
+    },
+    {
+     "code": "result2 = evaluate_gradient_estimator(critic_estimator, rollouts)  # @inspect result2 @stepover",
+     "t": 4601
+    },
+    {
+     "code": "text(\"The critic has zero variance here: the door is judged only by its own effect.\")",
+     "t": 4601
+    },
+    {
+     "code": "text(r\"Caveat: we used the true $Q$ and $V$; in practice, they are learned (biased) estimates $\\hat Q$ and $\\hat V$.\")",
+     "t": 4649
+    },
+    {
+     "code": "def door_policy(p: torch.Tensor):",
+     "t": 4039
+    },
+    {
+     "code": "def pi(state: Any, action: str) -> torch.Tensor:",
+     "t": 4039
+    },
+    {
+     "code": "return pi",
+     "t": 4039
+    },
+    {
+     "code": "def incorporate_feedback(self, state: str, action: str, reward: float, next_state: str, is_end: bool) -> None:",
+     "t": 2815
+    },
+    {
+     "code": "if self.start_state is None:",
+     "t": 2825
+    },
+    {
+     "code": "self.start_state = state",
+     "t": 2831
+    },
+    {
+     "code": "self.rollout.append(Step(action=action, prob=1, reward=reward, state=next_state))  # @inspect self.rollout",
+     "t": 2838
+    },
+    {
+     "code": "if is_end:",
+     "t": 2838
+    },
+    {
+     "code": "loss = 0  # @inspect loss",
+     "t": 2851
+    },
+    {
+     "code": "utilities = [None] * len(self.rollout) + [0]  # @inspect utilities",
+     "t": 2857
+    },
+    {
+     "code": "for t in reversed(range(len(self.rollout))):",
+     "t": 2857
+    },
+    {
+     "code": "state = self.start_state if t == 0 else self.rollout[t - 1].state  # @inspect state",
+     "t": 2857
+    },
+    {
+     "code": "action = self.rollout[t].action  # @inspect action",
+     "t": 2861
+    },
+    {
+     "code": "reward = self.rollout[t].reward  # @inspect reward",
+     "t": 2861
+    },
+    {
+     "code": "utilities[t] = reward + self.discount * utilities[t + 1]  # u_t = r_t + γ u_{t+1} @inspect utilities",
+     "t": 2866
+    },
+    {
+     "code": "phi = self.phi(state)  # @inspect phi @stepover",
+     "t": 2866
+    },
+    {
+     "code": "logits = self.mask_invalid_actions(state, self.model(phi))  # @inspect logits @stepover",
+     "t": 2883
+    },
+    {
+     "code": "cross_entropy = nn.CrossEntropyLoss()",
+     "t": 2887
+    },
+    {
+     "code": "target = one_hot(self.actions.index(action), len(self.actions))  # @inspect target",
+     "t": 2887
+    },
+    {
+     "code": "loss += utilities[t] * cross_entropy(logits, target)  # Weight by u_t instead of u(τ) @inspect loss",
+     "t": 2898
+    },
+    {
+     "code": "self.optimizer.zero_grad()",
+     "t": 2944
+    },
+    {
+     "code": "loss.backward()",
+     "t": 2944
+    },
+    {
+     "code": "self.optimizer.step()  # @inspect self",
+     "t": 2956
+    },
+    {
+     "code": "self.start_state = None",
+     "t": 2962
+    },
+    {
+     "code": "self.rollout = []",
+     "t": 2962
+    },
+    {
+     "code": "self.utility = 0",
+     "t": 2972
+    },
+    {
+     "code": "def evaluate_gradient_estimator(estimator, rollouts: list[tuple[torch.Tensor, Rollout]]):",
+     "t": 3134
+    },
+    {
+     "code": "probs = torch.stack([prob for prob, _ in rollouts])  # @inspect probs",
+     "t": 3134
+    },
+    {
+     "code": "estimates = torch.stack([torch.as_tensor(estimator(rollout)) for _, rollout in rollouts])  # @inspect estimates @stepover",
+     "t": 3134
+    },
+    {
+     "code": "mean = probs @ estimates  # Compare with the true gradient @inspect mean",
+     "t": 3134
+    },
+    {
+     "code": "variance = probs @ (estimates - mean) ** 2  # @inspect variance",
+     "t": 3134
+    },
+    {
+     "code": "return {",
+     "t": 3142,
+     "copy": 2
+    },
+    {
+     "code": "\"mean\": mean,",
+     "t": 3134
+    },
+    {
+     "code": "\"variance\": variance,",
+     "t": 3138
+    },
+    {
+     "code": "def critic_free():",
+     "t": 4693
+    },
+    {
+     "code": "text(r\"Actor-critic methods require estimating value functions $\\hat Q, \\hat V$, which are generally neural networks too.\")",
+     "t": 4702
+    },
+    {
+     "code": "text(\"Motivation: large language models\")",
+     "t": 4712
+    },
+    {
+     "code": "text(\"- State: the prompt plus the tokens generated so far\")",
+     "t": 4727
+    },
+    {
+     "code": "text(\"- Action: the next token\")",
+     "t": 4727
+    },
+    {
+     "code": "text(\"- Transition: deterministic (append the token to the state)\")",
+     "t": 4727
+    },
+    {
+     "code": "text(\"- Reward: only at the end (e.g., 1 if the final answer is correct according to a verifier, 0 otherwise)\")",
+     "t": 4728
+    },
+    {
+     "code": "text(\"Key structure 🔁: can reset the environment to the same state (usually can't in robotics)\")",
+     "t": 4728
+    },
+    {
+     "code": "text(\"Key idea 💡: estimate the advantages from rollouts\")",
+     "t": 4761
+    },
+    {
+     "code": "image(\"images/rl-policy-gradient.svg\", width=600)",
+     "t": 4769,
+     "copy": 1
+    },
+    {
+     "code": "text(\"**REINFORCE Leave-One-Out (RLOO)** \"), link(\"https://arxiv.org/abs/2402.14740\")",
+     "t": 4777
+    },
+    {
+     "code": "text(r\"For a prompt $x$, sample $G$ responses $y_1, \\dots, y_G$ and compute their utilities $u_1, \\dots, u_G$.\")",
+     "t": 4781
+    },
+    {
+     "code": "text(r\"Baseline for response $i$: the average utility of the **other** $G - 1$ responses (an estimate of $V(x)$)\")",
+     "t": 4795
+    },
+    {
+     "code": "text(r\"Advantage of response $i$: $\\displaystyle \\hat A_i = u_i - \\frac{1}{G - 1} \\sum_{j \\neq i} u_j$\")",
+     "t": 4810
+    },
+    {
+     "code": "text(r\"- Update: $\\displaystyle \\nabla_\\theta J(\\theta) = \\frac{1}{G} \\sum_{i=1}^G \\hat A_i \\sum_t \\nabla_\\theta \\log \\pi_\\theta(y_{i,t} \\mid x, y_{i,<t})$\")",
+     "t": 4822
+    },
+    {
+     "code": "text(\"Leave out response $i$ so that the baseline doesn't depend on its own action (unbiased).\")",
+     "t": 4828
+    },
+    {
+     "code": "rewards = torch.tensor([1., 0., 0., 1., 0., 0., 0., 0.])  # 2 out of 8 correct @inspect rewards",
+     "t": 4839
+    },
+    {
+     "code": "num_responses = len(rewards)  # G @inspect num_responses",
+     "t": 4839
+    },
+    {
+     "code": "baselines = (torch.sum(rewards) - rewards) / (num_responses - 1)  # Average of the other responses @inspect baselines",
+     "t": 4851
+    },
+    {
+     "code": "advantages = rewards - baselines  # @inspect advantages",
+     "t": 4855
+    },
+    {
+     "code": "text(\"Then apply REINFORCE: every token in response $i$ gets credit $\\\\hat A_i$.\")",
+     "t": 4860
+    },
+    {
+     "code": "text(\"**Group Relative Policy Optimization (GRPO)** \"), link(\"https://arxiv.org/abs/2402.03300\")",
+     "t": 4872
+    },
+    {
+     "code": "text(\"Idea: use a baseline computed from other responses to the same prompt (no learned critic).\")",
+     "t": 4883
+    },
+    {
+     "code": "text(r\"- For a prompt $x$, sample a group of $G$ responses and check which are correct:\")",
+     "t": 4889
+    },
+    {
+     "code": "rewards = torch.tensor([1., 0., 0., 1., 0., 0., 0., 0.])  # @inspect rewards",
+     "t": 4893
+    },
+    {
+     "code": "baseline = torch.mean(rewards)  # Estimate of V(x): how hard is this prompt? @inspect baseline",
+     "t": 4893
+    },
+    {
+     "code": "advantages = rewards - baseline  # @inspect advantages",
+     "t": 4902
+    },
+    {
+     "code": "text(\"- Normalize by the standard deviation of the group\")",
+     "t": 4902
+    },
+    {
+     "code": "text(\"Formally, for a prompt $x$:\")",
+     "t": 4907
+    },
+    {
+     "code": "text(r\"- Sample $G$ responses $y_1, \\dots, y_G$ from $\\pi_\\theta(\\cdot \\mid x)$ and compute their utilities $u_1, \\dots, u_G$\")",
+     "t": 4907
+    },
+    {
+     "code": "text(r\"- Advantage of response $i$: $\\displaystyle \\hat A_i = \\frac{u_i - \\text{mean}(u_1, \\dots, u_G)}{\\text{std}(u_1, \\dots, u_G)}$\")",
+     "t": 4907
+    },
+    {
+     "code": "text(r\"- Update: $\\displaystyle \\nabla_\\theta J(\\theta) = \\frac{1}{G} \\sum_{i=1}^G \\hat A_i \\sum_t \\nabla_\\theta \\log \\pi_\\theta(y_{i,t} \\mid x, y_{i,<t})$\")",
+     "t": 4907,
+     "copy": 1
+    },
+    {
+     "code": "text(\"The full GRPO objective also clips the update (like PPO) and adds a KL penalty to stay close to the original model.\")",
+     "t": 4907
+    },
+    {
+     "code": "text(\"What if the prompt is too easy or too hard?\")",
+     "t": 4912
+    },
+    {
+     "code": "rewards = torch.tensor([1., 1., 1., 1., 1., 1., 1., 1.])  # @inspect rewards",
+     "t": 4912
+    },
+    {
+     "code": "advantages = rewards - torch.mean(rewards)  # @inspect advantages",
+     "t": 4918
+    },
+    {
+     "code": "rewards = torch.tensor([0., 0., 0., 0., 0., 0., 0., 0.])  # @inspect rewards",
+     "t": 4918
+    },
+    {
+     "code": "advantages = rewards - torch.mean(rewards)  # @inspect advantages",
+     "t": 4918,
+     "copy": 1
+    },
+    {
+     "code": "text(\"All advantages are zero: no learning signal (so choose prompts of the right difficulty).\")",
+     "t": 4922
+    }
+   ]
+  }
+ ]
+}

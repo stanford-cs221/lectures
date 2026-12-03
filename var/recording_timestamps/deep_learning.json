@@ -1,0 +1,1869 @@
+{
+ "format": 1,
+ "lecture": "deep_learning",
+ "file": "deep_learning.py",
+ "recordings": [
+  {
+   "term": "Autumn 2026",
+   "date": "2026-10-01",
+   "panopto": {
+    "host": "https://stanford-pilot.hosted.panopto.com",
+    "session": "24eebe0e-90c4-4dc4-8569-b4c20169e879"
+   },
+   "notes_commit": "3565cb2c9640a46dcde7a007aaea96e9c8143c2a",
+   "aligner": "desc+hide",
+   "lines": [
+    {
+     "code": "def main():",
+     "t": 293
+    },
+    {
+     "code": "text(\"# Deep learning\")",
+     "t": 305
+    },
+    {
+     "code": "text(\"Last unit: linear regression/classification\")",
+     "t": 314
+    },
+    {
+     "code": "text(\"This unit: non-linear regression/classification\")",
+     "t": 324
+    },
+    {
+     "code": "computation_graphs()",
+     "t": 324
+    },
+    {
+     "code": "linear_models()",
+     "t": 912
+    },
+    {
+     "code": "nonlinear_motivation()",
+     "t": 1773
+    },
+    {
+     "code": "nonlinear_features()",
+     "t": 1908
+    },
+    {
+     "code": "multi_layer_perceptron_linear()",
+     "t": 2504
+    },
+    {
+     "code": "multi_layer_perceptron()",
+     "t": 2823
+    },
+    {
+     "code": "deep_neural_networks()",
+     "t": 3185
+    },
+    {
+     "code": "residual_connections()",
+     "t": 3583
+    },
+    {
+     "code": "layer_normalization()",
+     "t": 3893
+    },
+    {
+     "code": "initialization()",
+     "t": 4452
+    },
+    {
+     "code": "optimizers()",
+     "t": 4766
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 4970
+    },
+    {
+     "code": "text(\"- PyTorch: NumPy + automatic differentiation + pre-defined modules\")",
+     "t": 4970
+    },
+    {
+     "code": "text(\"- More (non-linear) layers = more expressivity\")",
+     "t": 4981
+    },
+    {
+     "code": "text(\"- Don't vanish/explode: choose activation functions to avoid dead neurons\")",
+     "t": 5010
+    },
+    {
+     "code": "text(\"- Don't vanish/explode: use residual connections\")",
+     "t": 5026
+    },
+    {
+     "code": "text(\"- Don't vanish/explode: use layer normalization\")",
+     "t": 5033
+    },
+    {
+     "code": "text(\"- Don't vanish/explode: use proper initialization\")",
+     "t": 5042
+    },
+    {
+     "code": "text(\"- Don't vanish/explode: use better optimizers (Adam)\")",
+     "t": 5052
+    },
+    {
+     "code": "def computation_graphs():",
+     "t": 336
+    },
+    {
+     "code": "text(\"So far, we've:\")",
+     "t": 336
+    },
+    {
+     "code": "text(\"- used NumPy\")",
+     "t": 336
+    },
+    {
+     "code": "text(\"- built our own computation graph library\")",
+     "t": 346
+    },
+    {
+     "code": "text(\"...to really understand what's going on under the hood.\")",
+     "t": 351
+    },
+    {
+     "code": "text(\"In practice, you want to use PyTorch (or JAX), which is:\") # @clear x y z",
+     "t": 357
+    },
+    {
+     "code": "text(\"- much more efficient, industrial grade, and\")",
+     "t": 362
+    },
+    {
+     "code": "text(\"- already implements the many common operations.\")",
+     "t": 366
+    },
+    {
+     "code": "introduce_pytorch()",
+     "t": 377
+    },
+    {
+     "code": "node_or_value()",
+     "t": 598
+    },
+    {
+     "code": "def introduce_pytorch():",
+     "t": 387
+    },
+    {
+     "code": "text(\"Here's a simple computation graph using NumPy + our own library:\")",
+     "t": 387
+    },
+    {
+     "code": "x = Input(\"x\", np.array([1, 2, 3]))  # @inspect x",
+     "t": 387
+    },
+    {
+     "code": "y = Input(\"y\", np.array([4, 5, 6]))  # @inspect y",
+     "t": 392
+    },
+    {
+     "code": "z = DotProduct(\"z\", x, y)  # @inspect z @clear x y",
+     "t": 403
+    },
+    {
+     "code": "image(z.get_graphviz().render(\"var/graph-xyz\", format=\"png\"), width=100)",
+     "t": 421
+    },
+    {
+     "code": "text(\"As we build up the graph, values get computed (forward).\")",
+     "t": 430
+    },
+    {
+     "code": "text(\"In the backward pass, we compute the gradient of a node with respect to the root `z`.\")",
+     "t": 436
+    },
+    {
+     "code": "backpropagation(z)  # @inspect z",
+     "t": 446
+    },
+    {
+     "code": "text(\"The same computation graph using PyTorch:\")  # @clear x y z",
+     "t": 465
+    },
+    {
+     "code": "x = torch.tensor([1., 2, 3], requires_grad=True)  # @inspect x",
+     "t": 471
+    },
+    {
+     "code": "y = torch.tensor([4., 5, 6], requires_grad=True)  # @inspect y",
+     "t": 475
+    },
+    {
+     "code": "z = x @ y  # @inspect z",
+     "t": 482
+    },
+    {
+     "code": "z.backward()  # @inspect x.grad y.grad",
+     "t": 494
+    },
+    {
+     "code": "text(\"In PyTorch:\")",
+     "t": 494
+    },
+    {
+     "code": "text(\"- `torch.tensor` represents an actual node in the computation graph (pointers to dependencies)\")",
+     "t": 505
+    },
+    {
+     "code": "text(\"- Use nice syntax (`@`) parallel to NumPy to construct nodes\")",
+     "t": 528
+    },
+    {
+     "code": "text(\"- `torch.tensor` and `np.array` use same operations, but former is node, latter is value\")",
+     "t": 542
+    },
+    {
+     "code": "text(\"- `.backward()` backpropagates gradients (`.grad`) recursively like `backpropagation`\")",
+     "t": 555
+    },
+    {
+     "code": "text(\"- `requires_grad=True` specifies whether to compute gradients for a node (parameters)\")",
+     "t": 564
+    },
+    {
+     "code": "def node_or_value():",
+     "t": 619
+    },
+    {
+     "code": "text(\"Let's make sure we understand the difference between a node and a value.\")",
+     "t": 619
+    },
+    {
+     "code": "text(\"There are two ways to use a node:\")",
+     "t": 627
+    },
+    {
+     "code": "text(\"- Use the node directly: backprop will go through the node\")",
+     "t": 631
+    },
+    {
+     "code": "text(\"- Use the node's value: backprop will **not** go through the node\")",
+     "t": 636
+    },
+    {
+     "code": "x = Input(\"x\", np.array(1.)) # @inspect x",
+     "t": 645
+    },
+    {
+     "code": "y1 = Squared(\"y1\", x)                      # Use x as node @inspect y1 @clear x",
+     "t": 649
+    },
+    {
+     "code": "y2 = Squared(\"y2\", Input(\"x'\", x.value))   # Use x as value @inspect y2 @clear x",
+     "t": 658
+    },
+    {
+     "code": "z2 = Add(\"z2\", y2, Input(\"u\", np.array(3.)))   # @inspect z2 @clear x",
+     "t": 684
+    },
+    {
+     "code": "image(y1.get_graphviz().render(\"var/graph-y1\", format=\"png\"), width=50), image(z2.get_graphviz().render(\"var/graph-sq-z2\", format=\"png\"), width=100)",
+     "t": 699
+    },
+    {
+     "code": "backpropagation(z2)  # @inspect y1 z2  Doesn't propagate to x!",
+     "t": 714
+    },
+    {
+     "code": "text(\"Note that `u.grad` is computed, but `x.grad` is not.\")",
+     "t": 714
+    },
+    {
+     "code": "text(\"This is because `x` is not upstream of `z2`.\")",
+     "t": 714
+    },
+    {
+     "code": "text(\"In PyTorch, we use tensors (nodes) directly as values (don't do `x.value`).\")  # @clear z l2",
+     "t": 743
+    },
+    {
+     "code": "text(\"By default, PyTorch references by node.\")",
+     "t": 766
+    },
+    {
+     "code": "text(\"To reference by value, call `detach()`.\")",
+     "t": 787
+    },
+    {
+     "code": "x = torch.tensor(1., requires_grad=True)  # @inspect x",
+     "t": 791
+    },
+    {
+     "code": "y1 = x ** 2  # Use x as a node @inspect y1",
+     "t": 791
+    },
+    {
+     "code": "u = torch.tensor(3., requires_grad=True)  # @inspect u",
+     "t": 795
+    },
+    {
+     "code": "z2 = x.detach() ** 2 + u  # Use x as a value @inspect z2",
+     "t": 795
+    },
+    {
+     "code": "z2.backward()  # @inspect x.grad u.grad",
+     "t": 803
+    },
+    {
+     "code": "text(\"Note that `u.grad` is computed, but `x.grad` is not, as before.\")",
+     "t": 824
+    },
+    {
+     "code": "text(\"Sometimes you want to just compute values and don't need gradients.\")",
+     "t": 832
+    },
+    {
+     "code": "text(\"Common use case: prediction at test-time (inference).\")",
+     "t": 852
+    },
+    {
+     "code": "text(\"We freeze the parameters, and thus don't need gradients.\")",
+     "t": 858
+    },
+    {
+     "code": "with torch.no_grad():",
+     "t": 864
+    },
+    {
+     "code": "y = x ** 2  # @inspect y",
+     "t": 896
+    },
+    {
+     "code": "z = y ** 2  # @inspect z",
+     "t": 900
+    },
+    {
+     "code": "text(\"Now, you can't backpropagate through `z`.\")",
+     "t": 908
+    },
+    {
+     "code": "try:",
+     "t": 908
+    },
+    {
+     "code": "z.backward()  # @inspect z",
+     "t": 912
+    },
+    {
+     "code": "except RuntimeError as e:",
+     "t": 912
+    },
+    {
+     "code": "text(f\"RuntimeError: {e}\")",
+     "t": 912
+    },
+    {
+     "code": "def linear_models():",
+     "t": 916
+    },
+    {
+     "code": "text(\"PyTorch has built-in:\")  # @clear x y z u l2",
+     "t": 932
+    },
+    {
+     "code": "text(\"- models (e.g., `nn.Linear`)\")",
+     "t": 936
+    },
+    {
+     "code": "text(\"- loss functions (e.g., `nn.CrossEntropyLoss`)\")",
+     "t": 942
+    },
+    {
+     "code": "text(\"- optimizers (e.g., `torch.optim.SGD`)\")",
+     "t": 950
+    },
+    {
+     "code": "text(\"...and much more.\")",
+     "t": 956
+    },
+    {
+     "code": "text(\"Data: 2-dimensional input\")",
+     "t": 965
+    },
+    {
+     "code": "x = torch.tensor([3., 1])  # @inspect x",
+     "t": 970
+    },
+    {
+     "code": "target_y = torch.tensor([0., 1, 0])  # @inspect target_y",
+     "t": 970
+    },
+    {
+     "code": "image(\"images/linear.svg\", width=420)",
+     "t": 970
+    },
+    {
+     "code": "torch.manual_seed(1)",
+     "t": 985
+    },
+    {
+     "code": "model = nn.Linear(2, 3)  # @inspect model.weight model.bias",
+     "t": 987
+    },
+    {
+     "code": "logits = model(x)  # @inspect logits",
+     "t": 998
+    },
+    {
+     "code": "cross_entropy = nn.CrossEntropyLoss()",
+     "t": 1013
+    },
+    {
+     "code": "loss = cross_entropy(logits, target_y)  # compute H(target_y, softmax(logits)) @inspect loss",
+     "t": 1026
+    },
+    {
+     "code": "loss.backward()  # @inspect model.weight.grad model.bias.grad",
+     "t": 1051
+    },
+    {
+     "code": "optimizer = torch.optim.SGD(model.parameters(), lr=0.1)",
+     "t": 1090
+    },
+    {
+     "code": "optimizer.step()  # Updates the parameters @inspect model.weight model.bias",
+     "t": 1118
+    },
+    {
+     "code": "text(\"### Training a classifier\")",
+     "t": 1165
+    },
+    {
+     "code": "text(\"Recall the training data from linear classification:\")",
+     "t": 1172
+    },
+    {
+     "code": "training_data = get_linear_training_data()  # @inspect training_data @stepover @clear x target_y logits loss model.weight model.bias model.weight.grad model.bias.grad",
+     "t": 1225
+    },
+    {
+     "code": "points = [{\"x0\": example.x[0].item(), \"x1\": example.x[1].item(), \"color\": \"red\" if example.target_y[1] == 1 else \"blue\"} for example in training_data]  # @stepover @hide",
+     "t": 1225
+    },
+    {
+     "code": "plot(make_plot(\"training data\", \"x0\", \"x1\", None, points=points, domain=(-4, 4)))  # @stepover",
+     "t": 1280
+    },
+    {
+     "code": "model = nn.Linear(2, 2)  # 2-dimensional inputs -> 2 classes",
+     "t": 1305
+    },
+    {
+     "code": "losses = train_model(model, training_data)",
+     "t": 1325
+    },
+    {
+     "code": "plot(make_learning_curves_plot({\"linear\": losses}))  # @stepover",
+     "t": 1659
+    },
+    {
+     "code": "plot_decision_boundary(model, training_data)  # @stepover",
+     "t": 1666
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 1688,
+     "copy": 1
+    },
+    {
+     "code": "text(\"- Define a model (e.g., linear): inputs to logits\")",
+     "t": 1708
+    },
+    {
+     "code": "text(\"- Define a loss (e.g., cross entropy): logits, targets to loss\")",
+     "t": 1716
+    },
+    {
+     "code": "text(\"- Define an optimizer (e.g., SGD): updates parameters using gradients\")",
+     "t": 1732
+    },
+    {
+     "code": "def train_model(model: nn.Module,  # @inspect training_data num_steps learning_rate",
+     "t": 1353
+    },
+    {
+     "code": "x = torch.stack([example.x for example in training_data])  # @inspect x",
+     "t": 1360
+    },
+    {
+     "code": "target_y = torch.stack([example.target_y for example in training_data])  # @inspect target_y",
+     "t": 1369
+    },
+    {
+     "code": "cross_entropy = nn.CrossEntropyLoss()",
+     "t": 1392,
+     "copy": 1
+    },
+    {
+     "code": "losses: list[float] = []",
+     "t": 1396
+    },
+    {
+     "code": "optimizer = optimizer_class(model.parameters(), lr=learning_rate)",
+     "t": 1396
+    },
+    {
+     "code": "for step in range(num_steps):  # @inspect step",
+     "t": 1396
+    },
+    {
+     "code": "logits = model(x)  # @inspect logits @stepover",
+     "t": 1401
+    },
+    {
+     "code": "loss = cross_entropy(logits, target_y)  # @inspect loss",
+     "t": 1445
+    },
+    {
+     "code": "losses.append(loss.item())",
+     "t": 1582
+    },
+    {
+     "code": "optimizer.zero_grad()  # Remember to do this!",
+     "t": 1586
+    },
+    {
+     "code": "loss.backward()",
+     "t": 1601
+    },
+    {
+     "code": "optimizer.step()",
+     "t": 1614
+    },
+    {
+     "code": "parameters = list(model.named_parameters())  # @inspect parameters",
+     "t": 1646
+    },
+    {
+     "code": "return losses",
+     "t": 1656
+    },
+    {
+     "code": "def nonlinear_motivation():",
+     "t": 1784
+    },
+    {
+     "code": "text(\"Decision boundaries of linear classifiers: straight cuts of input space\")",
+     "t": 1796
+    },
+    {
+     "code": "plot(make_plot(\"decision boundary\", \"x0\", \"x1\", lambda x0: x0 - 1, line_color=DECISION_BOUNDARY_COLOR, above_color=\"blue\", below_color=\"red\", arrow=((0, -1), (1, -2)), domain=(-4, 4)))  # @stepover",
+     "t": 1809
+    },
+    {
+     "code": "text(\"Or in linear regression:\")",
+     "t": 1809
+    },
+    {
+     "code": "plot(make_plot(\"linear regressor\", \"x\", \"y\", lambda x: 1 + 0.6 * x, xrange=(0, 5)))  # @stepover",
+     "t": 1821
+    },
+    {
+     "code": "text(\"But data sometimes might look like this (regression):\")",
+     "t": 1821
+    },
+    {
+     "code": "ys = [2.37, 2.85, 2.69, 2.98, 3.15, 2.98, 3.22, 3.45, 4.19, 4.05, 3.75, 3.72, 3.25, 3.69, 3.93, 3.69, 2.78, 3.17, 2.49, 2.54]  # @stepover @hide",
+     "t": 1821
+    },
+    {
+     "code": "points = [{\"x\": 5 * i / (len(ys) - 1), \"y\": y, \"color\": \"green\"} for i, y in enumerate(ys)]  # @stepover @hide",
+     "t": 1821
+    },
+    {
+     "code": "plot(make_plot(\"non-linear data\", \"x\", \"y\", None, points=points))  # @stepover",
+     "t": 1832
+    },
+    {
+     "code": "text(\"Or this (classification):\")",
+     "t": 1832
+    },
+    {
+     "code": "points = [{\"x0\": example.x[0].item(), \"x1\": example.x[1].item(), \"color\": \"red\" if example.target_y[1] == 1 else \"blue\"} for example in get_training_data()]  # @stepover @hide",
+     "t": 1832
+    },
+    {
+     "code": "plot(make_plot(\"non-linear data\", \"x0\", \"x1\", None, points=points, domain=(-4, 4)))  # @stepover",
+     "t": 1842
+    },
+    {
+     "code": "text(\"What happens when we train a linear classifier on this data?\")",
+     "t": 1842
+    },
+    {
+     "code": "training_data = get_training_data()  # @inspect training_data @stepover",
+     "t": 1849
+    },
+    {
+     "code": "torch.manual_seed(1)",
+     "t": 1849,
+     "copy": 1
+    },
+    {
+     "code": "model = nn.Linear(2, 2)",
+     "t": 1858
+    },
+    {
+     "code": "losses = train_model(model, training_data)  # @stepover",
+     "t": 1864
+    },
+    {
+     "code": "plot_learning_curves(\"linear\", losses)  # @stepover",
+     "t": 1864
+    },
+    {
+     "code": "text(\"The trained linear classifier has high loss.\")",
+     "t": 1864
+    },
+    {
+     "code": "text(\"It can't really separate the blue points from the red points.\")",
+     "t": 1877
+    },
+    {
+     "code": "text(\"In other words, the training data is not linearly separable.\")",
+     "t": 1888
+    },
+    {
+     "code": "plot_decision_boundary(model, training_data)  # @stepover",
+     "t": 1896,
+     "copy": 1
+    },
+    {
+     "code": "text(\"What should we use?\")",
+     "t": 1904
+    },
+    {
+     "code": "def nonlinear_features():",
+     "t": 1908
+    },
+    {
+     "code": "text(\"We need predictors that create non-linear decision boundaries.\")",
+     "t": 1916
+    },
+    {
+     "code": "text(\"There are a lot of options here:\")",
+     "t": 1938
+    },
+    {
+     "code": "text(\"- decision trees\")",
+     "t": 1938
+    },
+    {
+     "code": "text(\"- nearest neighbors\")",
+     "t": 1938
+    },
+    {
+     "code": "text(\"- neural networks\")",
+     "t": 1946
+    },
+    {
+     "code": "text(\"- linear models\")",
+     "t": 1946
+    },
+    {
+     "code": "text(\"Wait, what? Linear models? 😮\")",
+     "t": 1946
+    },
+    {
+     "code": "text(\"We're going to start with a non-linear classifier\")",
+     "t": 1957
+    },
+    {
+     "code": "text(\"...and show that expressed as a linear classifier (with non-linear features).\")",
+     "t": 1957
+    },
+    {
+     "code": "text(\"Suppose we wanted to define a quadratic (non-linear) classifier:\")",
+     "t": 1970
+    },
+    {
+     "code": "plot(make_circle_plot(\"quadratic classifier\", center=(1, 1), radius=np.sqrt(2), domain=(-4, 4), points=[{\"x0\": 1, \"x1\": 1, \"color\": \"blue\"}, {\"x0\": 3, \"x1\": 0, \"color\": \"red\"}]))  # @stepover",
+     "t": 1980
+    },
+    {
+     "code": "text(r\"$f(x) = \\text{sign}((x_0 - 1)^2 + (x_1 - 1)^2 - 2)$\")",
+     "t": 2001
+    },
+    {
+     "code": "def quadratic_classifier(x: np.ndarray) -> int:  # @inspect x",
+     "t": 2001
+    },
+    {
+     "code": "logit = (x[0] - 1) ** 2 + (x[1] - 1) ** 2 - 2  # @inspect logit",
+     "t": 2001
+    },
+    {
+     "code": "if logit > 0:",
+     "t": 2037
+    },
+    {
+     "code": "predicted_y = 1  # @inspect predicted_y",
+     "t": 2051
+    },
+    {
+     "code": "predicted_y = -1  # @inspect predicted_y",
+     "t": 2043
+    },
+    {
+     "code": "return predicted_y",
+     "t": 2043
+    },
+    {
+     "code": "predicted_y = quadratic_classifier(np.array([1, 1]))  # @inspect predicted_y",
+     "t": 2001
+    },
+    {
+     "code": "predicted_y = quadratic_classifier(np.array([3, 0]))  # @inspect predicted_y",
+     "t": 2051
+    },
+    {
+     "code": "text(\"The decision boundary is a circle...definitely non-linear.\")",
+     "t": 2051
+    },
+    {
+     "code": "text(\"But let us define a fixed non-linear feature map:\")",
+     "t": 2063
+    },
+    {
+     "code": "text(r\"$\\phi(x) = [x_0, x_1, x_0^2 + x_1^2]$\")",
+     "t": 2070
+    },
+    {
+     "code": "def feature_map(x: np.ndarray) -> np.ndarray:",
+     "t": 2070
+    },
+    {
+     "code": "return np.array([x[0], x[1], x[0] ** 2 + x[1] ** 2])",
+     "t": 2197
+    },
+    {
+     "code": "text(\"Then we define a linear predictor:\")",
+     "t": 2152
+    },
+    {
+     "code": "text(r\"$\\displaystyle f(x) = -2 x_0 - 2 x_1 + (x_0^2 + x_1^2)$\")",
+     "t": 2152
+    },
+    {
+     "code": "text(r\"$\\displaystyle f(x) = -2 \\phi(x)_0 - 2 \\phi(x)_1 + \\phi(x)_2$\")",
+     "t": 2152
+    },
+    {
+     "code": "text(r\"$\\displaystyle f(x) = \\phi(x) \\cdot [-2, -2, 1]$\")",
+     "t": 2168
+    },
+    {
+     "code": "def predictor(x: np.ndarray) -> int:  # @inspect x",
+     "t": 2173
+    },
+    {
+     "code": "phi = feature_map(x)  # @inspect phi",
+     "t": 2189
+    },
+    {
+     "code": "logit = -2 * phi[0] - 2 * phi[1] + phi[2]  # @inspect logit",
+     "t": 2204
+    },
+    {
+     "code": "if logit > 0:",
+     "t": 2213,
+     "copy": 1
+    },
+    {
+     "code": "predicted_y = 1  # @inspect predicted_y",
+     "t": 2233,
+     "copy": 1
+    },
+    {
+     "code": "predicted_y = -1  # @inspect predicted_y",
+     "t": 2213,
+     "copy": 1
+    },
+    {
+     "code": "return predicted_y",
+     "t": 2213,
+     "copy": 1
+    },
+    {
+     "code": "predicted_y = predictor(np.array([1, 1]))  # @inspect predicted_y",
+     "t": 2189
+    },
+    {
+     "code": "predicted_y = predictor(np.array([3, 0]))  # @inspect predicted_y",
+     "t": 2227
+    },
+    {
+     "code": "text(\"A linear classifier in a higher-dimensional space\")",
+     "t": 2236
+    },
+    {
+     "code": "text(\"...leads to a non-linear classifier in the original space.\")",
+     "t": 2255
+    },
+    {
+     "code": "video(\"images/svm-polynomial-kernel.mp4\", width=400)",
+     "t": 2259
+    },
+    {
+     "code": "text(\"Here's a simple algorithm:\")",
+     "t": 2308
+    },
+    {
+     "code": "text(r\"1. Preprocess our data by applying `feature_map` ($\\phi$).\")",
+     "t": 2312
+    },
+    {
+     "code": "text(\"2. Learn a linear predictor on the processed data.\")",
+     "t": 2363
+    },
+    {
+     "code": "text(r\"Let's train a linear classifier on $\\phi(x)$ instead of $x$:\")",
+     "t": 2381
+    },
+    {
+     "code": "training_data = get_training_data()  # @inspect training_data @stepover",
+     "t": 2405,
+     "copy": 1
+    },
+    {
+     "code": "torch.manual_seed(1)",
+     "t": 2418,
+     "copy": 2
+    },
+    {
+     "code": "model = nn.Sequential(QuadraticFeatureMap(), nn.Linear(3, 2))  # Fixed feature map, then a linear classifier @inspect model",
+     "t": 2423
+    },
+    {
+     "code": "losses = train_model(model, training_data)  # @stepover",
+     "t": 2441,
+     "copy": 1
+    },
+    {
+     "code": "plot_learning_curves(\"linear on features\", losses)  # @stepover",
+     "t": 2448
+    },
+    {
+     "code": "plot_decision_boundary(model, training_data)  # @stepover",
+     "t": 2453,
+     "copy": 2
+    },
+    {
+     "code": "text(\"We now have a non-linear decision boundary that classifies the training data correctly\")",
+     "t": 2463
+    },
+    {
+     "code": "text(\"...using the machinery of linear classifiers! 🤯\")",
+     "t": 2463
+    },
+    {
+     "code": "text(\"Drawback: $\\phi$ is manually handcrafted...can we learn it as well?\")",
+     "t": 2476
+    },
+    {
+     "code": "def multi_layer_perceptron_linear():",
+     "t": 2504
+    },
+    {
+     "code": "text(\"Let's try to make the function more expressive by defining two layers.\")",
+     "t": 2504
+    },
+    {
+     "code": "text(\"- The first layer is a feature map.\")",
+     "t": 2509
+    },
+    {
+     "code": "text(\"- The second layer is the linear predictor.\")",
+     "t": 2522
+    },
+    {
+     "code": "image(\"images/linear-mlp.svg\", width=640)",
+     "t": 2526
+    },
+    {
+     "code": "training_data = get_training_data()  # @inspect training_data @stepover",
+     "t": 2536,
+     "copy": 2
+    },
+    {
+     "code": "input_dim = len(training_data[0].x)  # @inspect input_dim",
+     "t": 2552
+    },
+    {
+     "code": "num_classes = len(training_data[0].target_y)  # @inspect num_classes",
+     "t": 2552
+    },
+    {
+     "code": "torch.manual_seed(1)",
+     "t": 2560,
+     "copy": 3
+    },
+    {
+     "code": "model = LinearMLP(input_dim=input_dim, hidden_dim=5, num_classes=num_classes)  # @inspect model",
+     "t": 2560
+    },
+    {
+     "code": "logits = model(training_data[0].x)  # @inspect logits",
+     "t": 2606
+    },
+    {
+     "code": "losses = train_model(model, training_data)  # @stepover",
+     "t": 2645,
+     "copy": 2
+    },
+    {
+     "code": "plot_learning_curves(\"linear MLP\", losses)  # @stepover",
+     "t": 2654
+    },
+    {
+     "code": "plot_decision_boundary(model, training_data)  # @stepover",
+     "t": 2659,
+     "copy": 3
+    },
+    {
+     "code": "text(\"This didn't work at all!\")",
+     "t": 2662
+    },
+    {
+     "code": "text(\"In fact, it seemed like it just learned a linear classifer.\")",
+     "t": 2693
+    },
+    {
+     "code": "text(\"Wait a minute...\")",
+     "t": 2693
+    },
+    {
+     "code": "text(\"In general, linear MLPs define the **same hypothesis class** of predictors as linear models.\")",
+     "t": 2722
+    },
+    {
+     "code": "text(\"Even though the parameters are different.\")",
+     "t": 2750
+    },
+    {
+     "code": "text(\"This is because matrix multiplication is associative:\")",
+     "t": 2764
+    },
+    {
+     "code": "x = torch.tensor([[1., 2, 3], [4, 5, 6]])  # @inspect x",
+     "t": 2774
+    },
+    {
+     "code": "w1 = torch.tensor([[1., 2], [3, 4], [5, 6]])  # @inspect w1",
+     "t": 2774
+    },
+    {
+     "code": "w2 = torch.tensor([[1., 0, -1], [2, -1, 2]])  # @inspect w2",
+     "t": 2774
+    },
+    {
+     "code": "logits = (x @ w1) @ w2  # @inspect logits",
+     "t": 2774
+    },
+    {
+     "code": "text(\"Equivalently:\")",
+     "t": 2787
+    },
+    {
+     "code": "logits2 = x @ (w1 @ w2)  # This is just a linear classifier!  @inspect logits2",
+     "t": 2793
+    },
+    {
+     "code": "text(\"Collapse `w1` and `w2` into a single matrix `w`:\")",
+     "t": 2798
+    },
+    {
+     "code": "w = w1 @ w2  # A single weight matrix @inspect w",
+     "t": 2804
+    },
+    {
+     "code": "logits2 = x @ w  # @inspect logits2",
+     "t": 2804
+    },
+    {
+     "code": "text(\"And that looks like a linear model.\")",
+     "t": 2804
+    },
+    {
+     "code": "text(\"Ok, so how do we actually go beyond linear classifiers?\")",
+     "t": 2811
+    },
+    {
+     "code": "def __init__(self, input_dim: int, hidden_dim: int, num_classes: int):  # @inspect input_dim hidden_dim num_classes",
+     "t": 2560
+    },
+    {
+     "code": "super().__init__()",
+     "t": 2560
+    },
+    {
+     "code": "self.w1 = nn.Linear(input_dim, hidden_dim)",
+     "t": 2571
+    },
+    {
+     "code": "self.w2 = nn.Linear(hidden_dim, num_classes)",
+     "t": 2583
+    },
+    {
+     "code": "def forward(self, x):  # @inspect x",
+     "t": 2621
+    },
+    {
+     "code": "hidden = self.w1(x)  # @inspect hidden",
+     "t": 2626
+    },
+    {
+     "code": "logits = self.w2(hidden)  # @inspect logits",
+     "t": 2633
+    },
+    {
+     "code": "return logits",
+     "t": 2640
+    },
+    {
+     "code": "def multi_layer_perceptron():",
+     "t": 2828
+    },
+    {
+     "code": "text(\"Problem: linear networks aren't more expressive\")",
+     "t": 2833
+    },
+    {
+     "code": "text(\"(though they are useful for studying training dynamics theoretically).\")",
+     "t": 2833
+    },
+    {
+     "code": "text(\"We can make things more expressive if we add a non-linear **activation function**.\")",
+     "t": 2850
+    },
+    {
+     "code": "text(\"There are many choices for activation functions (sigmoid, tanh, ReLU, GELU, Swish, etc.).\")",
+     "t": 2850
+    },
+    {
+     "code": "text(\"We will use the *rectified linear unit* (ReLU) for simplicity.\")",
+     "t": 2883
+    },
+    {
+     "code": "plot(make_activations_plot())  # @stepover",
+     "t": 2888
+    },
+    {
+     "code": "text(\"The important thing is that they are not linear.\")",
+     "t": 2888
+    },
+    {
+     "code": "text(\"Tension between:\")",
+     "t": 2906
+    },
+    {
+     "code": "text(\"1. Want the function to be as linear as possible (gradients are far from zero)\")",
+     "t": 2910
+    },
+    {
+     "code": "text(\"2. Want the function to be non-linear for expressivity\")",
+     "t": 2945
+    },
+    {
+     "code": "text(\"Let's go with the ReLU due to simplicity:\")",
+     "t": 2957
+    },
+    {
+     "code": "x = torch.tensor([-1., 0, 1])  # @inspect x",
+     "t": 2957
+    },
+    {
+     "code": "y = relu(x)  # @inspect y",
+     "t": 2965
+    },
+    {
+     "code": "text(r'Caution: ReLU has zero gradient when $x \\le 0$; can result in \"dead neurons\".')",
+     "t": 3009
+    },
+    {
+     "code": "text(\"Where does the name **multi-layer perceptron** come from?\")",
+     "t": 3025
+    },
+    {
+     "code": "text(\"Perceptrons came from Frank Rosenblatt's 1958 paper (linear classifier).\")",
+     "t": 3039
+    },
+    {
+     "code": "text(\"1970s: multi-layer perceptrons (neural networks).\")",
+     "t": 3047
+    },
+    {
+     "code": "text(\"Terminology: activations = hidden units = neurons\")",
+     "t": 3059
+    },
+    {
+     "code": "training_data = get_training_data()  # @inspect training_data @stepover",
+     "t": 3076,
+     "copy": 3
+    },
+    {
+     "code": "input_dim = len(training_data[0].x)",
+     "t": 3087
+    },
+    {
+     "code": "num_classes = len(training_data[0].target_y)",
+     "t": 3087
+    },
+    {
+     "code": "image(\"images/mlp.svg\", width=640)",
+     "t": 3087
+    },
+    {
+     "code": "torch.manual_seed(2)",
+     "t": 3097
+    },
+    {
+     "code": "model = MultiLayerPerceptron(input_dim=input_dim, hidden_dim=5, num_classes=num_classes)  # @inspect model",
+     "t": 3097
+    },
+    {
+     "code": "logits = model(training_data[0].x)  # @inspect logits",
+     "t": 3115,
+     "copy": 1
+    },
+    {
+     "code": "losses = train_model(model, training_data)  # @stepover",
+     "t": 3144,
+     "copy": 3
+    },
+    {
+     "code": "plot_learning_curves(\"MLP\", losses)  # @stepover",
+     "t": 3144
+    },
+    {
+     "code": "plot_decision_boundary(model, training_data)  # @stepover",
+     "t": 3152,
+     "copy": 4
+    },
+    {
+     "code": "text(\"Not bad, but the loss is still not as good.\")",
+     "t": 3167
+    },
+    {
+     "code": "def relu(x: torch.Tensor) -> torch.Tensor:",
+     "t": 2970
+    },
+    {
+     "code": "return torch.maximum(x, torch.zeros_like(x))",
+     "t": 2979
+    },
+    {
+     "code": "def __init__(self, input_dim: int, hidden_dim: int, num_classes: int):  # @inspect input_dim hidden_dim num_classes",
+     "t": 3103,
+     "copy": 1
+    },
+    {
+     "code": "super().__init__()",
+     "t": 3103,
+     "copy": 1
+    },
+    {
+     "code": "self.w1 = nn.Linear(input_dim, hidden_dim)",
+     "t": 3103,
+     "copy": 1
+    },
+    {
+     "code": "self.w2 = nn.Linear(hidden_dim, num_classes)",
+     "t": 3109,
+     "copy": 1
+    },
+    {
+     "code": "def forward(self, x):  # @inspect x",
+     "t": 3126,
+     "copy": 1
+    },
+    {
+     "code": "x_transformed = self.w1(x)  # @inspect x_transformed",
+     "t": 3126
+    },
+    {
+     "code": "hidden = relu(x_transformed)  # @inspect hidden @stepover",
+     "t": 3126
+    },
+    {
+     "code": "logits = self.w2(hidden)  # @inspect logits",
+     "t": 3144,
+     "copy": 1
+    },
+    {
+     "code": "return logits",
+     "t": 3144,
+     "copy": 1
+    },
+    {
+     "code": "def deep_neural_networks():",
+     "t": 3213
+    },
+    {
+     "code": "text(\"Problem: a single MLP layer might not be expressive enough.\")",
+     "t": 3223
+    },
+    {
+     "code": "text(\"Solution: stack multiple MLP layers.\")",
+     "t": 3244
+    },
+    {
+     "code": "image(\"images/more-layers.webp\", width=400)",
+     "t": 3248
+    },
+    {
+     "code": "text(\"Intuition: each layer learns more abstract features of the input.\")",
+     "t": 3262
+    },
+    {
+     "code": "image(\"images/feature-hierarchy.svg\", width=430)",
+     "t": 3278
+    },
+    {
+     "code": "text(\"Formally: compose multiple MLP layers.\")",
+     "t": 3311
+    },
+    {
+     "code": "training_data = get_training_data()  # @inspect training_data @stepover",
+     "t": 3319,
+     "copy": 4
+    },
+    {
+     "code": "input_dim = len(training_data[0].x)",
+     "t": 3338,
+     "copy": 1
+    },
+    {
+     "code": "num_classes = len(training_data[0].target_y)",
+     "t": 3343,
+     "copy": 1
+    },
+    {
+     "code": "image(\"images/deep-nn.svg\", width=680)",
+     "t": 3343
+    },
+    {
+     "code": "torch.manual_seed(2)",
+     "t": 3347,
+     "copy": 1
+    },
+    {
+     "code": "model = DeepNeuralNetwork(input_dim=input_dim, hidden_dim=16, num_classes=num_classes)  # @inspect model",
+     "t": 3354
+    },
+    {
+     "code": "logits = model(training_data[0].x)  # @inspect logits",
+     "t": 3374,
+     "copy": 2
+    },
+    {
+     "code": "losses = train_model(model, training_data) # @stepover @clear logits",
+     "t": 3384
+    },
+    {
+     "code": "plot_learning_curves(\"deep network\", losses)  # @stepover",
+     "t": 3390
+    },
+    {
+     "code": "plot_decision_boundary(model, training_data)  # @stepover",
+     "t": 3390,
+     "copy": 5
+    },
+    {
+     "code": "text(\"Lower loss, but still not great...\")",
+     "t": 3397
+    },
+    {
+     "code": "vanishing_exploding_gradient_problem()",
+     "t": 3404
+    },
+    {
+     "code": "def vanishing_exploding_gradient_problem():",
+     "t": 3417
+    },
+    {
+     "code": "text(\"Historically, it has been extremely hard to train deep neural networks\")  # @clear training_data model",
+     "t": 3425
+    },
+    {
+     "code": "text(\"...due to the vanishing/exploding gradient problem. \"), link(title=\"Bengio et al. 1994\", url=\"https://ieeexplore.ieee.org/document/279181\")",
+     "t": 3439
+    },
+    {
+     "code": "text(\"Vanishing gradient problem:\")",
+     "t": 3444
+    },
+    {
+     "code": "x = torch.tensor(1.)  # @inspect x",
+     "t": 3448
+    },
+    {
+     "code": "w = torch.tensor(0.5, requires_grad=True)  # @inspect w",
+     "t": 3448
+    },
+    {
+     "code": "for layer in range(20):  # @inspect layer",
+     "t": 3448
+    },
+    {
+     "code": "x = x * w  # @inspect x",
+     "t": 3468
+    },
+    {
+     "code": "x.backward()  # @inspect w.grad",
+     "t": 3478
+    },
+    {
+     "code": "text(\"Exploding gradient problem:\")",
+     "t": 3494
+    },
+    {
+     "code": "x = torch.tensor(1.)  # @inspect x",
+     "t": 3507,
+     "copy": 1
+    },
+    {
+     "code": "w = torch.tensor(2., requires_grad=True)  # @inspect w",
+     "t": 3507
+    },
+    {
+     "code": "for layer in range(20):  # @inspect layer",
+     "t": 3512,
+     "copy": 1
+    },
+    {
+     "code": "x = x * w  # @inspect x",
+     "t": 3519,
+     "copy": 1
+    },
+    {
+     "code": "x.backward()  # @inspect w.grad",
+     "t": 3519,
+     "copy": 1
+    },
+    {
+     "code": "text(\"So ideally, you want $w$ close to 1 for stability.\")",
+     "t": 3554
+    },
+    {
+     "code": "text(\"The problem occurs for matrices too (want singular values of $w$ to be close to 1).\")",
+     "t": 3561
+    },
+    {
+     "code": "def __init__(self, input_dim: int, hidden_dim: int, num_classes: int):  # @inspect input_dim hidden_dim num_classes",
+     "t": 3357,
+     "copy": 2
+    },
+    {
+     "code": "super().__init__()",
+     "t": 3361,
+     "copy": 2
+    },
+    {
+     "code": "self.w1 = nn.Linear(input_dim, hidden_dim)",
+     "t": 3361,
+     "copy": 2
+    },
+    {
+     "code": "self.w2 = nn.Linear(hidden_dim, hidden_dim)",
+     "t": 3361
+    },
+    {
+     "code": "self.w3 = nn.Linear(hidden_dim, num_classes)",
+     "t": 3361
+    },
+    {
+     "code": "def forward(self, x):  # @inspect x",
+     "t": 3374,
+     "copy": 2
+    },
+    {
+     "code": "x = relu(self.w1(x))  # @stepover",
+     "t": 3374
+    },
+    {
+     "code": "x = relu(self.w2(x))  # @stepover",
+     "t": 3374
+    },
+    {
+     "code": "x = self.w3(x)",
+     "t": 3379
+    },
+    {
+     "code": "return x",
+     "t": 3379
+    },
+    {
+     "code": "def residual_connections():",
+     "t": 3599
+    },
+    {
+     "code": "text(\"Training deep neural networks is challenging because of vanishing gradients.\")",
+     "t": 3599
+    },
+    {
+     "code": "text(\"Solution: residual connections (skip connections, highway networks).\")",
+     "t": 3606
+    },
+    {
+     "code": "text(\"Idea appears in many places:\")",
+     "t": 3612
+    },
+    {
+     "code": "text(\"- LSTMs for sequence modeling (1997) \"), link(title=\"Hochreiter and Schmidhuber 1997\", url=\"https://doi.org/10.1162/neco.1997.9.8.1735\")",
+     "t": 3612
+    },
+    {
+     "code": "text(\"- Residual networks for computer vision (2015) \"), link(\"https://arxiv.org/abs/1512.03385\")",
+     "t": 3612
+    },
+    {
+     "code": "text(r\"No residual connections, each layer computes: $x \\mapsto f(x)$\")",
+     "t": 3620
+    },
+    {
+     "code": "text(r\"With residual connections, each layer computes: $x \\mapsto x + f(x)$\")",
+     "t": 3634
+    },
+    {
+     "code": "text(r\"For $f(x) = w x$,\")",
+     "t": 3640
+    },
+    {
+     "code": "text(r\"each layer computes: $x \\mapsto (1 + w) x$\")",
+     "t": 3650
+    },
+    {
+     "code": "text(\"which keeps the multiplier away from zero (still can explode if w is large).\")",
+     "t": 3667
+    },
+    {
+     "code": "training_data = get_training_data()  # @stepover",
+     "t": 3685
+    },
+    {
+     "code": "input_dim = len(training_data[0].x)",
+     "t": 3685,
+     "copy": 2
+    },
+    {
+     "code": "num_classes = len(training_data[0].target_y)",
+     "t": 3689,
+     "copy": 2
+    },
+    {
+     "code": "image(\"images/residual.svg\", width=680)",
+     "t": 3689
+    },
+    {
+     "code": "torch.manual_seed(2)",
+     "t": 3694,
+     "copy": 2
+    },
+    {
+     "code": "model = DNNWithResidual(input_dim=input_dim, hidden_dim=16, num_classes=num_classes)  # @inspect model",
+     "t": 3694
+    },
+    {
+     "code": "logits = model(training_data[0].x)  # @inspect logits",
+     "t": 3763,
+     "copy": 3
+    },
+    {
+     "code": "losses = train_model(model, training_data)  # @stepover",
+     "t": 3810,
+     "copy": 4
+    },
+    {
+     "code": "plot_learning_curves(\"deep network + residual\", losses)  # @stepover",
+     "t": 3834
+    },
+    {
+     "code": "plot_decision_boundary(model, training_data)  # @stepover",
+     "t": 3851,
+     "copy": 6
+    },
+    {
+     "code": "text(\"The training is faster and yields lower loss!\")",
+     "t": 3862
+    },
+    {
+     "code": "def __init__(self, input_dim: int, hidden_dim: int, num_classes: int):  # @inspect input_dim hidden_dim num_classes",
+     "t": 3694,
+     "copy": 3
+    },
+    {
+     "code": "super().__init__()",
+     "t": 3694,
+     "copy": 3
+    },
+    {
+     "code": "self.w1 = nn.Linear(input_dim, hidden_dim)",
+     "t": 3725,
+     "copy": 3
+    },
+    {
+     "code": "self.w2 = nn.Linear(hidden_dim, hidden_dim)",
+     "t": 3748,
+     "copy": 1
+    },
+    {
+     "code": "self.w3 = nn.Linear(hidden_dim, num_classes)",
+     "t": 3759,
+     "copy": 1
+    },
+    {
+     "code": "def forward(self, x):  # @inspect x",
+     "t": 3767,
+     "copy": 3
+    },
+    {
+     "code": "x = relu(self.w1(x))  # @inspect x @stepover",
+     "t": 3770
+    },
+    {
+     "code": "x = x + relu(self.w2(x))  # @inspect x @stepover",
+     "t": 3770
+    },
+    {
+     "code": "x = self.w3(x)  # @inspect x",
+     "t": 3781
+    },
+    {
+     "code": "return x",
+     "t": 3795,
+     "copy": 1
+    },
+    {
+     "code": "def layer_normalization():",
+     "t": 3899
+    },
+    {
+     "code": "text(\"Motivation: don't want the magnitude of activations to grow too big or small.\")",
+     "t": 3919
+    },
+    {
+     "code": "text(\"Solution: **layer normalization** (also see batch normalization) \"), link(\"https://arxiv.org/abs/1607.06450\")",
+     "t": 3934
+    },
+    {
+     "code": "text(\"Here's the basic idea:\")",
+     "t": 3934
+    },
+    {
+     "code": "def layernorm(x):",
+     "t": 3940
+    },
+    {
+     "code": "mean = x.mean()  # @inspect mean",
+     "t": 3940
+    },
+    {
+     "code": "var = x.var(unbiased=False)  # @inspect var",
+     "t": 3946
+    },
+    {
+     "code": "y = (x - mean) / torch.sqrt(var)  # @inspect y",
+     "t": 3946
+    },
+    {
+     "code": "return y",
+     "t": 3956
+    },
+    {
+     "code": "x = torch.tensor([1., 2, 3])  # @inspect x",
+     "t": 3940
+    },
+    {
+     "code": "y = layernorm(x)  # @inspect y",
+     "t": 3940
+    },
+    {
+     "code": "x = torch.tensor([100., 200, 300])  # @inspect x @clear y",
+     "t": 3956
+    },
+    {
+     "code": "y = layernorm(x)  # @inspect y",
+     "t": 3977,
+     "copy": 1
+    },
+    {
+     "code": "text(\"The real LayerNorm adds three bells and whistles:\")",
+     "t": 3989
+    },
+    {
+     "code": "epsilon = 1e-5  # Prevent dividing by zero  @inspect epsilon",
+     "t": 4007
+    },
+    {
+     "code": "gamma = torch.tensor([1., 1, 1])  # Scaling parameters @inspect gamma",
+     "t": 4039
+    },
+    {
+     "code": "beta = torch.tensor([0., 0, 0])  # Shifting parameters @inspect beta",
+     "t": 4052
+    },
+    {
+     "code": "def layernorm(x, gamma, beta):",
+     "t": 4066
+    },
+    {
+     "code": "mean = x.mean()  # @inspect mean",
+     "t": 4108,
+     "copy": 1
+    },
+    {
+     "code": "var = x.var(unbiased=False)  # @inspect var",
+     "t": 4121,
+     "copy": 1
+    },
+    {
+     "code": "y = (x - mean) / torch.sqrt(var + epsilon)  # @inspect y",
+     "t": 4131
+    },
+    {
+     "code": "y = y * gamma + beta  # Scale + shift @inspect y",
+     "t": 4152
+    },
+    {
+     "code": "return y",
+     "t": 4241,
+     "copy": 1
+    },
+    {
+     "code": "x = torch.tensor([1., 2, 3])  # @inspect x @clear y",
+     "t": 4093
+    },
+    {
+     "code": "y = layernorm(x, gamma, beta)  # @inspect y",
+     "t": 4100
+    },
+    {
+     "code": "x = torch.tensor([100., 200, 300])  # @inspect x @clear y",
+     "t": 4241,
+     "copy": 1
+    },
+    {
+     "code": "y = layernorm(x, gamma, beta)  # @inspect y",
+     "t": 4241,
+     "copy": 1
+    },
+    {
+     "code": "text(\"So each layernorm has $2d$ parameters.\")",
+     "t": 4260
+    },
+    {
+     "code": "text(\"In PyTorch:\")",
+     "t": 4271,
+     "copy": 1
+    },
+    {
+     "code": "layer = nn.LayerNorm(3)  # @clear y gamma beta epsilon",
+     "t": 4279
+    },
+    {
+     "code": "parameters = list(layer.named_parameters())  # @inspect parameters",
+     "t": 4302
+    },
+    {
+     "code": "x = torch.tensor([1., 2, 3])  # @inspect x",
+     "t": 4315,
+     "copy": 1
+    },
+    {
+     "code": "y = layer(x)  # @inspect y",
+     "t": 4334
+    },
+    {
+     "code": "x = torch.tensor([100., 200, 300])  # @inspect x @clear y",
+     "t": 4363,
+     "copy": 2
+    },
+    {
+     "code": "y = layer(x)  # @inspect y",
+     "t": 4381,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Summary: layer normalization keeps the magnitude of activations away from zero and infinity.\")",
+     "t": 4420
+    },
+    {
+     "code": "def initialization():",
+     "t": 4514
+    },
+    {
+     "code": "text(\"We have seen that the magnitude of activations can grow too big or small.\")",
+     "t": 4542
+    },
+    {
+     "code": "text(\"Once this happens, everything is ruined.\")",
+     "t": 4550
+    },
+    {
+     "code": "text(\"And this can happen really quickly unless we initialize the parameters carefully.\")",
+     "t": 4550
+    },
+    {
+     "code": "input_dim = 16384",
+     "t": 4558
+    },
+    {
+     "code": "output_dim = 32",
+     "t": 4564
+    },
+    {
+     "code": "w = nn.Parameter(torch.randn(input_dim, output_dim))",
+     "t": 4570
+    },
+    {
+     "code": "x = nn.Parameter(torch.randn(input_dim))",
+     "t": 4577
+    },
+    {
+     "code": "y = x @ w  # @inspect y",
+     "t": 4582
+    },
+    {
+     "code": "text(f\"Note that each element of `y` scales as sqrt(input_dim).\")",
+     "t": 4623
+    },
+    {
+     "code": "text(\"Large values can cause gradients to blow up and cause training to be unstable.\")",
+     "t": 4632
+    },
+    {
+     "code": "text(\"We want an initialization that is invariant to `input_dim`,\")",
+     "t": 4637
+    },
+    {
+     "code": "text(\"so we don't have to worry every time we change `input_dim`.\")",
+     "t": 4646
+    },
+    {
+     "code": "text(\"To do that, we simply rescale the initialization by 1/sqrt(input_dim).\")",
+     "t": 4649
+    },
+    {
+     "code": "w = nn.Parameter(torch.randn(input_dim, output_dim) / np.sqrt(input_dim))",
+     "t": 4658
+    },
+    {
+     "code": "y = x @ w  # @inspect y",
+     "t": 4658,
+     "copy": 1
+    },
+    {
+     "code": "text(f\"Now each element of `y` is constant.\")",
+     "t": 4688
+    },
+    {
+     "code": "text(\"Up to a constant, this is Xavier initialization. \"), link(title=\"Glorot and Bengio 2010\", url=\"https://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf\")",
+     "t": 4709
+    },
+    {
+     "code": "text(r\"Common practice: truncate the normal to $[-3\\sigma, 3\\sigma]$ to rule out rare large weights.\")",
+     "t": 4716
+    },
+    {
+     "code": "std = 1 / np.sqrt(input_dim)",
+     "t": 4722
+    },
+    {
+     "code": "w = nn.Parameter(nn.init.trunc_normal_(torch.empty(input_dim, output_dim), std=std, a=-3 * std, b=3 * std))",
+     "t": 4722
+    },
+    {
+     "code": "max_abs = w.abs().max() / std  # At most 3 @inspect max_abs",
+     "t": 4722
+    },
+    {
+     "code": "def optimizers():",
+     "t": 4787
+    },
+    {
+     "code": "text(\"So far, we've used gradient descent (GD).\")",
+     "t": 4791
+    },
+    {
+     "code": "text(\"Each gradient requires summing over all training examples.\")",
+     "t": 4797
+    },
+    {
+     "code": "text(\"For large datasets, this is too much work to make just one update.\")",
+     "t": 4802
+    },
+    {
+     "code": "text(\"Instead, we can use a stochastic optimizer.\")",
+     "t": 4802
+    },
+    {
+     "code": "text(\"Each step, choose a random subset of the training examples.\")",
+     "t": 4802
+    },
+    {
+     "code": "text(\"This is an unbiased estimate of the gradient.\")",
+     "t": 4821
+    },
+    {
+     "code": "grads = torch.tensor([[1., 2], [3, 1], [5, 5], [7, 8]]) # @inspect grads",
+     "t": 4833
+    },
+    {
+     "code": "grad = torch.mean(grads, axis=0)  # @inspect grad",
+     "t": 4842
+    },
+    {
+     "code": "torch.manual_seed(1)",
+     "t": 4846,
+     "copy": 4
+    },
+    {
+     "code": "batch_size = 2",
+     "t": 4846
+    },
+    {
+     "code": "indices = torch.randint(0, grads.shape[0], (batch_size,))  # @inspect indices",
+     "t": 4855
+    },
+    {
+     "code": "stochastic_grads = grads[indices]  # @inspect stochastic_grads",
+     "t": 4888
+    },
+    {
+     "code": "stochastic_grad = torch.mean(stochastic_grads, axis=0)  # @inspect stochastic_grad",
+     "t": 4893
+    },
+    {
+     "code": "text(\"In practice, we permute the training examples each epoch and take consecutive chunks.\")  # @clear indices stochastic_grads stochastic_grad",
+     "t": 4902
+    },
+    {
+     "code": "random_perm = torch.randperm(grads.shape[0]) # @inspect random_perm",
+     "t": 4907
+    },
+    {
+     "code": "batches = [random_perm[i:i + batch_size] for i in range(0, len(random_perm), batch_size)] # @inspect batches",
+     "t": 4907
+    },
+    {
+     "code": "stochastic_grads = torch.stack([torch.mean(grads[indices], axis=0) for indices in batches])  # @inspect stochastic_grads",
+     "t": 4929
+    },
+    {
+     "code": "expected_grad = torch.mean(stochastic_grads, axis=0)  # @inspect expected_grad",
+     "t": 4937
+    },
+    {
+     "code": "text(\"You can use fancier optimizers beyond SGD (Adam, Muon, etc.).\")",
+     "t": 4961
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1582 @@
+{
+ "format": 1,
+ "lecture": "mdp",
+ "file": "mdp.py",
+ "recordings": [
+  {
+   "term": "Autumn 2026",
+   "date": "2026-10-13",
+   "panopto": {
+    "host": "https://stanford-pilot.hosted.panopto.com",
+    "session": "fb1914aa-0fd6-4532-8056-b4c20169e8c5"
+   },
+   "notes_commit": "1c0a8bd06c9bb77d7e773230b9f9bf5745b7b433",
+   "aligner": "hmm (no descriptions)",
+   "lines": [
+    {
+     "code": "def main():",
+     "t": 350
+    },
+    {
+     "code": "text(\"# Markov Decision Processes (MDPs)\")",
+     "t": 350
+    },
+    {
+     "code": "text(\"Last week: **search**\")",
+     "t": 350
+    },
+    {
+     "code": "text(\"- Search problem:\")",
+     "t": 350
+    },
+    {
+     "code": "text(r\"  * $s_\\text{start} \\in \\text{States}$: where we start\")",
+     "t": 355
+    },
+    {
+     "code": "text(r\"  * $\\text{Actions}(s)$: the actions we can take in state $s$\")",
+     "t": 355
+    },
+    {
+     "code": "text(r\"  * $\\text{Succ}(s, a)$: the state we **deterministically** end up in if we take action $a$ in state $s$\")",
+     "t": 359
+    },
+    {
+     "code": "text(r\"  * $\\text{Cost}(s, a)$: the cost of taking action $a$ in state $s$\")",
+     "t": 359
+    },
+    {
+     "code": "text(r\"  * $\\text{IsEnd}(s)$: whether $s$ is an end state\")",
+     "t": 364
+    },
+    {
+     "code": "problem = TravelSearchProblem(num_locs=10)  # @stepover",
+     "t": 370
+    },
+    {
+     "code": "state = problem.start_state()  # @inspect state",
+     "t": 371
+    },
+    {
+     "code": "successors = problem.successors(state)  # @inspect successors",
+     "t": 384
+    },
+    {
+     "code": "is_end = problem.is_end(state)  # @inspect is_end",
+     "t": 390
+    },
+    {
+     "code": "graph(draw_travel_graph(problem))  # @stepover",
+     "t": 394
+    },
+    {
+     "code": "text(\"This week: **Markov Decision Processes (MDPs)**\")",
+     "t": 404
+    },
+    {
+     "code": "text(\"- MDPs generalize search problems\")",
+     "t": 425
+    },
+    {
+     "code": "text(\"- Key difference: actions may have stochastic outcomes (e.g., rolling a die 🎲)\")",
+     "t": 425
+    },
+    {
+     "code": "text(\"Motivating example: How would you go to the grocery store 🛒: walk 🚶, bike 🚲, or drive 🚗?\")",
+     "t": 433
+    },
+    {
+     "code": "text(\"Key: need to take into account uncertainty (traffic 🚦, time finding parking 🅿️, etc.)\")",
+     "t": 441
+    },
+    {
+     "code": "introduce_mdp()",
+     "t": 450
+    },
+    {
+     "code": "introduce_policies()",
+     "t": 1279
+    },
+    {
+     "code": "introduce_monte_carlo_policy_evaluation()",
+     "t": 2008
+    },
+    {
+     "code": "introduce_policy_evaluation()",
+     "t": 2361
+    },
+    {
+     "code": "introduce_value_iteration()",
+     "t": 4162
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 4976
+    },
+    {
+     "code": "text(\"- MDPs: generalize search problems (actions result in a distribution over next states)\")",
+     "t": 4984
+    },
+    {
+     "code": "text(r\"- Policy $\\pi$ (solution): maps each state to an action\")",
+     "t": 4988
+    },
+    {
+     "code": "text(\"- MDP + policy → rollout → utility\")",
+     "t": 5002
+    },
+    {
+     "code": "text(\"- Value of policy = expected utility of policy\")",
+     "t": 5009
+    },
+    {
+     "code": "text(\"- Policy evaluation: computes value of a given policy\")",
+     "t": 5014
+    },
+    {
+     "code": "text(\"- Value iteration: computes value of the optimal policy\")",
+     "t": 5024
+    },
+    {
+     "code": "def introduce_mdp():",
+     "t": 454
+    },
+    {
+     "code": "text(\"Origins of MDPs:\")",
+     "t": 462
+    },
+    {
+     "code": "text(\"- Developed in operations research in the 1950s 🏭\")",
+     "t": 462
+    },
+    {
+     "code": "text(\"- \\\"Markov\\\" comes from Markov chains, where the past and future are independent given the state\")",
+     "t": 476
+    },
+    {
+     "code": "text(\"- \\\"decision\\\" means an agent taking actions\")",
+     "t": 496
+    },
+    {
+     "code": "text(\"- \\\"process\\\" means things happen sequentially over time\")",
+     "t": 502
+    },
+    {
+     "code": "text(\"**Example**: dice game 🎲\")",
+     "t": 509
+    },
+    {
+     "code": "text(\"For each round:\")",
+     "t": 524
+    },
+    {
+     "code": "text(\"- You choose quit 🛑 or stay 🔁.\")",
+     "t": 540
+    },
+    {
+     "code": "text(\"- If quit, you get $10 💵 and we end the game.\")",
+     "t": 540
+    },
+    {
+     "code": "text(\"- If stay, you get $4 💵 and then I roll a 6-sided die 🎲.\")",
+     "t": 550
+    },
+    {
+     "code": "text(\"- If the die shows ⚀ or ⚁, we end the game 🏁.\")",
+     "t": 556
+    },
+    {
+     "code": "text(\"- Otherwise (⚂ ⚃ ⚄ ⚅), continue to the next round.\")",
+     "t": 560
+    },
+    {
+     "code": "mdp = DiceGameMDP()  # @stepover",
+     "t": 571
+    },
+    {
+     "code": "state = mdp.start_state()  # @inspect state",
+     "t": 621
+    },
+    {
+     "code": "successors = mdp.successors(state)  # @inspect successors",
+     "t": 647
+    },
+    {
+     "code": "is_end = mdp.is_end(state)  # @inspect is_end",
+     "t": 672
+    },
+    {
+     "code": "text(\"We can visualize an MDP as a graph, which has two types of nodes:\")",
+     "t": 698
+    },
+    {
+     "code": "text(\"- State nodes: same as a search problem\")",
+     "t": 715
+    },
+    {
+     "code": "text(\"- Action nodes: represent taking a particular action from a state\")",
+     "t": 720
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp))  # @stepover",
+     "t": 764
+    },
+    {
+     "code": "text(\"Formally:\")",
+     "t": 785
+    },
+    {
+     "code": "text(r\"- $s_\\text{start} \\in \\text{States}$: where we start\")",
+     "t": 785
+    },
+    {
+     "code": "text(r\"- $\\text{Actions}(s)$: all possible actions from state $s$\")",
+     "t": 792
+    },
+    {
+     "code": "text(r\"- $T(s, a, s')$: probability of ending up in state $s'$ after taking action $a$ from state $s$\")",
+     "t": 800
+    },
+    {
+     "code": "text(r\"  * Note: for each $(s, a)$: $\\displaystyle \\sum_{s'} T(s, a, s') = 1$.\")",
+     "t": 829
+    },
+    {
+     "code": "text(r\"- $\\text{Reward}(s, a, s')$: reward we get if we take action $a$ in state $s$ and end up in state $s'$\")",
+     "t": 855
+    },
+    {
+     "code": "text(r\"- $\\text{IsEnd}(s)$: whether $s$ is an end state\")",
+     "t": 874
+    },
+    {
+     "code": "text(r\"- $0 \\le \\gamma \\le 1$: discount factor (more on this later)\")",
+     "t": 885
+    },
+    {
+     "code": "text(\"**Example**: flaky tram problem 🚋:\")",
+     "t": 912
+    },
+    {
+     "code": "text(r\"- Locations $1$ to $n$\")",
+     "t": 932
+    },
+    {
+     "code": "text(r\"- Walking 🚶 from $i$ to $i+1$ takes 1 minute\")",
+     "t": 932
+    },
+    {
+     "code": "text(r\"- Taking a tram 🚋 from $i$ to $2i$ takes 2 minutes\")",
+     "t": 939
+    },
+    {
+     "code": "text(r\"- But the tram breaks down 💥 with probability $p$ (NEW!)\")",
+     "t": 942
+    },
+    {
+     "code": "text(r\"- Goal 🏁: get from $1$ to $n$ in the least time ⏱️ in expectation (on average)\")",
+     "t": 977
+    },
+    {
+     "code": "mdp = FlakyTramMDP(num_locs=10, failure_prob=0.4)  # @stepover @clear state successors is_end",
+     "t": 981
+    },
+    {
+     "code": "state = mdp.start_state()  # @inspect state @stepover",
+     "t": 986
+    },
+    {
+     "code": "successors = mdp.successors(state)  # @inspect successors",
+     "t": 986,
+     "copy": 1
+    },
+    {
+     "code": "is_end = mdp.is_end(state)  # @inspect is_end",
+     "t": 1152,
+     "copy": 1
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp))  # @stepover",
+     "t": 1213,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Comparison between search problems and MDPs:\")",
+     "t": 1236
+    },
+    {
+     "code": "text(\"- Both have `start_state` and `is_end` functions\")",
+     "t": 1247
+    },
+    {
+     "code": "text(\"- Both have a `successors` function that returns a list of possible actions and their consequences\")",
+     "t": 1247
+    },
+    {
+     "code": "text(\"- Superficial difference: search problems use costs, MDPs use rewards\")",
+     "t": 1254
+    },
+    {
+     "code": "text(\"- Deep difference: in search problems, each action has one next state; in MDPs, each action has a distribution over next states\")",
+     "t": 1265
+    },
+    {
+     "code": "def successors(self, state: Any) -> list[Step]:  # @inspect state",
+     "t": 991
+    },
+    {
+     "code": "successors = []",
+     "t": 999
+    },
+    {
+     "code": "if state + 1 <= self.num_locs:",
+     "t": 1005
+    },
+    {
+     "code": "successors.append(Step(action=\"walk\", prob=1, reward=-1, state=state + 1))  # @inspect successors",
+     "t": 1011
+    },
+    {
+     "code": "if 2 * state <= self.num_locs:",
+     "t": 1031
+    },
+    {
+     "code": "successors.append(Step(action=\"tram\", prob=1 - self.failure_prob, reward=-2, state=2 * state))  # @inspect successors",
+     "t": 1053
+    },
+    {
+     "code": "successors.append(Step(action=\"tram\", prob=self.failure_prob, reward=-2, state=state))  # @inspect successors",
+     "t": 1099
+    },
+    {
+     "code": "return successors",
+     "t": 1129
+    },
+    {
+     "code": "def is_end(self, state: Any) -> bool:",
+     "t": 1175,
+     "copy": 1
+    },
+    {
+     "code": "return state == self.num_locs",
+     "t": 1189
+    },
+    {
+     "code": "def discount(self) -> float:",
+     "t": 1574,
+     "copy": 1
+    },
+    {
+     "code": "return 1",
+     "t": 1580,
+     "copy": 1
+    },
+    {
+     "code": "def introduce_policies():",
+     "t": 1279
+    },
+    {
+     "code": "mdp = FlakyTramMDP(num_locs=10, failure_prob=0.4)  # @stepover",
+     "t": 1279
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp))  # @stepover",
+     "t": 1279,
+     "copy": 2
+    },
+    {
+     "code": "text(\"What does a **solution** to an MDP look like?\")",
+     "t": 1279
+    },
+    {
+     "code": "text(\"- In a search problem, a solution was a sequence of actions.\")",
+     "t": 1299
+    },
+    {
+     "code": "text(\"- This won't work for MDPs because actions have uncertain outcomes.\")",
+     "t": 1306
+    },
+    {
+     "code": "text(\"- So subsequent actions need to depend on the outcome of the previous action.\")",
+     "t": 1315
+    },
+    {
+     "code": "text(r\"- In an MDP, a solution is a **policy** $\\pi$: a function that maps each state $s$ to an action $\\pi(s)$.\")",
+     "t": 1322
+    },
+    {
+     "code": "text(r\"- No matter what state $s$ you're in, the policy $\\pi$ tells you what to do.\")",
+     "t": 1344
+    },
+    {
+     "code": "policy = always_walk_policy",
+     "t": 1353
+    },
+    {
+     "code": "action = policy(state=3)  # @inspect action",
+     "t": 1365
+    },
+    {
+     "code": "policy = partial(tram_if_possible_policy, mdp)",
+     "t": 1374
+    },
+    {
+     "code": "action = policy(state=3)  # @inspect action",
+     "t": 1395,
+     "copy": 1
+    },
+    {
+     "code": "text(\"How do you evaluate a policy?\") # @clear action",
+     "t": 1435
+    },
+    {
+     "code": "text(\"A **rollout** (a.k.a. episode, trajectory) 🎬 of a policy in an MDP produces\")",
+     "t": 1441
+    },
+    {
+     "code": "text(r\"...a sequence of states, actions, and rewards: $s_0, a_0, r_0, s_1, a_1, r_1, s_2, \\dots$\")",
+     "t": 1469
+    },
+    {
+     "code": "text(\"Let's generate a rollout of the policy that always walks:\")",
+     "t": 1479
+    },
+    {
+     "code": "np.random.seed(1)",
+     "t": 1489
+    },
+    {
+     "code": "rollout = generate_rollout(mdp, always_walk_policy)  # @inspect rollout",
+     "t": 1489
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp, rollout))  # @stepover",
+     "t": 1625
+    },
+    {
+     "code": "text(\"Each rollout generates a **utility** 💰, which is a discounted sum of rewards.\")",
+     "t": 1632
+    },
+    {
+     "code": "text(\"**Discounting** ⏳: how important is the future?\")",
+     "t": 1642
+    },
+    {
+     "code": "text(r\"- Represented by a discount factor $0 \\le \\gamma \\le 1$\")",
+     "t": 1666
+    },
+    {
+     "code": "text(r\"- Suppose $r_0, r_1, r_2, \\dots$ are the rewards of the rollout\")",
+     "t": 1678
+    },
+    {
+     "code": "text(r\"- $\\text{utility} = r_0 + \\gamma r_1 + \\gamma^2 r_2 + \\cdots = \\sum_t \\gamma^t r_t$\")",
+     "t": 1692
+    },
+    {
+     "code": "text(r\"- $\\gamma = 1$ (no discounting): the future is just as important as the present\")",
+     "t": 1725
+    },
+    {
+     "code": "utility_1 = compute_utility(rollout.steps, discount=1)  # @inspect utility_1",
+     "t": 1742
+    },
+    {
+     "code": "text(r\"- $\\gamma = 0$ (full discounting): the future doesn't matter at all\")",
+     "t": 1751
+    },
+    {
+     "code": "utility_0 = compute_utility(rollout.steps, discount=0)  # @inspect utility_0",
+     "t": 1771
+    },
+    {
+     "code": "text(r\"- $\\gamma = 0.5$ (half discounting): the next step matters half as much as the present step\")",
+     "t": 1782
+    },
+    {
+     "code": "utility_0_5 = compute_utility(rollout.steps, discount=0.5)  # @inspect utility_0_5",
+     "t": 1792
+    },
+    {
+     "code": "text(\"Let's roll out the policy that always takes the tram:\") # @clear utility_1 utility_0 utility_0_5",
+     "t": 1882
+    },
+    {
+     "code": "policy = partial(tram_if_possible_policy, mdp)",
+     "t": 1902,
+     "copy": 1
+    },
+    {
+     "code": "rollout = generate_rollout(mdp, policy)  # @inspect rollout @stepover",
+     "t": 1902
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp, rollout))  # @stepover",
+     "t": 1906,
+     "copy": 1
+    },
+    {
+     "code": "rollout = generate_rollout(mdp, policy)  # @inspect rollout @stepover",
+     "t": 1906,
+     "copy": 1
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp, rollout))  # @stepover",
+     "t": 1912,
+     "copy": 2
+    },
+    {
+     "code": "rollout = generate_rollout(mdp, policy)  # @inspect rollout @stepover",
+     "t": 1912,
+     "copy": 2
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp, rollout))  # @stepover",
+     "t": 1918,
+     "copy": 3
+    },
+    {
+     "code": "rollout = generate_rollout(mdp, policy)  # @inspect rollout @stepover",
+     "t": 1918,
+     "copy": 3
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp, rollout))  # @stepover",
+     "t": 1925,
+     "copy": 4
+    },
+    {
+     "code": "text(\"Note that the same policy yields different rollouts (even though the policy is deterministic).\")",
+     "t": 1925
+    },
+    {
+     "code": "text(\"So then how do we evaluate a policy, i.e., how good is it?\")",
+     "t": 1947
+    },
+    {
+     "code": "text(r\"$V_\\pi(s)$: **value of a policy** $\\pi$ is the expected utility of starting in state $s$ and following policy $\\pi$.\")",
+     "t": 1953
+    },
+    {
+     "code": "text(\"Conceptually, roll out an infinite number of times and take the average of the utilities.\")",
+     "t": 1975
+    },
+    {
+     "code": "text(\"How do you (approximately) compute this?\")",
+     "t": 1990
+    },
+    {
+     "code": "def introduce_monte_carlo_policy_evaluation():",
+     "t": 2008
+    },
+    {
+     "code": "mdp = FlakyTramMDP(num_locs=10, failure_prob=0.4)  # @stepover",
+     "t": 2014,
+     "copy": 1
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp))  # @stepover",
+     "t": 2018,
+     "copy": 3
+    },
+    {
+     "code": "text(r\"Recall that the value $V_\\pi(s)$ of a policy $\\pi$ is the expected utility of starting in state $s$ and following policy $\\pi$.\")",
+     "t": 2018
+    },
+    {
+     "code": "text(r\"How to compute $V_\\pi(s_\\text{start})$?\")",
+     "t": 2025
+    },
+    {
+     "code": "text(\"Key idea: **Monte Carlo** 🎰\")",
+     "t": 2025
+    },
+    {
+     "code": "monte_carlo_example()",
+     "t": 2032
+    },
+    {
+     "code": "text(\"Apply Monte Carlo to policy evaluation:\")",
+     "t": 2112
+    },
+    {
+     "code": "text(\"- Roll out the policy $n$ times.\")",
+     "t": 2127
+    },
+    {
+     "code": "text(\"- Average the utilities.\")",
+     "t": 2127
+    },
+    {
+     "code": "text(\"This average utility is an approximation of the expected utility (**value**) of the policy.\")",
+     "t": 2135
+    },
+    {
+     "code": "walk_value = monte_carlo_policy_evaluation(mdp, always_walk_policy, num_rollouts=1)  # @inspect walk_value",
+     "t": 2145
+    },
+    {
+     "code": "tram_value = monte_carlo_policy_evaluation(mdp, partial(tram_if_possible_policy, mdp), num_rollouts=20)  # @inspect tram_value",
+     "t": 2210
+    },
+    {
+     "code": "text(\"It's better to walk than to take the tram (since the tram is flaky)!\")",
+     "t": 2224
+    },
+    {
+     "code": "text(\"Let's try the dice game:\")  # @clear rollout walk_value tram_value",
+     "t": 2259
+    },
+    {
+     "code": "mdp = DiceGameMDP()  # @stepover",
+     "t": 2268,
+     "copy": 1
+    },
+    {
+     "code": "quit_value = monte_carlo_policy_evaluation(mdp, always_quit_policy, num_rollouts=1)  # @inspect quit_value",
+     "t": 2268
+    },
+    {
+     "code": "stay_value = monte_carlo_policy_evaluation(mdp, always_stay_policy, num_rollouts=20)  # @inspect stay_value",
+     "t": 2278
+    },
+    {
+     "code": "text(\"It is better to stay than to quit!\")",
+     "t": 2298
+    },
+    {
+     "code": "text(\"Can we (approximately) compute the value of a policy more efficiently?\")",
+     "t": 2352
+    },
+    {
+     "code": "def monte_carlo_example():",
+     "t": 2032
+    },
+    {
+     "code": "text(\"Monte Carlo: estimate an expectation by averaging random samples\")",
+     "t": 2035
+    },
+    {
+     "code": "text(\"Setup:\")",
+     "t": 2043
+    },
+    {
+     "code": "text(r\"- We have a random variable $X \\in \\\\{0, 1\\\\}$\")",
+     "t": 2043
+    },
+    {
+     "code": "text(r\"- ...whose distribution is given by $p(X = 1) = 0.8, p(X = 0) = 0.2$.\")",
+     "t": 2046
+    },
+    {
+     "code": "text(r\"- Define a function $f(x) = \\begin{cases} 5 & \\text{if } x = 1 \\\\\\\\ 1 & \\text{if } x = 0 \\end{cases}$\")",
+     "t": 2054
+    },
+    {
+     "code": "text(r\"- ...and we want to compute its expected value $\\mathbb E[f(X)]$.\")",
+     "t": 2058
+    },
+    {
+     "code": "n = 50  # Number of samples (controls the quality of the approximation) @inspect n",
+     "t": 2065
+    },
+    {
+     "code": "random.seed(4)",
+     "t": 2071
+    },
+    {
+     "code": "x = random.choices([5, 1], weights=[0.8, 0.2], k=n)  # Samples of f(X) @inspect x",
+     "t": 2091
+    },
+    {
+     "code": "estimate = sum(x) / n  # Monte Carlo estimate @inspect estimate",
+     "t": 2097
+    },
+    {
+     "code": "exact = 0.8 * 5 + 0.2 * 1  # Exact answer @inspect exact",
+     "t": 2105
+    },
+    {
+     "code": "def always_walk_policy(state: int) -> str:",
+     "t": 1365
+    },
+    {
+     "code": "return \"walk\"",
+     "t": 1374
+    },
+    {
+     "code": "def tram_if_possible_policy(mdp: MDP, state: int) -> str:",
+     "t": 1400
+    },
+    {
+     "code": "if state * 2 <= mdp.num_locs:  # @inspect state mdp.num_locs",
+     "t": 1406
+    },
+    {
+     "code": "return \"tram\"",
+     "t": 1406
+    },
+    {
+     "code": "def __init__(self, steps: list[Step], discount: float):",
+     "t": 1590
+    },
+    {
+     "code": "self.steps = steps  # @inspect self.steps",
+     "t": 1590
+    },
+    {
+     "code": "self.discount = discount  # @inspect self.discount",
+     "t": 1594
+    },
+    {
+     "code": "self.utility = compute_utility(steps, discount)  # @inspect self.utility",
+     "t": 1601
+    },
+    {
+     "code": "def compute_utility(steps: list[Step], discount: float) -> float:",
+     "t": 1604
+    },
+    {
+     "code": "rewards = [step.reward * discount ** t for t, step in enumerate(steps)]  # @inspect rewards",
+     "t": 1609
+    },
+    {
+     "code": "utility = sum(rewards)  # @inspect utility",
+     "t": 1616
+    },
+    {
+     "code": "return utility",
+     "t": 1621
+    },
+    {
+     "code": "def generate_rollout(mdp: MDP, policy: Policy) -> Rollout:",
+     "t": 1489
+    },
+    {
+     "code": "steps = []  # @inspect steps",
+     "t": 1489
+    },
+    {
+     "code": "state = mdp.start_state()  # @inspect state @stepover",
+     "t": 1498,
+     "copy": 1
+    },
+    {
+     "code": "while not mdp.is_end(state):  # @stepover",
+     "t": 1499
+    },
+    {
+     "code": "action = policy(state)  # @inspect action @stepover",
+     "t": 1499
+    },
+    {
+     "code": "successors = [successor for successor in mdp.successors(state) if successor.action == action]  # @inspect successors @stepover",
+     "t": 1508
+    },
+    {
+     "code": "probs = [successor.prob for successor in successors]  # @inspect probs",
+     "t": 1531
+    },
+    {
+     "code": "choice = np.random.choice(len(successors), p=probs)  # @inspect choice",
+     "t": 1539
+    },
+    {
+     "code": "step = successors[choice]  # @inspect step",
+     "t": 1543
+    },
+    {
+     "code": "steps.append(step)  # @inspect steps",
+     "t": 1551
+    },
+    {
+     "code": "state = step.state  # @inspect state @clear successors probs choice step",
+     "t": 1560
+    },
+    {
+     "code": "return Rollout(steps=steps, discount=mdp.discount())",
+     "t": 1569
+    },
+    {
+     "code": "def monte_carlo_policy_evaluation(mdp: MDP, policy: Policy, num_rollouts: int) -> float:",
+     "t": 2152
+    },
+    {
+     "code": "utilities = [generate_rollout(mdp, policy).utility for _ in range(num_rollouts)]  # @inspect utilities @stepover",
+     "t": 2160
+    },
+    {
+     "code": "average_utility = np.mean(utilities)  # @inspect average_utility",
+     "t": 2169
+    },
+    {
+     "code": "return average_utility",
+     "t": 2191
+    },
+    {
+     "code": "def introduce_policy_evaluation():",
+     "t": 2368
+    },
+    {
+     "code": "text(r\"So far: we can perform many rollouts and average them to estimate the value of a policy $V_\\pi(s)$.\")",
+     "t": 2373
+    },
+    {
+     "code": "text(r\"Is there a way to compute the value $V_\\pi(s)$ more efficiently?\")",
+     "t": 2380
+    },
+    {
+     "code": "text(\"Yes! 🎉\")",
+     "t": 2389
+    },
+    {
+     "code": "text(\"Key: compute the recurrences (recall dynamic programming for search problems).\")",
+     "t": 2389
+    },
+    {
+     "code": "introduce_policy_evaluation_recurrence()",
+     "t": 2396
+    },
+    {
+     "code": "introduce_convergence()",
+     "t": 3521
+    },
+    {
+     "code": "text(\"The resulting algorithm is called **policy evaluation**.\")",
+     "t": 3702
+    },
+    {
+     "code": "text(\"Let's try the dice game:\")",
+     "t": 3709
+    },
+    {
+     "code": "mdp = DiceGameMDP()  # @stepover",
+     "t": 3717,
+     "copy": 2
+    },
+    {
+     "code": "result = policy_evaluation(mdp, always_stay_policy)  # @inspect result",
+     "t": 3717
+    },
+    {
+     "code": "plot(make_distance_plot(\"policy evaluation\", result.distances))  # @stepover",
+     "t": 3835
+    },
+    {
+     "code": "text(\"Let's try the flaky tram problem:\")  # @clear result",
+     "t": 3888
+    },
+    {
+     "code": "mdp = FlakyTramMDP(num_locs=10, failure_prob=0.4)  # @stepover",
+     "t": 3930,
+     "copy": 2
+    },
+    {
+     "code": "policy = partial(tram_if_possible_policy, mdp)",
+     "t": 3930,
+     "copy": 2
+    },
+    {
+     "code": "result = policy_evaluation(mdp, policy)  # @inspect result",
+     "t": 3955
+    },
+    {
+     "code": "tram_value = result.values[mdp.start_state()]  # @inspect tram_value @stepover",
+     "t": 3972
+    },
+    {
+     "code": "plot(make_distance_plot(\"policy evaluation\", result.distances))  # @stepover",
+     "t": 4047,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Distance curve has two phases:\")",
+     "t": 4059
+    },
+    {
+     "code": "text(\"1. Trying to reach all the states (number of steps), distance is flat\")",
+     "t": 4089
+    },
+    {
+     "code": "text(\"2. Refining values across all states, distance decreases exponentially\")",
+     "t": 4100
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 4118,
+     "copy": 1
+    },
+    {
+     "code": "text(\"- Policy evaluation: computes value of a given policy\")",
+     "t": 4127,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"- Key quantities:\")",
+     "t": 4127
+    },
+    {
+     "code": "text(r\"  * Value $V_\\pi(s)$ = expected utility of following policy $\\pi$ from state $s$\")",
+     "t": 4133
+    },
+    {
+     "code": "text(r\"  * Q-value $Q_\\pi(s, a)$ = expected utility of taking action $a$ in state $s$, and then following policy $\\pi$\")",
+     "t": 4142
+    },
+    {
+     "code": "text(\"- Bootstrapping: use values to compute new values using recurrence\")",
+     "t": 4150
+    },
+    {
+     "code": "def introduce_policy_evaluation_recurrence():",
+     "t": 2396
+    },
+    {
+     "code": "text(\"Let's consider our dice game example again:\")",
+     "t": 2405
+    },
+    {
+     "code": "mdp = DiceGameMDP()  # @stepover",
+     "t": 2410,
+     "copy": 3
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp))  # @stepover",
+     "t": 2410,
+     "copy": 4
+    },
+    {
+     "code": "text(r\"And the policy $\\pi$ that always stays:\")",
+     "t": 2410
+    },
+    {
+     "code": "policy = always_stay_policy",
+     "t": 2415
+    },
+    {
+     "code": "text(r\"In addition to the value of a policy $V_\\pi$, define Q-values $Q_\\pi$:\")",
+     "t": 2420
+    },
+    {
+     "code": "text(r\"- $V_\\pi(s)$ (value): expected utility of starting in state $s$ and following policy $\\pi$.\")",
+     "t": 2424
+    },
+    {
+     "code": "text(r\"- $Q_\\pi(s, a)$ (Q-value): expected utility of taking action $a$ in state $s$, and then following policy $\\pi$.\")",
+     "t": 2439
+    },
+    {
+     "code": "text(r\"Values ($V_\\pi(s)$) sit on state nodes and Q-values ($Q_\\pi(s, a)$) sit on action nodes.\")",
+     "t": 2453
+    },
+    {
+     "code": "text(\"We define the following recurrence:\")",
+     "t": 2498
+    },
+    {
+     "code": "text(r\"- $\\displaystyle V_\\pi(s) = \\begin{cases} 0 & \\text{if } \\text{IsEnd}(s) \\\\\\\\ Q_\\pi(s, \\pi(s)) & \\text{otherwise} \\end{cases}$\")",
+     "t": 2510
+    },
+    {
+     "code": "text(r\"- $\\displaystyle Q_\\pi(s, a) = \\sum_{s'} T(s, a, s') [\\text{Reward}(s, a, s') + \\gamma V_\\pi(s')]$\")",
+     "t": 2624
+    },
+    {
+     "code": "image(\"images/q-value.svg\", width=560)",
+     "t": 2680
+    },
+    {
+     "code": "text(\"For the dice example:\")",
+     "t": 2699
+    },
+    {
+     "code": "text(r\"- $V_\\pi(\\text{end}) = 0$\")",
+     "t": 2711
+    },
+    {
+     "code": "text(r\"- $V_\\pi(\\text{in}) = Q_\\pi(\\text{in}, \\text{stay})$\")",
+     "t": 2731
+    },
+    {
+     "code": "text(r\"- $Q_\\pi(\\text{in}, \\text{stay}) = \\frac{1}{3} [4 + V_\\pi(\\text{end})] + \\frac{2}{3} [4 + V_\\pi(\\text{in})]$\")",
+     "t": 2780
+    },
+    {
+     "code": "text(\"Recurrences...let's solve them using dynamic programming!\")",
+     "t": 2814
+    },
+    {
+     "code": "text(\"But it has cycles! 🔄 (e.g., when we stay and the die shows ⚂ ⚃ ⚄ ⚅, we're back in the same state)\")",
+     "t": 2875
+    },
+    {
+     "code": "text(\"What should we do? 🤔\")",
+     "t": 2919
+    },
+    {
+     "code": "text(\"Idea: **bootstrapping** 🥾\")",
+     "t": 2925
+    },
+    {
+     "code": "text(r\"Define $V_\\pi^{(t)}(s)$ to be the value of following policy $\\pi$ from state $s$ for at most $t$ steps (and then terminating).\")",
+     "t": 2938
+    },
+    {
+     "code": "text(r\"- $V_\\pi^{(0)}$: value of terminating immediately\")",
+     "t": 2963
+    },
+    {
+     "code": "text(r\"- $V_\\pi^{(1)}$: value of following the policy for at most 1 step, then terminating\")",
+     "t": 2967
+    },
+    {
+     "code": "text(r\"- $V_\\pi^{(2)}$: value of following the policy for at most 2 steps, then terminating\")",
+     "t": 2977
+    },
+    {
+     "code": "text(\"- ... and so on.\")",
+     "t": 2983
+    },
+    {
+     "code": "text(\"**Base case**:\")",
+     "t": 2991
+    },
+    {
+     "code": "text(r\"- We start with $V_\\pi^{(0)}$:\")",
+     "t": 2991
+    },
+    {
+     "code": "V0 = get_initial_values(mdp)  # @inspect V0 @stepover",
+     "t": 2997
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp, values=V0))  # @stepover",
+     "t": 3001
+    },
+    {
+     "code": "text(r\"- Terminating right away gives no reward, so $V_\\pi^{(0)}(s) = 0$ for all states $s$.\")",
+     "t": 3006
+    },
+    {
+     "code": "text(\"**Recursive case**:\")",
+     "t": 3010
+    },
+    {
+     "code": "text(r\"$\\displaystyle V_\\pi^{(t)}(s) = \\sum_{s'} T(s, \\pi(s), s') [\\text{Reward}(s, \\pi(s), s') + \\gamma V_\\pi^{(t-1)}(s')]$ for $t \\ge 1$ and non-end states $s$\")",
+     "t": 3047
+    },
+    {
+     "code": "V1 = policy_evaluation_step(mdp, policy, V0)  # @inspect V1",
+     "t": 3072
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp, values=V1))  # @stepover",
+     "t": 3319
+    },
+    {
+     "code": "text(r\"Keep on iterating to compute $V_\\pi^{(2)}, V_\\pi^{(3)}, \\dots$\")",
+     "t": 3363
+    },
+    {
+     "code": "def introduce_convergence():",
+     "t": 3521
+    },
+    {
+     "code": "text(\"How do we know when an iterative algorithm is done? 🛑\")",
+     "t": 3527
+    },
+    {
+     "code": "text(r\"$V^{(0)} \\to V^{(1)} \\to V^{(2)} \\to V^{(3)} \\to V^{(4)} \\to \\cdots$ (where $V^{(t)}$ are the values after $t$ iterations)\")",
+     "t": 3531
+    },
+    {
+     "code": "text(\"We look at the maximum change between iterations.\")",
+     "t": 3539
+    },
+    {
+     "code": "values = {1: 0.2, 2: 1.0, 3: -1.0}  # @inspect values",
+     "t": 3545
+    },
+    {
+     "code": "new_values = {1: 0.2, 2: 1.1, 3: 1.0}  # @inspect new_values",
+     "t": 3545
+    },
+    {
+     "code": "distance = compute_distance(values, new_values)  # @inspect distance",
+     "t": 3550
+    },
+    {
+     "code": "text(r\"When the distance is less than some tolerance (say $10^{-3}$), we terminate.\")",
+     "t": 3625
+    },
+    {
+     "code": "text(\"This will be used for policy evaluation and value iteration.\")",
+     "t": 3695
+    },
+    {
+     "code": "def compute_q_value(successors: list[Step], discount: float, values: dict[Any, float]) -> float:  # @inspect successors values",
+     "t": 3126
+    },
+    {
+     "code": "weighted_utilities = []  # @inspect weighted_utilities",
+     "t": 3154
+    },
+    {
+     "code": "for step in successors:  # @inspect step",
+     "t": 3162
+    },
+    {
+     "code": "utility = step.reward + discount * values[step.state]  # @inspect utility",
+     "t": 3207
+    },
+    {
+     "code": "weighted_utilities.append(step.prob * utility)  # @inspect weighted_utilities",
+     "t": 3235
+    },
+    {
+     "code": "value = sum(weighted_utilities)  # @inspect value",
+     "t": 3263
+    },
+    {
+     "code": "return value",
+     "t": 3282
+    },
+    {
+     "code": "def compute_distance(values: dict[Any, float], new_values: dict[Any, float]) -> float:",
+     "t": 3550
+    },
+    {
+     "code": "distances = [abs(values[state] - new_values[state]) for state in values]  # @inspect distances",
+     "t": 3556
+    },
+    {
+     "code": "max_distance = max(distances)  # @inspect max_distance",
+     "t": 3556
+    },
+    {
+     "code": "return max_distance",
+     "t": 3599
+    },
+    {
+     "code": "def policy_evaluation(mdp: MDP, policy: Policy, max_iters: int = 100, tolerance: float = 1e-3) -> PolicyEvaluationResult:",
+     "t": 3717
+    },
+    {
+     "code": "values = get_initial_values(mdp)  # @stepover @inspect values",
+     "t": 3717
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp, values=values))  # @stepover",
+     "t": 3717
+    },
+    {
+     "code": "distances = []",
+     "t": 3717
+    },
+    {
+     "code": "for iter in range(max_iters):  # @inspect iter",
+     "t": 3717
+    },
+    {
+     "code": "new_values = policy_evaluation_step(mdp, policy, values)  # @inspect new_values @stepover",
+     "t": 3723
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp, values=new_values))  # @stepover",
+     "t": 3735
+    },
+    {
+     "code": "distance = compute_distance(values, new_values)  # @inspect distance @stepover",
+     "t": 3735
+    },
+    {
+     "code": "distances.append(distance)",
+     "t": 3735
+    },
+    {
+     "code": "if distance < tolerance:",
+     "t": 3742
+    },
+    {
+     "code": "break",
+     "t": 3781
+    },
+    {
+     "code": "values = new_values",
+     "t": 3747
+    },
+    {
+     "code": "return PolicyEvaluationResult(values=values, distances=distances)",
+     "t": 3819
+    },
+    {
+     "code": "def policy_evaluation_step(mdp: MDP, policy: Policy, values: dict[Any, float]) -> dict[Any, float]:  # @inspect values",
+     "t": 3079
+    },
+    {
+     "code": "new_values = {}  # state -> V(state)",
+     "t": 3083
+    },
+    {
+     "code": "for state in values:  # @inspect state",
+     "t": 3089
+    },
+    {
+     "code": "if mdp.is_end(state):  # @stepover",
+     "t": 3100
+    },
+    {
+     "code": "new_values[state] = 0",
+     "t": 3100
+    },
+    {
+     "code": "new_values[state] = policy_evaluation_for_state(mdp, policy, state, values)  # @inspect new_values",
+     "t": 3103
+    },
+    {
+     "code": "return new_values",
+     "t": 3319
+    },
+    {
+     "code": "def policy_evaluation_for_state(mdp: MDP, policy: Policy, state: Any, values: dict[Any, float]) -> float:  # @inspect state values",
+     "t": 3103
+    },
+    {
+     "code": "action = policy(state)  # @inspect action @stepover",
+     "t": 3109,
+     "copy": 1
+    },
+    {
+     "code": "successors = get_action_successors(mdp, state)[action]  # @inspect successors @stepover",
+     "t": 3109
+    },
+    {
+     "code": "value = compute_q_value(successors, mdp.discount(), values)  # @inspect value",
+     "t": 3115
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp, values=values))  # @stepover",
+     "t": 3304,
+     "copy": 1
+    },
+    {
+     "code": "return value",
+     "t": 3312,
+     "copy": 1
+    },
+    {
+     "code": "def introduce_value_iteration():",
+     "t": 4169
+    },
+    {
+     "code": "text(r\"Policy evaluation: computes value $V_\\pi$ of a given policy $\\pi$\")",
+     "t": 4169
+    },
+    {
+     "code": "text(\"We now turn to computing the optimal policy.\")",
+     "t": 4176
+    },
+    {
+     "code": "text(r\"We could try different policies $\\pi$, evaluate them, and choose the best one\")",
+     "t": 4182
+    },
+    {
+     "code": "text(\"...but there are an exponential number of policies to consider.\")",
+     "t": 4186
+    },
+    {
+     "code": "text(\"Is there a faster way?\")",
+     "t": 4191
+    },
+    {
+     "code": "text(r\"**Value iteration**: computes value $V_\\text{opt}$ of the optimal policy $\\pi_\\text{opt}$\")",
+     "t": 4212
+    },
+    {
+     "code": "text(\"...and in the process, constructs the optimal policy!\")",
+     "t": 4253
+    },
+    {
+     "code": "text(\"Finding the optimal policy might seem much harder than computing the value of a policy...\")",
+     "t": 4259
+    },
+    {
+     "code": "text(r\"...(think: computing $f(x)$ versus $\\min_x f(x)$)\")",
+     "t": 4269
+    },
+    {
+     "code": "text(\"...but the two are actually quite similar! 🤯\")",
+     "t": 4276
+    },
+    {
+     "code": "text(\"History 📜: Richard Bellman's work on dynamic programming \"), link(\"https://gwern.net/doc/statistics/decision/1957-bellman-dynamicprogramming.pdf\", title=\"Bellman, 1957\")",
+     "t": 4281
+    },
+    {
+     "code": "text(\"Policy evaluation recurrence:\")",
+     "t": 4303
+    },
+    {
+     "code": "text(r\"$\\displaystyle V_\\pi(s) = \\sum_{s'} T(s, \\pi(s), s') [\\text{Reward}(s, \\pi(s), s') + \\gamma V_\\pi(s')]$\")",
+     "t": 4309
+    },
+    {
+     "code": "text(\"Value iteration recurrence:\")",
+     "t": 4327
+    },
+    {
+     "code": "text(r\"$\\displaystyle V_\\text{opt}(s) = \\max_{a \\in \\text{Actions}(s)} \\sum_{s'} T(s, a, s') [\\text{Reward}(s, a, s') + \\gamma V_\\text{opt}(s')]$\")",
+     "t": 4332
+    },
+    {
+     "code": "image(\"images/q-value-opt.svg\", width=600)",
+     "t": 4363
+    },
+    {
+     "code": "text(r\"Key difference: maximize over actions $a$ instead of taking the policy's action $\\pi(s)$.\")",
+     "t": 4393
+    },
+    {
+     "code": "text(\"Let's try the dice game example:\")",
+     "t": 4481
+    },
+    {
+     "code": "mdp = DiceGameMDP()  # @stepover",
+     "t": 4549,
+     "copy": 4
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp))  # @stepover",
+     "t": 4553,
+     "copy": 5
+    },
+    {
+     "code": "V0 = get_initial_values(mdp)  # @inspect V0 @stepover",
+     "t": 4553,
+     "copy": 1
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp, values=V0))  # @stepover",
+     "t": 4553,
+     "copy": 1
+    },
+    {
+     "code": "V1, pi = value_iteration_step(mdp, V0)  # @inspect V1 pi",
+     "t": 4560
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp, values=V1))  # @stepover",
+     "t": 4635,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Let's now run value iteration:\")  # @clear V0 V1 pi",
+     "t": 4643
+    },
+    {
+     "code": "result = value_iteration(mdp)  # @inspect result",
+     "t": 4656
+    },
+    {
+     "code": "plot(make_distance_plot(\"value iteration\", result.distances))  # @stepover",
+     "t": 4829
+    },
+    {
+     "code": "text(\"Let's try the flaky tram problem:\")  # @clear result",
+     "t": 4834,
+     "copy": 1
+    },
+    {
+     "code": "mdp = FlakyTramMDP(num_locs=10, failure_prob=0.4)  # @stepover",
+     "t": 4865,
+     "copy": 3
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp))  # @stepover",
+     "t": 4936,
+     "copy": 6
+    },
+    {
+     "code": "result = value_iteration(mdp)  # @inspect result",
+     "t": 4936,
+     "copy": 1
+    },
+    {
+     "code": "plot(make_distance_plot(\"value iteration\", result.distances))  # @stepover",
+     "t": 4942,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 4942,
+     "copy": 2
+    },
+    {
+     "code": "text(\"- Value iteration: computes value of the optimal policy\")",
+     "t": 4944,
+     "copy": 1
+    },
+    {
+     "code": "text(\"- Takes the max over actions (whereas policy evaluation takes the policy's action)\")",
+     "t": 4962
+    },
+    {
+     "code": "text(\"- Bootstrapping: use values to compute new values using recurrence (same)\")",
+     "t": 4968
+    },
+    {
+     "code": "def value_iteration(mdp: MDP, max_iters: int = 100, tolerance: float = 1e-3) -> ValueIterationResult:",
+     "t": 4664
+    },
+    {
+     "code": "values = get_initial_values(mdp)  # @stepover @inspect values",
+     "t": 4681,
+     "copy": 1
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp, values=values))  # @stepover",
+     "t": 4692,
+     "copy": 2
+    },
+    {
+     "code": "pi = {state: None for state in values}  # @inspect pi @stepover",
+     "t": 4717
+    },
+    {
+     "code": "distances = []",
+     "t": 4731,
+     "copy": 1
+    },
+    {
+     "code": "for iter in range(max_iters):  # @inspect iter",
+     "t": 4745,
+     "copy": 1
+    },
+    {
+     "code": "new_values, pi = value_iteration_step(mdp, values)  # @inspect new_values pi @stepover",
+     "t": 4752
+    },
+    {
+     "code": "graph(draw_mdp_graph(mdp, values=new_values))  # @stepover",
+     "t": 4752,
+     "copy": 1
+    },
+    {
+     "code": "distance = compute_distance(values, new_values)  # @inspect distance @stepover",
+     "t": 4756,
+     "copy": 1
+    },
+    {
+     "code": "distances.append(distance)",
+     "t": 4763,
+     "copy": 1
+    },
+    {
+     "code": "if distance < tolerance:",
+     "t": 4777,
+     "copy": 1
+    },
+    {
+     "code": "break",
+     "t": 4810,
+     "copy": 1
+    },
+    {
+     "code": "values = new_values  # @inspect values",
+     "t": 4784
+    },
+    {
+     "code": "return ValueIterationResult(values=values, pi=pi, distances=distances)",
+     "t": 4823
+    },
+    {
+     "code": "def value_iteration_step(mdp: MDP, values: dict[Any, float]) -> tuple[dict[Any, float], dict[Any, Any]]:  # @inspect values",
+     "t": 4565
+    },
+    {
+     "code": "new_values = {}  # state -> V_opt(state)",
+     "t": 4580
+    },
+    {
+     "code": "pi = {}  # state -> best action",
+     "t": 4580
+    },
+    {
+     "code": "for state in values:  # @inspect state",
+     "t": 4580,
+     "copy": 1
+    },
+    {
+     "code": "if mdp.is_end(state):  # @stepover",
+     "t": 4584,
+     "copy": 1
+    },
+    {
+     "code": "new_values[state] = 0",
+     "t": 4603,
+     "copy": 1
+    },
+    {
+     "code": "pi[state] = None",
+     "t": 4614
+    },
+    {
+     "code": "new_values[state], pi[state] = value_iteration_for_state(mdp, state, values)  # @inspect new_values pi @stepover",
+     "t": 4628
+    },
+    {
+     "code": "return new_values, pi",
+     "t": 4628
+    },
+    {
+     "code": "def start_state(self) -> Any:",
+     "t": 641,
+     "copy": 2
+    },
+    {
+     "code": "return \"in\"",
+     "t": 641
+    },
+    {
+     "code": "def successors(self, state: Any) -> list[Step]:",
+     "t": 647,
+     "copy": 1
+    },
+    {
+     "code": "return [",
+     "t": 662
+    },
+    {
+     "code": "Step(action=\"quit\", prob=1, reward=10, state=\"end\"),",
+     "t": 657
+    },
+    {
+     "code": "Step(action=\"stay\", prob=1/3, reward=4, state=\"end\"),",
+     "t": 662
+    },
+    {
+     "code": "Step(action=\"stay\", prob=2/3, reward=4, state=\"in\"),",
+     "t": 662
+    },
+    {
+     "code": "def is_end(self, state: Any) -> bool:  # @inspect state",
+     "t": 677
+    },
+    {
+     "code": "return state == \"end\"",
+     "t": 691
+    },
+    {
+     "code": "def discount(self) -> float:",
+     "t": 3126,
+     "copy": 2
+    },
+    {
+     "code": "return 1",
+     "t": 3126,
+     "copy": 2
+    }
+   ]
+  }
+ ]
+}

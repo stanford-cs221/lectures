@@ -1,0 +1,1101 @@
+{
+ "format": 1,
+ "lecture": "backpropagation",
+ "file": "backpropagation.py",
+ "recordings": [
+  {
+   "term": "Autumn 2026",
+   "date": "2026-09-24",
+   "panopto": {
+    "host": "https://stanford-pilot.hosted.panopto.com",
+    "session": "95af075b-faab-471f-a6bf-b4c20169e844"
+   },
+   "notes_commit": "fe21846c1a45c9c68c1d6c93f277872daacf37ef",
+   "aligner": "desc+hide",
+   "lines": [
+    {
+     "code": "def main():",
+     "t": 2
+    },
+    {
+     "code": "text(\"# Backpropagation\")",
+     "t": 194
+    },
+    {
+     "code": "text(\"Last unit: **tensors**\")",
+     "t": 194
+    },
+    {
+     "code": "text(\"- Atoms in modern machine learning, used to represent everything (data, parameters, etc.)\")",
+     "t": 194
+    },
+    {
+     "code": "text(\"- einops library to make computations more legible\")",
+     "t": 207
+    },
+    {
+     "code": "einops_review()",
+     "t": 218
+    },
+    {
+     "code": "text(\"This unit: **gradients**\")",
+     "t": 1261
+    },
+    {
+     "code": "text(\"- Define objective functions by composing tensor operations\")",
+     "t": 1289
+    },
+    {
+     "code": "text(\"- Gradients of objective functions tell us how to improve the function\")",
+     "t": 1298
+    },
+    {
+     "code": "text(\"- Computation graphs allow us to compute gradients efficiently\")",
+     "t": 1312
+    },
+    {
+     "code": "motivation()",
+     "t": 1339
+    },
+    {
+     "code": "gradients()",
+     "t": 1639
+    },
+    {
+     "code": "computation_graphs()",
+     "t": 2133
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 3700
+    },
+    {
+     "code": "text(\"- Reviewed einsum (for each assignment of input axes, multiply/add to corresponding outputs)\")",
+     "t": 3706
+    },
+    {
+     "code": "text(\"- Construct computation graphs to create other tensors (future: use einsum!)\")",
+     "t": 3716
+    },
+    {
+     "code": "text(\"- Gradients / partial derivatives: how much does the function change if we change the input?\")",
+     "t": 3716
+    },
+    {
+     "code": "text(\"- Backpropagation: general algorithm to compute gradients using computation graphs\")",
+     "t": 3722
+    },
+    {
+     "code": "def einops_review():",
+     "t": 230
+    },
+    {
+     "code": "text(\"A tensor has an **order** (also called rank, but that clashes with the rank of a matrix)\")",
+     "t": 246
+    },
+    {
+     "code": "text(\"- Order 0 tensors are scalars\")",
+     "t": 251
+    },
+    {
+     "code": "x = np.ones(())  # @inspect x",
+     "t": 259
+    },
+    {
+     "code": "text(\"- Order 1 tensors are vectors\")",
+     "t": 263
+    },
+    {
+     "code": "x = np.ones((3,))  # @inspect x",
+     "t": 274
+    },
+    {
+     "code": "text(\"- Order 2 tensors are matrices\")",
+     "t": 274
+    },
+    {
+     "code": "x = np.ones((2, 3))  # @inspect x",
+     "t": 274
+    },
+    {
+     "code": "text(\"- Order 3 tensors are order-3 tensors\")",
+     "t": 278
+    },
+    {
+     "code": "x = np.ones((2, 3, 4))  # @inspect x",
+     "t": 278
+    },
+    {
+     "code": "text(\"Order is the number of **axes** of a tensor.\")",
+     "t": 287
+    },
+    {
+     "code": "text(\"For order 2 tensors (matrices):\")",
+     "t": 296
+    },
+    {
+     "code": "x = np.ones((2, 3))  # @inspect x",
+     "t": 296,
+     "copy": 1
+    },
+    {
+     "code": "text(\"- Axis 0 corresponds to rows\")",
+     "t": 296
+    },
+    {
+     "code": "text(\"- Axis 1 corresponds to columns\")",
+     "t": 296
+    },
+    {
+     "code": "text(\"In einops, we name the axes of each tensor.\")",
+     "t": 312
+    },
+    {
+     "code": "text(\"- Choose name based on what that axis represents (just like variable names in code)\")",
+     "t": 319
+    },
+    {
+     "code": "text(\"Example: for a matrix where rows are data points\")",
+     "t": 329
+    },
+    {
+     "code": "x = np.ones((2, 3))  # @inspect x",
+     "t": 368,
+     "copy": 2
+    },
+    {
+     "code": "text(\"- Axis 0: example\")",
+     "t": 372
+    },
+    {
+     "code": "text(\"- Axis 1: feature\")",
+     "t": 377
+    },
+    {
+     "code": "text(\"**einsum** is a single function that is like a Swiss Army knife 🛠️\")",
+     "t": 393
+    },
+    {
+     "code": "text(\"Now let's play around with some basic einsum examples.\")",
+     "t": 422
+    },
+    {
+     "code": "text(\"Start with operations on vectors.\")",
+     "t": 427
+    },
+    {
+     "code": "x = np.array([0, 1, 10])  # @inspect x",
+     "t": 439
+    },
+    {
+     "code": "y = einsum(x, \"i -> i\")  # @inspect x y",
+     "t": 457
+    },
+    {
+     "code": "y = einsum(x, \"i ->\")  # @inspect x y",
+     "t": 485
+    },
+    {
+     "code": "y = einsum(x, x, \"i, i -> i\")  # @inspect x y",
+     "t": 554
+    },
+    {
+     "code": "y = einsum(x, x, \"i, i ->\")  # @inspect x y",
+     "t": 559
+    },
+    {
+     "code": "y = einsum(x, x, \"i, j -> i j\")  # @inspect x y",
+     "t": 672
+    },
+    {
+     "code": "y = einsum(x, x, x, \"i, i, i -> i\")  # @inspect x y",
+     "t": 672
+    },
+    {
+     "code": "y = einsum(x, x, x, \"i, j, k -> i j k\")  # @inspect x y",
+     "t": 679
+    },
+    {
+     "code": "text(\"Now let's try operations on matrices.\")  # @clear y",
+     "t": 715
+    },
+    {
+     "code": "m = np.array([[0, 1, 2], [1, 10, 0]])  # @inspect m",
+     "t": 730
+    },
+    {
+     "code": "y = einsum(m, \"i j ->\")  # @inspect m y",
+     "t": 730
+    },
+    {
+     "code": "y = einsum(m, \"i j -> i\")  # @inspect m y",
+     "t": 760
+    },
+    {
+     "code": "y = einsum(m, \"i j -> j\")  # @inspect m y",
+     "t": 769
+    },
+    {
+     "code": "y = einsum(m, \"i j -> j i\")  # @inspect m y",
+     "t": 863
+    },
+    {
+     "code": "y = einsum(m, x, \"i j, j -> i\")  # @inspect m x y",
+     "t": 1033
+    },
+    {
+     "code": "y = einsum(m, m, \"i k, j k -> i j\")  # @inspect m y",
+     "t": 1045
+    },
+    {
+     "code": "y = einsum(m, m, \"k i, k j -> i j\")  # @inspect m y",
+     "t": 1084
+    },
+    {
+     "code": "text(\"General setup:\")",
+     "t": 1114
+    },
+    {
+     "code": "text(r\"- Input: a list of tensors $x_1, \\dots, x_k$ with named input axes $i_1, \\dots, i_k$\")",
+     "t": 1156
+    },
+    {
+     "code": "text(\"- Output: a tensor $y$ with a list of named output axes $o$ (a subset of the input axes)\")",
+     "t": 1164
+    },
+    {
+     "code": "text(r\"- Compute: $y[o] = \\sum_{i_1, \\dots, i_k \\backslash o} \\prod_j x_j[i_j]$\")",
+     "t": 1207
+    },
+    {
+     "code": "text(\"It's all just additions and multiplications with bookkeeping!\")",
+     "t": 1218
+    },
+    {
+     "code": "def motivation():",
+     "t": 1339
+    },
+    {
+     "code": "text(\"Let us start with a linear regression example.\")",
+     "t": 1344
+    },
+    {
+     "code": "text(\"For now, focus on the tensor mechanics and don't worry about the machine learning.\")",
+     "t": 1356
+    },
+    {
+     "code": "text(\"Suppose we have n examples, each of which is a d-dimensional vector.\")",
+     "t": 1365
+    },
+    {
+     "code": "x = np.array([[1, 2, 0], [0, -1, 1]])  # n x d matrix @inspect x",
+     "t": 1376
+    },
+    {
+     "code": "y = np.array([0, 3])  # n vector of targets @inspect y",
+     "t": 1382
+    },
+    {
+     "code": "w = np.array([1, 0, 1])  # d vector of weights @inspect w",
+     "t": 1398
+    },
+    {
+     "code": "text(\"We can build new tensors by applying various operations:\")",
+     "t": 1417
+    },
+    {
+     "code": "predictions = einsum(x, w, \"n d, d -> n\")  # matrix-vector product -> n vector of predictions @inspect x w predictions",
+     "t": 1431
+    },
+    {
+     "code": "residuals = predictions - y   # elementwise subtraction -> n vector of residuals @inspect predictions y residuals",
+     "t": 1479
+    },
+    {
+     "code": "losses = residuals ** 2  # elementwise power @inspect losses",
+     "t": 1515
+    },
+    {
+     "code": "loss = np.sum(losses)  # sum all elements @inspect loss",
+     "t": 1539
+    },
+    {
+     "code": "text(\"So given a weight vector w, I can compute a total loss.\")",
+     "t": 1543
+    },
+    {
+     "code": "text(\"Let's wrap it in a function.\")",
+     "t": 1552
+    },
+    {
+     "code": "text(\"Define an **objective** function that takes a vector input and returns a scalar output.\") # @clear predictions residuals losses loss w",
+     "t": 1557
+    },
+    {
+     "code": "def objective(w: np.ndarray) -> float:",
+     "t": 1557
+    },
+    {
+     "code": "text(r\"In math: $\\mathcal{O}(\\mathbf w) = \\\\|\\mathbf X \\mathbf w - \\mathbf y\\\\|_2^2$\")",
+     "t": 1562
+    },
+    {
+     "code": "text(\"For each value of `w`, we can compute the objective.\")",
+     "t": 1572
+    },
+    {
+     "code": "loss = objective(w=np.array([1, 0, 1]))  # @inspect loss @stepover",
+     "t": 1572
+    },
+    {
+     "code": "loss = objective(w=np.array([1, 0, -1]))  # @inspect loss @stepover",
+     "t": 1592
+    },
+    {
+     "code": "text(\"Ultimate goal is to find `w` that minimizes `objective(w)`.\")",
+     "t": 1603
+    },
+    {
+     "code": "text(\"For now: given a fixed `w`, how should we tweak `w` to improve `objective(w)`?\")",
+     "t": 1627
+    },
+    {
+     "code": "def gradients():",
+     "t": 1639
+    },
+    {
+     "code": "text(\"Recall from your multivariable calculus course:\")",
+     "t": 1639
+    },
+    {
+     "code": "text(\"The **gradient** of a function tells us the direction that increases the function the most.\")",
+     "t": 1646
+    },
+    {
+     "code": "image(\"images/gradient-2d.svg\", width=400)",
+     "t": 1675
+    },
+    {
+     "code": "text(\"Example use cases:\")",
+     "t": 1690
+    },
+    {
+     "code": "text(\"- Optimizing the parameters of a deep learning model\")",
+     "t": 1700
+    },
+    {
+     "code": "text(\"- Optimizing the input (an image) to maximize error (adversarial examples) \"), link(\"https://arxiv.org/abs/1412.6572\")",
+     "t": 1700
+    },
+    {
+     "code": "text(\"- Optimizing the relative weighting of datasets \"), link(\"https://arxiv.org/abs/2407.01492\")",
+     "t": 1707
+    },
+    {
+     "code": "example_1d()",
+     "t": 1726
+    },
+    {
+     "code": "example_2d()",
+     "t": 1866
+    },
+    {
+     "code": "example_vector()",
+     "t": 1969
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 2091,
+     "copy": 1
+    },
+    {
+     "code": "text(\"- Consider functions that take an input tensor and output a scalar.\")",
+     "t": 2091
+    },
+    {
+     "code": "text(\"- A partial derivative measures how much the function changes when one element of the tensor changes.\")",
+     "t": 2104
+    },
+    {
+     "code": "text(\"- The gradient is the full tensor of partial derivatives (same shape as input).\")",
+     "t": 2113
+    },
+    {
+     "code": "def example_1d():",
+     "t": 1726
+    },
+    {
+     "code": "text(\"Consider a simple function (squaring a scalar):\")",
+     "t": 1726
+    },
+    {
+     "code": "def f(x: float) -> float:  # @inspect x",
+     "t": 1732
+    },
+    {
+     "code": "return x ** 2",
+     "t": 1755
+    },
+    {
+     "code": "text(\"Plot the function by passing in a range of inputs.\")",
+     "t": 1736
+    },
+    {
+     "code": "values = [{\"x\": x, \"y\": f(x)} for x in np.linspace(-2, 2, 30)]  # @stepover @inspect values",
+     "t": 1736
+    },
+    {
+     "code": "plot(Chart(Data(values=values)).mark_line().encode(x=\"x:Q\", y=\"y:Q\").to_dict())  # @clear values",
+     "t": 1736
+    },
+    {
+     "code": "text(\"If we change `x` slightly, how much does `f(x)` change?\")",
+     "t": 1749
+    },
+    {
+     "code": "x = 1",
+     "t": 1749
+    },
+    {
+     "code": "y = f(x)  # @inspect y",
+     "t": 1755
+    },
+    {
+     "code": "dx = 1e-4",
+     "t": 1761
+    },
+    {
+     "code": "new_y = f(x + dx)  # @inspect new_y",
+     "t": 1768
+    },
+    {
+     "code": "text(\"For each change dx, we get a change dy.\")",
+     "t": 1795
+    },
+    {
+     "code": "dy = (new_y - y) / dx  # @inspect dy",
+     "t": 1818
+    },
+    {
+     "code": "text(\"As dx → 0, this is the **derivative** of f at x=1, which we can analytically compute:\")",
+     "t": 1827
+    },
+    {
+     "code": "def df(x: float) -> float:",
+     "t": 1827
+    },
+    {
+     "code": "dy = df(x)  # @inspect x dy @stepover",
+     "t": 1836
+    },
+    {
+     "code": "text(\"Graphically, the derivative is the slope of the tangent line at `x`.\")",
+     "t": 1841
+    },
+    {
+     "code": "values = [{\"x\": t, \"y\": f(t), \"curve\": \"f\"} for t in np.linspace(-2, 2, 30)]  # @stepover",
+     "t": 1866
+    },
+    {
+     "code": "values += [{\"x\": t, \"y\": y + dy * (t - x), \"curve\": \"tangent at x=1\"} for t in np.linspace(0, 2, 30)]  # @stepover",
+     "t": 1866
+    },
+    {
+     "code": "plot(Chart(Data(values=values)).mark_line().encode(x=\"x:Q\", y=\"y:Q\", color=\"curve:N\").to_dict())  # @clear values",
+     "t": 1866
+    },
+    {
+     "code": "def example_2d():",
+     "t": 1866
+    },
+    {
+     "code": "text(\"Consider a function that takes 2 scalar inputs and outputs a scalar:\")",
+     "t": 1870
+    },
+    {
+     "code": "def f(x1: float, x2: float) -> float:  # @inspect x1 x2",
+     "t": 1876
+    },
+    {
+     "code": "return (x1 + x2) ** 2",
+     "t": 1882
+    },
+    {
+     "code": "y = f(1, 2)  # @inspect y",
+     "t": 1876
+    },
+    {
+     "code": "text(\"A **partial derivative** is how much f changes when a single input changes.\")",
+     "t": 1882
+    },
+    {
+     "code": "text(\"Analytically compute the partial derivative for each input:\")",
+     "t": 1902
+    },
+    {
+     "code": "def df_dx1(x1: float, x2: float) -> float:  # @inspect x1 x2",
+     "t": 1914
+    },
+    {
+     "code": "return 2 * (x1 + x2) * 1",
+     "t": 1942
+    },
+    {
+     "code": "def df_dx2(x1: float, x2: float) -> float:  # @inspect x1 x2",
+     "t": 1920
+    },
+    {
+     "code": "return 2 * (x1 + x2) * 1",
+     "t": 1955,
+     "copy": 1
+    },
+    {
+     "code": "dy_x1 = df_dx1(1, 2)  # @inspect dy_x1",
+     "t": 1929
+    },
+    {
+     "code": "dy_x2 = df_dx2(1, 2)  # @inspect dy_x2",
+     "t": 1942
+    },
+    {
+     "code": "text(\"From (1, 2), moving in the direction of (dy_x1, dy_x2) will increase f the most.\")",
+     "t": 1960
+    },
+    {
+     "code": "text(\"From (1, 2), moving in the direction of -(dy_x1, dy_x2) will decrease f the most.\")",
+     "t": 1969
+    },
+    {
+     "code": "def example_vector():",
+     "t": 1973
+    },
+    {
+     "code": "text(\"Now let's consider a function of a vector:\")",
+     "t": 1979
+    },
+    {
+     "code": "def f(x: np.ndarray):  # @inspect x",
+     "t": 1979
+    },
+    {
+     "code": "text(\"Input is a 2-dimensional vector, output is a scalar.\")",
+     "t": 1988
+    },
+    {
+     "code": "y = f(x=np.array([1, 2]))  # @inspect y @stepover",
+     "t": 1988
+    },
+    {
+     "code": "text(\"We have one partial derivative for each dimension.\")",
+     "t": 1988
+    },
+    {
+     "code": "text(\"- df/dx[0]: how much does f change if we change x[0]?\")",
+     "t": 1994
+    },
+    {
+     "code": "text(\"- df/dx[1]: how much does f change if we change x[1]?\")",
+     "t": 2003
+    },
+    {
+     "code": "text(\"The **gradient** is the vector of the partial derivatives:\")",
+     "t": 2003
+    },
+    {
+     "code": "text(\"- ∇f = (df/dx[0], df/dx[1])\")",
+     "t": 2009
+    },
+    {
+     "code": "text(\"- Note that these are functions that depend on the evaluation point.\")",
+     "t": 2009
+    },
+    {
+     "code": "text(\"Let us analytically compute the gradient:\")",
+     "t": 2021
+    },
+    {
+     "code": "def df(x: np.ndarray) -> np.ndarray:  # @inspect x",
+     "t": 2021
+    },
+    {
+     "code": "x = np.array([1, 2])  # @inspect x",
+     "t": 2034
+    },
+    {
+     "code": "dy = df(x)  # @inspect dy @stepover",
+     "t": 2034
+    },
+    {
+     "code": "text(\"These functions work for any number of dimensions:\") # @clear y dy",
+     "t": 2061
+    },
+    {
+     "code": "x = np.array([1, 3, 0, -1])  # @inspect x",
+     "t": 2091
+    },
+    {
+     "code": "y = f(x)  # @inspect y @stepover",
+     "t": 2091
+    },
+    {
+     "code": "dy = df(x)  # @inspect dy @stepover",
+     "t": 2091,
+     "copy": 1
+    },
+    {
+     "code": "def computation_graphs():",
+     "t": 2144
+    },
+    {
+     "code": "text(\"For any function, we can compute the gradient manually.\")",
+     "t": 2158
+    },
+    {
+     "code": "text(\"This is tedious and error-prone.\")",
+     "t": 2186
+    },
+    {
+     "code": "text(\"At the end of the day, even the most complex functions are composed out of basic operations.\")",
+     "t": 2190
+    },
+    {
+     "code": "text(\"- addition, multiplication, exp, log, etc.\")",
+     "t": 2229
+    },
+    {
+     "code": "text(\"Autodiff (specifically, reverse mode automatic differentiation) \"), link(\"https://gwern.net/doc/ai/nn/1974-werbos.pdf\", title=\"Werbos 1974\")",
+     "t": 2229
+    },
+    {
+     "code": "text(\"- Build an explicit computation graph representing the function\")",
+     "t": 2237
+    },
+    {
+     "code": "text(\"- Compute partial derivatives recursively by traversing the graph\")",
+     "t": 2248
+    },
+    {
+     "code": "text(\"Today, there are many libraries (PyTorch, JAX).\")",
+     "t": 2267
+    },
+    {
+     "code": "text(\"We will implement a mini-PyTorch today.\")",
+     "t": 2280
+    },
+    {
+     "code": "computation_graphs_example()",
+     "t": 2288
+    },
+    {
+     "code": "computation_graphs_general()",
+     "t": 3239
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 3584,
+     "copy": 2
+    },
+    {
+     "code": "text(\"- Computation graphs represent complex functions in terms of primitive operations.\")",
+     "t": 3598
+    },
+    {
+     "code": "text(\"- We are interested in computing the function value but also gradients with respect to inputs.\")",
+     "t": 3666
+    },
+    {
+     "code": "text(\"- Key mathematical property: chain rule\")",
+     "t": 3674
+    },
+    {
+     "code": "text(\"- Backpropagation is a general algorithm to organize the computation of gradients (and values).\")",
+     "t": 3681
+    },
+    {
+     "code": "text(\"- Can deepen your understanding of calculus too!\")",
+     "t": 3693
+    },
+    {
+     "code": "def computation_graphs_example():",
+     "t": 2288
+    },
+    {
+     "code": "text(\"Let us build a computation graph for the following function:\")",
+     "t": 2295
+    },
+    {
+     "code": "def f(x1: float, x2: float) -> float:",
+     "t": 2307
+    },
+    {
+     "code": "x1 = Input(\"x1\", np.array(2.0))  # @inspect x1",
+     "t": 2317
+    },
+    {
+     "code": "x2 = Input(\"x2\", np.array(3.0))  # @inspect x2 @stepover",
+     "t": 2401
+    },
+    {
+     "code": "z = Add(\"z\", x1, x2)  # @inspect z",
+     "t": 2410
+    },
+    {
+     "code": "y = Squared(\"y\", z)  # @inspect y @stepover @clear z",
+     "t": 2503
+    },
+    {
+     "code": "image(y.get_graphviz().render(\"var/backprop-graph-example-y\", format=\"png\"), width=100)  # @stepover",
+     "t": 2523
+    },
+    {
+     "code": "text(\"We compute the function value (forward pass)\")",
+     "t": 2637
+    },
+    {
+     "code": "text(\"...but keep track of the provenance of how the value was computed.\")",
+     "t": 2678
+    },
+    {
+     "code": "text(\"Summary so far:\")  # @clear y",
+     "t": 2690
+    },
+    {
+     "code": "text(\"- Each input (leaf) node represents some fixed value (e.g., `x1`).\")",
+     "t": 2705
+    },
+    {
+     "code": "text(\"- Each non-input node represents a primitive computation performed on its dependencies.\")",
+     "t": 2709
+    },
+    {
+     "code": "text(\"- `forward()` computes the `value` of a node.\")",
+     "t": 2719
+    },
+    {
+     "code": "text(\"- The result of the computation is the value of the root node (e.g., `y`).\")",
+     "t": 2732
+    },
+    {
+     "code": "text(\"Now we want to compute partial derivatives (e.g., `dy/dx1`).\")",
+     "t": 2737
+    },
+    {
+     "code": "text(\"Chain rule (from multivariable calculus):\")",
+     "t": 2759
+    },
+    {
+     "code": "image(\"images/chain_rule.png\", width=400)",
+     "t": 2772
+    },
+    {
+     "code": "link(\"https://stanford-cs221.github.io/autumn2023/modules/module.html#include=machine-learning%2Fbackpropagation.js&mode=print6pp\", title=\"Reference: Autumn 2023 slides\")",
+     "t": 2851
+    },
+    {
+     "code": "text(\"Let us compute dy/dx1.\")",
+     "t": 2851
+    },
+    {
+     "code": "y.grad = np.ones_like(y.value)",
+     "t": 2864
+    },
+    {
+     "code": "z.grad = np.zeros_like(z.value)",
+     "t": 2872
+    },
+    {
+     "code": "x1.grad = np.zeros_like(x1.value)",
+     "t": 2903
+    },
+    {
+     "code": "x2.grad = np.zeros_like(x2.value)  # @inspect y",
+     "t": 2927
+    },
+    {
+     "code": "y.backward()  # @inspect y",
+     "t": 2934
+    },
+    {
+     "code": "z.backward()  # @inspect y",
+     "t": 3010
+    },
+    {
+     "code": "text(\"In general:\")",
+     "t": 3142
+    },
+    {
+     "code": "text(\"- `node.backward()` updates the partial derivatives of the dependencies of `node`.\")",
+     "t": 3165
+    },
+    {
+     "code": "text(\"- Assume `node.grad` and all `value`s are computed.\")",
+     "t": 3192
+    },
+    {
+     "code": "def computation_graphs_general():",
+     "t": 3239
+    },
+    {
+     "code": "text(\"Now let's define the **backpropagation** algorithm in full generality.\")",
+     "t": 3279
+    },
+    {
+     "code": "text(\"- Traverse the graph from inputs (leaves) to the root and call `forward`.\")",
+     "t": 3294
+    },
+    {
+     "code": "text(\"- Traverse the graph from root to inputs (leaves) and call `backward`.\")",
+     "t": 3302
+    },
+    {
+     "code": "text(\"Let's redo the same function from before.\")",
+     "t": 3312
+    },
+    {
+     "code": "x1 = Input(\"x1\", np.array(2.0))  # @stepover",
+     "t": 3318
+    },
+    {
+     "code": "x2 = Input(\"x2\", np.array(3.0))  # @stepover",
+     "t": 3318
+    },
+    {
+     "code": "z = Add(\"z\", x1, x2)  # @stepover",
+     "t": 3318
+    },
+    {
+     "code": "y = Squared(\"y\", z)  # @inspect y @stepover",
+     "t": 3328
+    },
+    {
+     "code": "image(y.get_graphviz().render(\"var/backprop-graph-general-y\", format=\"png\"), width=100)",
+     "t": 3328
+    },
+    {
+     "code": "backpropagation(y)  # @inspect y",
+     "t": 3338
+    },
+    {
+     "code": "text(\"Let's look at the original motivating example from linear regression.\") # @clear x1 x2 z y",
+     "t": 3404
+    },
+    {
+     "code": "x = Input(\"x\", np.array([[1., 2, 0], [0, -1, 1]]))  # @inspect x @stepover",
+     "t": 3421
+    },
+    {
+     "code": "y = Input(\"y\", np.array([[0.], [3]]))  # @inspect y @stepover",
+     "t": 3421
+    },
+    {
+     "code": "w = Input(\"w\", np.array([[1.], [0], [1]]))  # @inspect w @stepover",
+     "t": 3421
+    },
+    {
+     "code": "predictions = Multiply(\"predictions\", x, w)  # @inspect predictions @stepover @clear x w",
+     "t": 3421
+    },
+    {
+     "code": "residuals = Subtract(\"residuals\", predictions, y)  # @inspect residuals @stepover @clear predictions y",
+     "t": 3421
+    },
+    {
+     "code": "losses = Squared(\"losses\", residuals)  # @inspect losses @stepover @clear residuals",
+     "t": 3444
+    },
+    {
+     "code": "ones = Input(\"ones\", np.ones((1, 2)))  # @inspect ones @stepover",
+     "t": 3486
+    },
+    {
+     "code": "total_loss = Multiply(\"total_loss\", ones, losses)  # @inspect total_loss @stepover @clear ones losses",
+     "t": 3486
+    },
+    {
+     "code": "image(total_loss.get_graphviz().render(\"var/backprop-graph-general-total_loss\", format=\"png\"), width=200)",
+     "t": 3496
+    },
+    {
+     "code": "backpropagation(total_loss)  # @inspect total_loss",
+     "t": 3532
+    },
+    {
+     "code": "def __init__(self, name: str, *dependencies):  # @inspect name dependencies",
+     "t": 2361
+    },
+    {
+     "code": "self.name = name",
+     "t": 2361
+    },
+    {
+     "code": "self.dependencies = dependencies",
+     "t": 2361
+    },
+    {
+     "code": "self.value = None",
+     "t": 2370
+    },
+    {
+     "code": "self.grad = None",
+     "t": 2370
+    },
+    {
+     "code": "self.forward()",
+     "t": 2370
+    },
+    {
+     "code": "def get_graphviz(self) -> Digraph:",
+     "t": 3328
+    },
+    {
+     "code": "dot = Digraph()",
+     "t": 3328
+    },
+    {
+     "code": "visited = set()",
+     "t": 3328
+    },
+    {
+     "code": "def recurse(node: Node):",
+     "t": 3328
+    },
+    {
+     "code": "if id(node) in visited:",
+     "t": 3333
+    },
+    {
+     "code": "visited.add(id(node))",
+     "t": 3333
+    },
+    {
+     "code": "for dep in node.dependencies:",
+     "t": 3333
+    },
+    {
+     "code": "recurse(dep)",
+     "t": 3333
+    },
+    {
+     "code": "dot.edge(str(id(dep)), str(id(node)))",
+     "t": 3338
+    },
+    {
+     "code": "dot.node(str(id(node)), node.name)",
+     "t": 3333
+    },
+    {
+     "code": "recurse(self)",
+     "t": 3333
+    },
+    {
+     "code": "return dot",
+     "t": 3338
+    },
+    {
+     "code": "def __init__(self, name: str, value: np.ndarray):  # @inspect name value",
+     "t": 2339
+    },
+    {
+     "code": "super().__init__(name)",
+     "t": 2346
+    },
+    {
+     "code": "self.value = value",
+     "t": 2379
+    },
+    {
+     "code": "def forward(self):",
+     "t": 2370,
+     "copy": 1
+    },
+    {
+     "code": "pass",
+     "t": 2379
+    },
+    {
+     "code": "def backward(self):",
+     "t": 3397,
+     "copy": 1
+    },
+    {
+     "code": "pass",
+     "t": 3397,
+     "copy": 1
+    },
+    {
+     "code": "def forward(self):  # @inspect self",
+     "t": 2449
+    },
+    {
+     "code": "x, y = self.dependencies  # @inspect x.value y.value",
+     "t": 2466
+    },
+    {
+     "code": "self.value = x.value + y.value  # @inspect self.value",
+     "t": 2490
+    },
+    {
+     "code": "def backward(self):  # @inspect self",
+     "t": 3010
+    },
+    {
+     "code": "x, y = self.dependencies",
+     "t": 3015
+    },
+    {
+     "code": "x.grad += self.grad  # @inspect x.grad",
+     "t": 3051
+    },
+    {
+     "code": "y.grad += self.grad  # @inspect y.grad",
+     "t": 3062
+    },
+    {
+     "code": "def backward(self):  # @inspect self",
+     "t": 2951,
+     "copy": 4
+    },
+    {
+     "code": "x, = self.dependencies",
+     "t": 2985
+    },
+    {
+     "code": "x.grad += 2 * x.value * self.grad  # @inspect x.value self.grad x.grad",
+     "t": 3004
+    },
+    {
+     "code": "def backpropagation(root: Node):  # @inspect root",
+     "t": 3338
+    },
+    {
+     "code": "nodes = topological_sort(root)  # @stepover",
+     "t": 3338
+    },
+    {
+     "code": "order = [node.name for node in nodes]  # @inspect order @stepover",
+     "t": 3356
+    },
+    {
+     "code": "for node in nodes:  # @inspect node.name",
+     "t": 3363
+    },
+    {
+     "code": "node.grad = np.zeros_like(node.value)  # @stepover",
+     "t": 3363
+    },
+    {
+     "code": "root.grad = np.ones_like(root.value)  # @inspect root",
+     "t": 3375
+    },
+    {
+     "code": "for node in reversed(nodes):  # @inspect node.name",
+     "t": 3384
+    },
+    {
+     "code": "node.backward()  # @inspect node.grad @stepover",
+     "t": 3391
+    }
+   ]
+  }
+ ]
+}

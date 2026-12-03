@@ -1,0 +1,717 @@
+{
+ "format": 1,
+ "lecture": "tensors",
+ "file": "tensors.py",
+ "recordings": [
+  {
+   "term": "Autumn 2026",
+   "date": "2026-09-22",
+   "panopto": {
+    "host": "https://stanford-pilot.hosted.panopto.com",
+    "session": "c8409e3c-c3ad-4d72-97cb-b4c20169e7f5"
+   },
+   "notes_commit": "648e07cc0a2b0f0bf1b98e43c298158f922c78af",
+   "aligner": "hmm (no descriptions)",
+   "lines": [
+    {
+     "code": "def main():",
+     "t": 3239
+    },
+    {
+     "code": "text(\"# Tensors\")",
+     "t": 3273
+    },
+    {
+     "code": "image(\"images/tensor.jpg\", width=200), note(\"This is probably what you think of when you hear the word \\\"tensor\\\".\")",
+     "t": 3290
+    },
+    {
+     "code": "text(\"**Tensors** are the atoms of modern machine learning.\")",
+     "t": 3365
+    },
+    {
+     "code": "text(\"They are used to represent data, model parameters, gradients, intermediate computations (activations), etc.\")",
+     "t": 3368
+    },
+    {
+     "code": "text(\"Tensors show up elsewhere in science and engineering, so they're generally useful to learn.\")",
+     "t": 3378
+    },
+    {
+     "code": "text(\"We'll introduce the core ideas through NumPy examples.\")",
+     "t": 3389
+    },
+    {
+     "code": "creating_tensors()",
+     "t": 3398
+    },
+    {
+     "code": "tensor_examples()",
+     "t": 3601
+    },
+    {
+     "code": "viewing_tensors()",
+     "t": 3842
+    },
+    {
+     "code": "elementwise_operations()",
+     "t": 3931
+    },
+    {
+     "code": "matrix_multiplication()",
+     "t": 3969
+    },
+    {
+     "code": "efficiency()",
+     "t": 4174
+    },
+    {
+     "code": "einops()",
+     "t": 4269
+    },
+    {
+     "code": "text(\"Summary\")",
+     "t": 5074
+    },
+    {
+     "code": "text(\"- Use tensors to represent everything\")",
+     "t": 5080
+    },
+    {
+     "code": "text(\"- Express computations using a few tensor operations for efficiency (a puzzle!)\")",
+     "t": 5087
+    },
+    {
+     "code": "text(\"- Use einops to make computations more legible\")",
+     "t": 5105
+    },
+    {
+     "code": "text(\"- Practice (it's like learning a new language)!\")",
+     "t": 5105
+    },
+    {
+     "code": "def creating_tensors():",
+     "t": 3398
+    },
+    {
+     "code": "text(\"Tensors are represented by multi-dimensional arrays (generalizing vectors and matrices).\")",
+     "t": 3398
+    },
+    {
+     "code": "text(\"The simplest tensor is simply a **scalar** (rank 0 tensor).\")",
+     "t": 3409
+    },
+    {
+     "code": "x = np.array(42)  # @inspect x",
+     "t": 3415
+    },
+    {
+     "code": "s = x.shape  # @inspect s",
+     "t": 3421
+    },
+    {
+     "code": "text(\"A **vector** is a rank 1 tensor.\")  # @clear x s",
+     "t": 3429
+    },
+    {
+     "code": "x = np.array([1, 2, 3])  # @inspect x",
+     "t": 3437
+    },
+    {
+     "code": "s = x.shape  # @inspect s",
+     "t": 3437,
+     "copy": 1
+    },
+    {
+     "code": "text(\"A **matrix** is a rank 2 tensor.\")  # @clear x s",
+     "t": 3447
+    },
+    {
+     "code": "x = np.array([  # @inspect x",
+     "t": 3452
+    },
+    {
+     "code": "[1, 2, 3],",
+     "t": 3452
+    },
+    {
+     "code": "[4, 5, 6],",
+     "t": 3452
+    },
+    {
+     "code": "s = x.shape  # @inspect s",
+     "t": 3452,
+     "copy": 2
+    },
+    {
+     "code": "text(\"In general, a **tensor** can be any rank.  Here's a rank 3 tensor.\")  # @clear x s",
+     "t": 3463
+    },
+    {
+     "code": "x = np.array([  # @inspect x",
+     "t": 3476,
+     "copy": 1
+    },
+    {
+     "code": "[",
+     "t": 3476
+    },
+    {
+     "code": "[1, 2, 3],",
+     "t": 3476,
+     "copy": 1
+    },
+    {
+     "code": "[4, 5, 6],",
+     "t": 3476,
+     "copy": 1
+    },
+    {
+     "code": "[",
+     "t": 3481,
+     "copy": 1
+    },
+    {
+     "code": "[7, 8, 9],",
+     "t": 3481
+    },
+    {
+     "code": "[10, 11, 12],",
+     "t": 3481
+    },
+    {
+     "code": "s = x.shape  # @inspect s",
+     "t": 3481,
+     "copy": 3
+    },
+    {
+     "code": "text(\"You can extract slices from this tensor:\")  # @clear s",
+     "t": 3504
+    },
+    {
+     "code": "y = x[1]  # @inspect y",
+     "t": 3512
+    },
+    {
+     "code": "y = x[1][0]  # @inspect y",
+     "t": 3522
+    },
+    {
+     "code": "y = x[1][0][2]  # @inspect y",
+     "t": 3542
+    },
+    {
+     "code": "text(\"You usually don't create tensors by writing down all the entries.\")  # @clear x y",
+     "t": 3546
+    },
+    {
+     "code": "text(\"You can use special commands to create structured tensors.\")",
+     "t": 3551
+    },
+    {
+     "code": "x = np.zeros((2, 3))  # @inspect x",
+     "t": 3556
+    },
+    {
+     "code": "x = np.ones((2, 3))  # @inspect x",
+     "t": 3561
+    },
+    {
+     "code": "x = np.random.randn(2, 3)  # @inspect x",
+     "t": 3561
+    },
+    {
+     "code": "x = np.eye(3)  # @inspect x",
+     "t": 3571
+    },
+    {
+     "code": "x = np.diag([1, 2, 3])  # @inspect x",
+     "t": 3571
+    },
+    {
+     "code": "text(\"Or you can read / write them from disk\")",
+     "t": 3576
+    },
+    {
+     "code": "np.save(\"var/x.npy\", x)",
+     "t": 3576
+    },
+    {
+     "code": "new_x = np.load(\"var/x.npy\")  # @inspect new_x",
+     "t": 3581
+    },
+    {
+     "code": "def tensor_examples():",
+     "t": 3601
+    },
+    {
+     "code": "text(\"Here are some typical tensors that show up in machine learning.\")",
+     "t": 3601
+    },
+    {
+     "code": "D = 2  # Number of dimensions",
+     "t": 3618
+    },
+    {
+     "code": "x = np.ones(D)  # @inspect x",
+     "t": 3624
+    },
+    {
+     "code": "text(\"Here, `np.ones` is arbitrary; we're just trying to get a tensor of the right shape.\")",
+     "t": 3624
+    },
+    {
+     "code": "text(\"We often batch examples together (for efficiency).\")  # @clear x",
+     "t": 3632
+    },
+    {
+     "code": "N = 3  # Number of examples",
+     "t": 3640
+    },
+    {
+     "code": "x = np.ones((N, D))  # @inspect x",
+     "t": 3660
+    },
+    {
+     "code": "text(\"In language modeling, each example is a whole sequence of length.\")  # @clear x",
+     "t": 3666
+    },
+    {
+     "code": "L = 4  # Length of sequence",
+     "t": 3680
+    },
+    {
+     "code": "x = np.ones((N, L, D))  # @inspect x",
+     "t": 3709
+    },
+    {
+     "code": "text(\"In vision, images have\")  # @clear x",
+     "t": 3714
+    },
+    {
+     "code": "H = 2  # A height",
+     "t": 3714
+    },
+    {
+     "code": "W = 2  # A width",
+     "t": 3721
+    },
+    {
+     "code": "C = 3  # A number of channels (red, green, blue)",
+     "t": 3721
+    },
+    {
+     "code": "x = np.ones((N, H, W, C))",
+     "t": 3760
+    },
+    {
+     "code": "text(\"In a neural network, we have a weight matrix that transforms a\")  # @clear x",
+     "t": 3773
+    },
+    {
+     "code": "Din = 3  # ...a Din-dimensional input",
+     "t": 3806
+    },
+    {
+     "code": "Dout = 2  # ...to a Dout-dimensional output",
+     "t": 3806
+    },
+    {
+     "code": "w = np.ones((Din, Dout))  # @inspect w",
+     "t": 3806
+    },
+    {
+     "code": "text(\"In general, the parameters of a neural network model are a collection of tensors.\")",
+     "t": 3806
+    },
+    {
+     "code": "text(\"For example, here are the parameters of the DeepSeek v3 model \"), link(\"https://arxiv.org/abs/2412.19437\")",
+     "t": 3829
+    },
+    {
+     "code": "link(\"https://huggingface.co/deepseek-ai/DeepSeek-V3?show_file_info=model.safetensors.index.json\", title=\"DeepSeek-V3 on Hugging Face\")",
+     "t": 3842
+    },
+    {
+     "code": "def viewing_tensors():",
+     "t": 3851
+    },
+    {
+     "code": "text(\"Given a tensor, you can extract parts of it.\")",
+     "t": 3854
+    },
+    {
+     "code": "x = np.random.randn(2, 3)  # @inspect x",
+     "t": 3880,
+     "copy": 1
+    },
+    {
+     "code": "y = x[0]  # @inspect y",
+     "t": 3880
+    },
+    {
+     "code": "y = x[:, 1]  # @inspect y",
+     "t": 3890
+    },
+    {
+     "code": "y = x.transpose(1, 0)  # @inspect y",
+     "t": 3890
+    },
+    {
+     "code": "text(\"Note that these operations do not make a copy of the tensor.\")",
+     "t": 3898
+    },
+    {
+     "code": "text(\"...so if you modify the tensor, you modify the view.\")",
+     "t": 3905
+    },
+    {
+     "code": "text(\"Check that mutating x also mutates y.\")",
+     "t": 3911
+    },
+    {
+     "code": "x[0][0] = 100  # @inspect x y",
+     "t": 3911
+    },
+    {
+     "code": "text(\"Generally, be careful and don't mutate tensors if you don't need to!\")",
+     "t": 3917
+    },
+    {
+     "code": "def elementwise_operations():",
+     "t": 3939
+    },
+    {
+     "code": "text(\"These operations apply some operation to each element of the tensor\")",
+     "t": 3948
+    },
+    {
+     "code": "text(\"...and return a (new) tensor of the same shape.\")",
+     "t": 3955
+    },
+    {
+     "code": "x = np.array([1, 4, 9])  # @inspect x",
+     "t": 3955
+    },
+    {
+     "code": "y = np.power(x, 2)  # @inspect y",
+     "t": 3955
+    },
+    {
+     "code": "y = np.sqrt(x)  # @inspect y",
+     "t": 3955
+    },
+    {
+     "code": "y = x + x  # @inspect y",
+     "t": 3955
+    },
+    {
+     "code": "y = x * 3  # @inspect y",
+     "t": 3955
+    },
+    {
+     "code": "y = x / 2  # @inspect y",
+     "t": 3955
+    },
+    {
+     "code": "text(\"You can create zeros and ones with the same shape as another tensor:\")",
+     "t": 3955
+    },
+    {
+     "code": "y = np.zeros_like(x)  # @inspect y",
+     "t": 3969
+    },
+    {
+     "code": "y = np.ones_like(x)  # @inspect y",
+     "t": 3969
+    },
+    {
+     "code": "def matrix_multiplication():",
+     "t": 3979
+    },
+    {
+     "code": "text(\"Finally, the bread and butter of deep learning: matrix multiplication.\")",
+     "t": 3979
+    },
+    {
+     "code": "x = np.ones((4, 6))  # @inspect x",
+     "t": 3992
+    },
+    {
+     "code": "w = np.ones((6, 3))  # @inspect w",
+     "t": 4000
+    },
+    {
+     "code": "y = x @ w  # @inspect y",
+     "t": 4012
+    },
+    {
+     "code": "assert y.shape == (4, 3)",
+     "t": 4025
+    },
+    {
+     "code": "text(\"We can batch multiple matrix operations:\")  # @clear y",
+     "t": 4045
+    },
+    {
+     "code": "x = np.ones((2, 4, 6))  # @inspect x",
+     "t": 4077
+    },
+    {
+     "code": "w = np.ones((6, 3))  # @inspect w",
+     "t": 4086,
+     "copy": 1
+    },
+    {
+     "code": "y = x @ w  # @inspect y",
+     "t": 4086,
+     "copy": 1
+    },
+    {
+     "code": "assert y.shape == (2, 4, 3)",
+     "t": 4092
+    },
+    {
+     "code": "text(\"In this case, for each slice x[0], x[1], ..., we multiply by `w`.\")",
+     "t": 4097
+    },
+    {
+     "code": "text(\"Terminology: w is **broadcasted** to each slice of x.\")",
+     "t": 4145
+    },
+    {
+     "code": "def efficiency():",
+     "t": 4180
+    },
+    {
+     "code": "text(\"There are often multiple ways to compute the same result.\")",
+     "t": 4202
+    },
+    {
+     "code": "text(\"Whenever possible, try to express computation as tensor operations.\")",
+     "t": 4202
+    },
+    {
+     "code": "N = 16",
+     "t": 4210
+    },
+    {
+     "code": "x = np.ones((N, N))",
+     "t": 4210
+    },
+    {
+     "code": "w = np.ones((N, N))",
+     "t": 4210
+    },
+    {
+     "code": "text(\"Let's compute a matrix multiplication in Python.\")",
+     "t": 4216
+    },
+    {
+     "code": "def slow_matmul() -> np.ndarray:",
+     "t": 4216
+    },
+    {
+     "code": "python_time = timeit.timeit(slow_matmul, number=1)  # @inspect python_time @stepover",
+     "t": 4216
+    },
+    {
+     "code": "text(\"Let's now do it in NumPy.\")",
+     "t": 4231
+    },
+    {
+     "code": "numpy_time = timeit.timeit(lambda: x @ w, number=1)  # @inspect numpy_time @stepover",
+     "t": 4236
+    },
+    {
+     "code": "speedup = python_time / numpy_time  # @inspect speedup",
+     "t": 4241
+    },
+    {
+     "code": "text(\"Matrix multiplication is even faster on GPUs (for large matrices)!\")",
+     "t": 4257
+    },
+    {
+     "code": "def einops():",
+     "t": 4274
+    },
+    {
+     "code": "einops_motivation()",
+     "t": 4278
+    },
+    {
+     "code": "text(\"Einops is a library for manipulating tensors where dimensions are named.\")",
+     "t": 4398
+    },
+    {
+     "code": "text(\"It is inspired by Einstein summation notation (Einstein, 1916).\")",
+     "t": 4408
+    },
+    {
+     "code": "link(title=\"[Einops tutorial]\", url=\"https://einops.rocks/1-einops-basics/\")",
+     "t": 4415
+    },
+    {
+     "code": "einops_einsum()",
+     "t": 4415
+    },
+    {
+     "code": "einops_reduce()",
+     "t": 4788
+    },
+    {
+     "code": "einops_rearrange()",
+     "t": 4891
+    },
+    {
+     "code": "def einops_motivation():",
+     "t": 4300
+    },
+    {
+     "code": "text(\"Traditional PyTorch code:\")",
+     "t": 4305
+    },
+    {
+     "code": "x = torch.ones(2, 2, 3)      # batch seq hidden  @inspect x",
+     "t": 4313
+    },
+    {
+     "code": "y = torch.ones(2, 2, 3)      # batch seq hidden  @inspect y",
+     "t": 4332
+    },
+    {
+     "code": "z = x @ y.transpose(-2, -1)  # batch seq seq  @inspect z",
+     "t": 4357
+    },
+    {
+     "code": "text(\"Easy to mess up the dimensions (what is -2, -1?)...\")",
+     "t": 4394
+    },
+    {
+     "code": "def einops_einsum():",
+     "t": 4415
+    },
+    {
+     "code": "text(\"Einsum is generalized matrix multiplication with good bookkeeping.\")",
+     "t": 4415
+    },
+    {
+     "code": "x = torch.ones(3, 4)  # seq1 hidden @inspect x",
+     "t": 4422
+    },
+    {
+     "code": "y = torch.ones(4, 3)  # hidden seq2 @inspect y",
+     "t": 4426
+    },
+    {
+     "code": "z = x @ y   # seq1 seq2  @inspect z",
+     "t": 4426
+    },
+    {
+     "code": "z = einsum(x, y, \"seq1 hidden, hidden seq2 -> seq1 seq2\")  # @inspect z",
+     "t": 4432
+    },
+    {
+     "code": "text(\"Let's try a more complex example...\")  # @clear x y z",
+     "t": 4534
+    },
+    {
+     "code": "x = torch.ones(2, 3, 4)  # batch seq1 hidden @inspect x",
+     "t": 4555
+    },
+    {
+     "code": "y = torch.ones(2, 3, 4)  # batch seq2 hidden @inspect y",
+     "t": 4585
+    },
+    {
+     "code": "z = x @ y.transpose(-2, -1)  # batch seq1 seq2  @inspect z",
+     "t": 4637
+    },
+    {
+     "code": "z = einsum(x, y, \"batch seq1 hidden, batch seq2 hidden -> batch seq1 seq2\")  # @inspect z",
+     "t": 4675
+    },
+    {
+     "code": "text(\"Dimensions that are not named in the output are summed over.\")",
+     "t": 4696
+    },
+    {
+     "code": "text(\"We can use `...` to represent broadcasting over any number of dimensions (instead of writing `batch`):\")",
+     "t": 4756
+    },
+    {
+     "code": "z = einsum(x, y, \"... seq1 hidden, ... seq2 hidden -> ... seq1 seq2\")  # @inspect z",
+     "t": 4788
+    },
+    {
+     "code": "def einops_reduce():",
+     "t": 4788
+    },
+    {
+     "code": "text(\"You can reduce a single tensor via some operation (e.g., sum, mean, max, min).\")",
+     "t": 4792
+    },
+    {
+     "code": "x = torch.ones(2, 3, 4)  # batch seq hidden @inspect x",
+     "t": 4842
+    },
+    {
+     "code": "y = x.sum(dim=-1)  # @inspect y",
+     "t": 4850
+    },
+    {
+     "code": "y = reduce(x, \"... hidden -> ...\", \"sum\")  # @inspect y",
+     "t": 4877
+    },
+    {
+     "code": "def einops_rearrange():",
+     "t": 4907
+    },
+    {
+     "code": "text(\"Sometimes, a dimension represents two dimensions\")",
+     "t": 4918
+    },
+    {
+     "code": "text(\"...and you want to operate on one of them.\")",
+     "t": 4931
+    },
+    {
+     "code": "x = torch.ones(3, 8)  # seq total_hidden @inspect x",
+     "t": 4940
+    },
+    {
+     "code": "text(\"...where `total_hidden` is a flattened representation of `heads * hidden1`\")",
+     "t": 4940
+    },
+    {
+     "code": "w = torch.ones(4, 4)  # hidden1 hidden2 @inspect w",
+     "t": 4945
+    },
+    {
+     "code": "text(\"Break up `total_hidden` into two dimensions (`heads` and `hidden1`):\")",
+     "t": 4994
+    },
+    {
+     "code": "x = rearrange(x, \"... (heads hidden1) -> ... heads hidden1\", heads=2)  # @inspect x",
+     "t": 5019
+    },
+    {
+     "code": "text(\"Perform the transformation by `w`:\")",
+     "t": 5026
+    },
+    {
+     "code": "x = einsum(x, w, \"... hidden1, hidden1 hidden2 -> ... hidden2\")  # @inspect x",
+     "t": 5045
+    },
+    {
+     "code": "text(\"Combine `heads` and `hidden2` back together:\")",
+     "t": 5051
+    },
+    {
+     "code": "x = rearrange(x, \"... heads hidden2 -> ... (heads hidden2)\")  # @inspect x",
+     "t": 5065
+    }
+   ]
+  }
+ ]
+}

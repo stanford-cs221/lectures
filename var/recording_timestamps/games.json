@@ -1,0 +1,1611 @@
+{
+ "format": 1,
+ "lecture": "games",
+ "file": "games.py",
+ "recordings": [
+  {
+   "term": "Autumn 2026",
+   "date": "2026-10-27",
+   "panopto": {
+    "host": "https://stanford-pilot.hosted.panopto.com",
+    "session": "3d2bc70a-3e58-4561-acef-b4c20169e91a"
+   },
+   "notes_commit": "9129d59de0ba34aba1964d9e8a63de085deb5b7c",
+   "aligner": "desc+hide",
+   "lines": [
+    {
+     "code": "def main():",
+     "t": 244
+    },
+    {
+     "code": "text(\"# Games I\")",
+     "t": 244
+    },
+    {
+     "code": "text(\"Last week: Markov decision processes and reinforcement learning\")",
+     "t": 251
+    },
+    {
+     "code": "text(\"This week: games\")",
+     "t": 259
+    },
+    {
+     "code": "text(\"**Game 1** 🎮:\")",
+     "t": 259
+    },
+    {
+     "code": "text(\"- You choose one of the three bins.\")",
+     "t": 273
+    },
+    {
+     "code": "text(\"- I choose a number from that bin.\")",
+     "t": 288
+    },
+    {
+     "code": "text(\"- Your goal is to maximize the chosen number.\")",
+     "t": 288
+    },
+    {
+     "code": "image(\"images/game-bins.svg\", width=450)",
+     "t": 301
+    },
+    {
+     "code": "text(\"What should your strategy be?\")",
+     "t": 319
+    },
+    {
+     "code": "text(\"Note that it depends on your opponent's (my) strategy, which is unknown...\")",
+     "t": 326
+    },
+    {
+     "code": "text(\"MDPs: agent tries to maximize utility, environment is random and known\")",
+     "t": 352
+    },
+    {
+     "code": "text(\"Games: agent tries to maximize utility, opponent strategy is **unknown**\")",
+     "t": 371
+    },
+    {
+     "code": "modeling()               # What is a game?",
+     "t": 377
+    },
+    {
+     "code": "game_evaluation()        # Play the game and see who wins",
+     "t": 972
+    },
+    {
+     "code": "expectimax()             # Assume the opponent is playing a fixed strategy",
+     "t": 1638
+    },
+    {
+     "code": "minimax()                # Assume the opponent is playing the best possible strategy",
+     "t": 1995
+    },
+    {
+     "code": "face_off()               # Relationships between values",
+     "t": 2679
+    },
+    {
+     "code": "expectiminimax()         # ...and there is randomness in the game",
+     "t": 3676
+    },
+    {
+     "code": "alpha_beta_pruning()     # Speed up search (exact)",
+     "t": 4072
+    },
+    {
+     "code": "evaluation_functions()   # Speed up search (approximate)",
+     "t": 4954
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 5132
+    },
+    {
+     "code": "text(\"- Games: agent tries to maximize utility, opponent strategy is unknown\")",
+     "t": 5141
+    },
+    {
+     "code": "text(\"- Minimax principle: assume the opponent tries to minimize utility\")",
+     "t": 5150
+    },
+    {
+     "code": "text(\"- Recurrences define various (game, policy) outcomes (evaluation, expectimax, minimax, expectiminimax)\")",
+     "t": 5157
+    },
+    {
+     "code": "text(\"- Alpha-beta pruning: branch and bound to speed up minimax (exact)\")",
+     "t": 5174
+    },
+    {
+     "code": "text(\"- Evaluation functions: prior knowledge that speeds up (approximately)\")",
+     "t": 5180
+    },
+    {
+     "code": "def modeling():",
+     "t": 383
+    },
+    {
+     "code": "text(\"**Game tree**:\")",
+     "t": 383
+    },
+    {
+     "code": "text(\"- Each node is a decision point for a player\")",
+     "t": 394
+    },
+    {
+     "code": "text(\"- Each root-to-leaf path is a possible outcome of the game\")",
+     "t": 402
+    },
+    {
+     "code": "graph(draw_game_tree(Node(\"circle\", children=[Node(\"circle\", children=[-50, 50]), Node(\"circle\", children=[1, 3]), Node(\"circle\", children=[-5, 15])])))  # @stepover",
+     "t": 410
+    },
+    {
+     "code": "text(\"This lecture: two-player zero-sum games\")",
+     "t": 422
+    },
+    {
+     "code": "text(\"- Two players: *agent* and *opponent*\")",
+     "t": 427
+    },
+    {
+     "code": "text(r\"- Zero-sum: $\\text{Utility}_\\text{agent} = -\\text{Utility}_\\text{opp}$\")",
+     "t": 440
+    },
+    {
+     "code": "game1()",
+     "t": 468
+    },
+    {
+     "code": "halving_game()",
+     "t": 751
+    },
+    {
+     "code": "def game1():",
+     "t": 468
+    },
+    {
+     "code": "graph(draw_game_tree(Node(\"circle\", children=[Node(\"circle\", children=[-50, 50]), Node(\"circle\", children=[1, 3]), Node(\"circle\", children=[-5, 15])])))  # @stepover",
+     "t": 468,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Let us define a game formally:\")",
+     "t": 468
+    },
+    {
+     "code": "text(r\"- $s_\\text{start} \\in \\text{States}$: where the game starts\")",
+     "t": 473
+    },
+    {
+     "code": "text(r\"- $\\text{Actions}(s)$: the actions that can be taken in state $s$\")",
+     "t": 481
+    },
+    {
+     "code": "text(r\"- $\\text{Succ}(s, a)$: the state we end up in if action $a$ is taken in state $s$\")",
+     "t": 491
+    },
+    {
+     "code": "text(r\"- $\\text{Player}(s) \\in \\text{Players} = \\{\\text{agent}, \\text{opp}\\}$: the player in control of state $s$ (**NEW**)\")",
+     "t": 503
+    },
+    {
+     "code": "text(r\"- $\\text{IsEnd}(s)$: whether $s$ is an end state (game over)\")",
+     "t": 536
+    },
+    {
+     "code": "text(r\"- $\\text{Utility}(s)$: the agent's utility at end state $s$ (the opponent's is $-\\text{Utility}(s)$)\")",
+     "t": 545
+    },
+    {
+     "code": "game = Game1()",
+     "t": 558
+    },
+    {
+     "code": "state = game.start_state()  # Root node @inspect state @stepover",
+     "t": 563
+    },
+    {
+     "code": "is_end = game.is_end(state)  # Leaf node? @inspect is_end @stepover",
+     "t": 569
+    },
+    {
+     "code": "player = game.player(state)  # Whose turn is it? @inspect player @stepover",
+     "t": 569
+    },
+    {
+     "code": "successors = game.successors(state)  # For each action -> successor state @inspect successors @stepover",
+     "t": 577
+    },
+    {
+     "code": "state = \"A\" # @inspect state @clear is_end player successors",
+     "t": 592
+    },
+    {
+     "code": "is_end = game.is_end(state)  # @inspect is_end @stepover",
+     "t": 592
+    },
+    {
+     "code": "player = game.player(state)  # @inspect player @stepover",
+     "t": 602
+    },
+    {
+     "code": "successors = game.successors(state)  # @inspect successors @stepover",
+     "t": 602
+    },
+    {
+     "code": "state = \"A1\" # @inspect state @clear is_end player successors",
+     "t": 610
+    },
+    {
+     "code": "is_end = game.is_end(state)  # @inspect is_end @stepover",
+     "t": 620,
+     "copy": 1
+    },
+    {
+     "code": "utility = game.utility(state)  # @inspect utility @stepover",
+     "t": 631
+    },
+    {
+     "code": "text(\"Key characteristics of a **game**:\")",
+     "t": 631
+    },
+    {
+     "code": "text(\"- All the utility is at the end state (delayed reward) 🏁\")",
+     "t": 646
+    },
+    {
+     "code": "text(\"- Different players in control at different states 🔄\")",
+     "t": 668
+    },
+    {
+     "code": "text(\"Types of policies:\")",
+     "t": 683
+    },
+    {
+     "code": "text(r\"- Deterministic: $\\pi_p(s)$ is the action that player $p$ takes in state $s$\")",
+     "t": 688
+    },
+    {
+     "code": "text(r\"- Stochastic: $\\pi_p(a \\mid s)$ is the probability that player $p$ takes action $a$ in state $s$\")",
+     "t": 695
+    },
+    {
+     "code": "text(\"In general, we will consider stochastic policies.\")",
+     "t": 705
+    },
+    {
+     "code": "def halving_game():",
+     "t": 774
+    },
+    {
+     "code": "text(\"Let's consider another game.\")",
+     "t": 819
+    },
+    {
+     "code": "text(\"**Halving game**:\")",
+     "t": 862
+    },
+    {
+     "code": "text(r\"- Start with a number $N$.\")",
+     "t": 910
+    },
+    {
+     "code": "text(r\"- Players take turns either decrementing $N$ or replacing it with $\\lfloor N / 2 \\rfloor$.\")",
+     "t": 910
+    },
+    {
+     "code": "text(r\"- The player that is left with $0$ wins.\")",
+     "t": 920
+    },
+    {
+     "code": "game = HalvingGame(n=11)  # @stepover",
+     "t": 925
+    },
+    {
+     "code": "state = game.start_state()  # @inspect state @stepover",
+     "t": 930
+    },
+    {
+     "code": "player = game.player(state)  # @inspect player @stepover",
+     "t": 930,
+     "copy": 1
+    },
+    {
+     "code": "successors = game.successors(state)  # @inspect successors @stepover",
+     "t": 961,
+     "copy": 1
+    },
+    {
+     "code": "is_end = game.is_end(state)  # @inspect is_end @stepover",
+     "t": 961,
+     "copy": 2
+    },
+    {
+     "code": "def simulate(game: Game, policies: dict[str, Policy]) -> Rollout:",
+     "t": 1067
+    },
+    {
+     "code": "state = game.start_state()  # @inspect state @stepover",
+     "t": 1073,
+     "copy": 1
+    },
+    {
+     "code": "steps = []",
+     "t": 1086
+    },
+    {
+     "code": "while not game.is_end(state):  # @stepover",
+     "t": 1086
+    },
+    {
+     "code": "player = game.player(state)  # @inspect player @stepover",
+     "t": 1086,
+     "copy": 2
+    },
+    {
+     "code": "actions = policies[player](state)  # @inspect actions @stepover",
+     "t": 1087
+    },
+    {
+     "code": "action = sample_dict(actions)  # @inspect action @stepover",
+     "t": 1101
+    },
+    {
+     "code": "state = game.successors(state)[action]  # @inspect state @stepover",
+     "t": 1114
+    },
+    {
+     "code": "steps.append(Step(action=action, state=state))  # @inspect steps",
+     "t": 1124
+    },
+    {
+     "code": "utility = game.utility(state)  # @inspect utility @stepover",
+     "t": 1147,
+     "copy": 1
+    },
+    {
+     "code": "return Rollout(steps=steps, utility=utility)",
+     "t": 1147
+    },
+    {
+     "code": "def estimate_game_value(game: Game, policies: dict[str, Policy], num_rollouts: int) -> float:",
+     "t": 1216
+    },
+    {
+     "code": "utilities = [simulate(game, policies).utility for _ in range(num_rollouts)]  # @inspect utilities @stepover",
+     "t": 1225
+    },
+    {
+     "code": "value = np.mean(utilities)  # @inspect value",
+     "t": 1236
+    },
+    {
+     "code": "return value",
+     "t": 1248
+    },
+    {
+     "code": "def game_evaluation():",
+     "t": 976
+    },
+    {
+     "code": "text(\"Given a game and a policy for each player...\")",
+     "t": 986
+    },
+    {
+     "code": "text(\"...the **value** of a game is the expected utility over all possible rollouts (as in MDPs).\")",
+     "t": 994
+    },
+    {
+     "code": "graph(draw_game_tree(Node(\"circle\", children=[Node(\"circle\", children=[-50, 50]), Node(\"circle\", children=[1, 3]), Node(\"circle\", children=[-5, 15])])))  # @stepover",
+     "t": 1001,
+     "copy": 2
+    },
+    {
+     "code": "def always_choose_a_policy(state: State) -> dict[Action, float]:",
+     "t": 1005
+    },
+    {
+     "code": "def random_policy(state: State) -> dict[Action, float]:",
+     "t": 1012
+    },
+    {
+     "code": "policies = {",
+     "t": 1032
+    },
+    {
+     "code": "\"agent\": always_choose_a_policy,",
+     "t": 1012
+    },
+    {
+     "code": "\"opp\": random_policy,",
+     "t": 1020
+    },
+    {
+     "code": "game = Game1()",
+     "t": 1050,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Let's play the game!\")",
+     "t": 1050
+    },
+    {
+     "code": "set_random_seed(1)",
+     "t": 1050
+    },
+    {
+     "code": "utility = simulate(game, policies)  # @inspect utility",
+     "t": 1055
+    },
+    {
+     "code": "text(\"Do it multiple times and average:\")",
+     "t": 1176
+    },
+    {
+     "code": "value = estimate_game_value(game, policies, num_rollouts=20)  # @inspect value",
+     "t": 1183
+    },
+    {
+     "code": "text(\"Can we compute the game value exactly without simulation?\")",
+     "t": 1248
+    },
+    {
+     "code": "text(\"Yes, by defining a recurrence!\")",
+     "t": 1254
+    },
+    {
+     "code": "graph(draw_policy_chain([\"circle\", \"circle\", \"circle\", \"circle\"], [\"π_agent\", \"π_opp\", \"π_agent\"]))  # @stepover",
+     "t": 1261
+    },
+    {
+     "code": "text(r\"$\\displaystyle V_\\text{eval}(s) = \\begin{cases} \\text{Utility}(s) & \\text{if } \\text{IsEnd}(s) \\\\ \\sum_{a \\in \\text{Actions}(s)} \\pi_\\text{agent}(a \\mid s) V_\\text{eval}(\\text{Succ}(s, a)) & \\text{if } \\text{Player}(s) = \\text{agent} \\\\ \\sum_{a \\in \\text{Actions}(s)} \\pi_\\text{opp}(a \\mid s) V_\\text{eval}(\\text{Succ}(s, a)) & \\text{if } \\text{Player}(s) = \\text{opp} \\end{cases}$\")",
+     "t": 1265
+    },
+    {
+     "code": "text(r\"Example:\")",
+     "t": 1366
+    },
+    {
+     "code": "text(r\"- $\\pi_\\text{agent}(s) = \\text{A}$\")",
+     "t": 1369
+    },
+    {
+     "code": "text(r\"- $\\pi_\\text{opp}(a \\mid s) = \\frac12$ for $a \\in \\text{Actions}(s)$\")",
+     "t": 1377
+    },
+    {
+     "code": "graph(draw_game_tree(  # @stepover",
+     "t": 1434
+    },
+    {
+     "code": "Node(\"circle\", 0, probs=[1, 0, 0], children=[  # @hide",
+     "t": 1434
+    },
+    {
+     "code": "Node(\"circle\", 0, probs=[0.5, 0.5], children=[-50, 50]),  # @hide",
+     "t": 1434
+    },
+    {
+     "code": "Node(\"circle\", 2, probs=[0.5, 0.5], children=[1, 3]),  # @hide",
+     "t": 1434
+    },
+    {
+     "code": "Node(\"circle\", 5, probs=[0.5, 0.5], children=[-5, 15]),  # @hide",
+     "t": 1434
+    },
+    {
+     "code": "text(r\"$V_\\text{eval}(s_\\text{start}) = 0$\")",
+     "t": 1440
+    },
+    {
+     "code": "state = game.start_state()  # @stepover",
+     "t": 1468
+    },
+    {
+     "code": "value = V_eval(game, policies, state)  # @inspect value",
+     "t": 1477
+    },
+    {
+     "code": "text(\"This computation is exact, but could take exponential time!\")",
+     "t": 1582
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 1593,
+     "copy": 1
+    },
+    {
+     "code": "text(\"- Value is the expected utility of the game\")",
+     "t": 1593
+    },
+    {
+     "code": "text(\"- Monte Carlo: we can simulate the game and average the utilities\")",
+     "t": 1598
+    },
+    {
+     "code": "text(\"- Recurrence to compute value exactly (but could take exponential time!)\")",
+     "t": 1607
+    },
+    {
+     "code": "text(\"- Analogous to policy evaluation in MDPs\")",
+     "t": 1612
+    },
+    {
+     "code": "def V_eval(game: Game, policies: dict[str, Policy], state: Any) -> float:",
+     "t": 1510
+    },
+    {
+     "code": "if game.is_end(state):  # @stepover",
+     "t": 1535
+    },
+    {
+     "code": "player = game.player(state)  # @stepover",
+     "t": 1545
+    },
+    {
+     "code": "policy = policies[player]",
+     "t": 1545
+    },
+    {
+     "code": "value = 0  # @inspect value",
+     "t": 1551
+    },
+    {
+     "code": "for action, prob in policy(state).items():  # @stepover",
+     "t": 1551
+    },
+    {
+     "code": "next_state = game.successors(state)[action]  # @stepover @inspect next_state",
+     "t": 1562
+    },
+    {
+     "code": "value += prob * V_eval(game, policies, next_state)  # @stepover @inspect value",
+     "t": 1562
+    },
+    {
+     "code": "return value",
+     "t": 1574,
+     "copy": 1
+    },
+    {
+     "code": "def expectimax():",
+     "t": 1651
+    },
+    {
+     "code": "text(\"Previously: we can evaluate a fixed agent policy\")",
+     "t": 1666
+    },
+    {
+     "code": "text(\"Now: find the optimal agent policy\")",
+     "t": 1670
+    },
+    {
+     "code": "graph(draw_policy_chain([\"max\", \"circle\", \"max\", \"circle\"], [\"π_agent\", \"π_opp\", \"π_agent\"]))  # @stepover",
+     "t": 1680
+    },
+    {
+     "code": "text(r\"$\\displaystyle V_\\text{exptmax}(s) = \\begin{cases} \\text{Utility}(s) & \\text{if } \\text{IsEnd}(s) \\\\ \\max_{a \\in \\text{Actions}(s)} V_\\text{exptmax}(\\text{Succ}(s, a)) & \\text{if } \\text{Player}(s) = \\text{agent} \\\\ \\sum_{a \\in \\text{Actions}(s)} \\pi_\\text{opp}(a \\mid s) V_\\text{exptmax}(\\text{Succ}(s, a)) & \\text{if } \\text{Player}(s) = \\text{opp} \\end{cases}$\")",
+     "t": 1735
+    },
+    {
+     "code": "def random_policy(state: Any) -> Any:",
+     "t": 1758
+    },
+    {
+     "code": "text(r\"Example: $\\pi_\\text{opp}(a \\mid s) = \\frac12$ for $a \\in \\text{Actions}(s)$\")",
+     "t": 1791
+    },
+    {
+     "code": "graph(draw_game_tree( # @stepover",
+     "t": 1830
+    },
+    {
+     "code": "Node(\"max\", 5, children=[ # @hide",
+     "t": 1830
+    },
+    {
+     "code": "Node(\"circle\", 0, probs=[0.5, 0.5], children=[-50, 50]), # @hide",
+     "t": 1830
+    },
+    {
+     "code": "Node(\"circle\", 2, probs=[0.5, 0.5], children=[1, 3]), # @hide",
+     "t": 1830
+    },
+    {
+     "code": "Node(\"circle\", 5, probs=[0.5, 0.5], children=[-5, 15]), # @hide",
+     "t": 1830
+    },
+    {
+     "code": "text(r\"$V_\\text{exptmax}(s_\\text{start}) = 5$\")",
+     "t": 1851
+    },
+    {
+     "code": "game = Game1()",
+     "t": 1866,
+     "copy": 2
+    },
+    {
+     "code": "state = game.start_state()  # @stepover",
+     "t": 1866,
+     "copy": 1
+    },
+    {
+     "code": "value = V_exptmax(game, random_policy, state)  # @inspect value",
+     "t": 1881
+    },
+    {
+     "code": "text(\"Now the optimal action is to choose C!\")",
+     "t": 1976
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 1982,
+     "copy": 2
+    },
+    {
+     "code": "text(\"- Expectimax: find the optimal agent policy with respect to a fixed opponent policy\")",
+     "t": 1982
+    },
+    {
+     "code": "text(\"- Analogous to value iteration in MDPs\")",
+     "t": 1989
+    },
+    {
+     "code": "def V_exptmax(game: Game, opp_policy: Policy, state: Any) -> float:",
+     "t": 1886
+    },
+    {
+     "code": "if game.is_end(state):  # @stepover",
+     "t": 1886,
+     "copy": 1
+    },
+    {
+     "code": "player = game.player(state)  # @stepover",
+     "t": 1907,
+     "copy": 1
+    },
+    {
+     "code": "if player == \"agent\":",
+     "t": 1907
+    },
+    {
+     "code": "next_states = list(game.successors(state).values())  # @stepover @inspect next_states",
+     "t": 1919
+    },
+    {
+     "code": "values = [V_exptmax(game, opp_policy, next_state) for next_state in next_states]  # @stepover @inspect values",
+     "t": 1956
+    },
+    {
+     "code": "value = np.max(values)  # @inspect value",
+     "t": 1967
+    },
+    {
+     "code": "return value",
+     "t": 1976,
+     "copy": 2
+    },
+    {
+     "code": "def minimax():",
+     "t": 2012
+    },
+    {
+     "code": "text(\"Previously: assumed the opponent policy was known (expectimax)\")",
+     "t": 2012
+    },
+    {
+     "code": "text(\"The whole point of games is that we don't know the opponent policy!\")",
+     "t": 2012
+    },
+    {
+     "code": "text(\"What should we do?\")",
+     "t": 2020
+    },
+    {
+     "code": "text(\"**Minimax** 😈: assume the opponent plays their best possible strategy\")",
+     "t": 2027
+    },
+    {
+     "code": "text(\"Here is the minimax recurrence:\")",
+     "t": 2048
+    },
+    {
+     "code": "graph(draw_policy_chain([\"max\", \"min\", \"max\", \"min\"], [\"π_agent\", \"π_opp\", \"π_agent\"]))  # @stepover",
+     "t": 2055
+    },
+    {
+     "code": "text(r\"$\\displaystyle V_\\text{minmax}(s) = \\begin{cases} \\text{Utility}(s) & \\text{if } \\text{IsEnd}(s) \\\\ \\max_{a \\in \\text{Actions}(s)} V_\\text{minmax}(\\text{Succ}(s, a)) & \\text{if } \\text{Player}(s) = \\text{agent} \\\\ \\min_{a \\in \\text{Actions}(s)} V_\\text{minmax}(\\text{Succ}(s, a)) & \\text{if } \\text{Player}(s) = \\text{opp} \\end{cases}$\")",
+     "t": 2083
+    },
+    {
+     "code": "text(\"Here's what it looks like for game 1:\")",
+     "t": 2120
+    },
+    {
+     "code": "graph(draw_game_tree(  # @stepover",
+     "t": 2134,
+     "copy": 1
+    },
+    {
+     "code": "Node(\"max\", 1, children=[  # @hide",
+     "t": 2134
+    },
+    {
+     "code": "Node(\"min\", -50, children=[-50, 50]),  # @hide",
+     "t": 2134
+    },
+    {
+     "code": "Node(\"min\", 1, children=[1, 3]),  # @hide",
+     "t": 2134
+    },
+    {
+     "code": "Node(\"min\", -5, children=[-5, 15]),  # @hide",
+     "t": 2134
+    },
+    {
+     "code": "text(r\"$V_\\text{minmax}(s_\\text{start}) = 1$\")",
+     "t": 2154
+    },
+    {
+     "code": "game = Game1()",
+     "t": 2183,
+     "copy": 3
+    },
+    {
+     "code": "state = game.start_state()  # @stepover",
+     "t": 2201,
+     "copy": 2
+    },
+    {
+     "code": "value = V_minmax(game, state)  # @inspect value",
+     "t": 2201
+    },
+    {
+     "code": "text(\"Let's look at the minimax solution for the halving game:\")",
+     "t": 2270
+    },
+    {
+     "code": "game = HalvingGame(n=11)  # @stepover",
+     "t": 2276,
+     "copy": 1
+    },
+    {
+     "code": "def minimax_policy(state: HalvingState) -> dict[Action, float]:",
+     "t": 2276
+    },
+    {
+     "code": "def random_policy(state: HalvingState) -> dict[Action, float]:",
+     "t": 2307
+    },
+    {
+     "code": "policies = {",
+     "t": 2338,
+     "copy": 1
+    },
+    {
+     "code": "\"agent\": minimax_policy,",
+     "t": 2323
+    },
+    {
+     "code": "\"opp\": random_policy,",
+     "t": 2324,
+     "copy": 1
+    },
+    {
+     "code": "set_random_seed(1)",
+     "t": 2342,
+     "copy": 1
+    },
+    {
+     "code": "rollout = simulate(game, policies)  # @inspect rollout @stepover",
+     "t": 2348
+    },
+    {
+     "code": "value = estimate_game_value(game, policies, num_rollouts=10)  # @inspect value @stepover",
+     "t": 2367
+    },
+    {
+     "code": "text(\"The minimax policy crushes the random policy!\")",
+     "t": 2377
+    },
+    {
+     "code": "text(\"We can compute the minimax value and optimal action for each state:\")",
+     "t": 2393
+    },
+    {
+     "code": "results = {n: V_minmax(game, HalvingState(n=n, player=\"agent\")) for n in range(1, 12)}  # @inspect results @stepover",
+     "t": 2426
+    },
+    {
+     "code": "text(\"If the value is 1, agent is guaranteed to win no matter what the opponent does.\")",
+     "t": 2441
+    },
+    {
+     "code": "text(\"If the value is -1, opponent is guaranteed to win **if** they play optimally.\")",
+     "t": 2452
+    },
+    {
+     "code": "text(\"When agent and opponent play optimally, this is **perfect play**.\")",
+     "t": 2464
+    },
+    {
+     "code": "text(\"A game is **solved** if the outcome under perfect play is known.\")",
+     "t": 2473
+    },
+    {
+     "code": "text(\"Strongly solved games: tic-tac-toe, Nim, Connect Four\")",
+     "t": 2486
+    },
+    {
+     "code": "text(\"Weakly solved games (from initial position): checkers, Othello\")",
+     "t": 2496
+    },
+    {
+     "code": "text(\"Unsolved games: chess, Go (even if computers are superhuman!)\")",
+     "t": 2508
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 2526,
+     "copy": 3
+    },
+    {
+     "code": "text(\"- Agent maximizes utility, opponent minimizes utility\")",
+     "t": 2526
+    },
+    {
+     "code": "text(\"- Unlike expectimax, no fixed policies given\")",
+     "t": 2540
+    },
+    {
+     "code": "text(\"- No analogy in MDPs\")",
+     "t": 2551
+    },
+    {
+     "code": "def V_minmax(game: Game, state: Any) -> tuple[float, Action]:",
+     "t": 2201
+    },
+    {
+     "code": "if game.is_end(state):  # @stepover",
+     "t": 2201,
+     "copy": 2
+    },
+    {
+     "code": "player = game.player(state)  # @stepover",
+     "t": 2201,
+     "copy": 2
+    },
+    {
+     "code": "successors = game.successors(state)  # @stepover @inspect successors",
+     "t": 2207
+    },
+    {
+     "code": "values = {action: V_minmax(game, next_state)[0] for action, next_state in successors.items()}  # @stepover @inspect values",
+     "t": 2220
+    },
+    {
+     "code": "if player == \"agent\":  # Agent maximizes utility",
+     "t": 2220
+    },
+    {
+     "code": "action, value = max(values.items(), key=lambda x: x[1])  # @inspect action value",
+     "t": 2235
+    },
+    {
+     "code": "return value, action",
+     "t": 2251
+    },
+    {
+     "code": "def face_off():",
+     "t": 2730
+    },
+    {
+     "code": "text(\"Minimax and expectimax produce optimal policies.\")",
+     "t": 2785
+    },
+    {
+     "code": "text(\"But in what sense are they optimal?\")",
+     "t": 2818
+    },
+    {
+     "code": "graph(draw_game_tree(Node(\"circle\", children=[Node(\"circle\", children=[-50, 50]), Node(\"circle\", children=[1, 3]), Node(\"circle\", children=[-5, 15])])))  # @stepover",
+     "t": 2831,
+     "copy": 3
+    },
+    {
+     "code": "text(\"Computing recurrences produces different policies:\")",
+     "t": 2836
+    },
+    {
+     "code": "text(r\"- Computing $V_\\text{minmax}$ produces $\\pi_\\text{max}$ (agent), $\\pi_\\text{min}$ (opponent)\")",
+     "t": 2846
+    },
+    {
+     "code": "graph(draw_game_tree(  # @stepover",
+     "t": 2857,
+     "copy": 2
+    },
+    {
+     "code": "Node(\"max\", 1, children=[  # @hide",
+     "t": 2857,
+     "copy": 1
+    },
+    {
+     "code": "Node(\"min\", -50, children=[-50, 50]),  # @hide",
+     "t": 2857,
+     "copy": 1
+    },
+    {
+     "code": "Node(\"min\", 1, children=[1, 3]),  # @hide",
+     "t": 2857,
+     "copy": 1
+    },
+    {
+     "code": "Node(\"min\", -5, children=[-5, 15]),  # @hide",
+     "t": 2857,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"  * $\\pi_\\text{max}(s_\\text{start}) = \\text{B}$\")",
+     "t": 2877
+    },
+    {
+     "code": "text(r\"  * $\\pi_\\text{min}(s) = 1$ for $s \\in \\{\\text{A}, \\text{B}, \\text{C}\\}$\")",
+     "t": 2886
+    },
+    {
+     "code": "text(r\"- Computing $V_\\text{exptmax}$ produces $\\pi_\\text{exptmax(uniform)}$ (agent) given $\\pi_\\text{uniform}$ (opponent)\")",
+     "t": 2886
+    },
+    {
+     "code": "graph(draw_game_tree(  # @stepover",
+     "t": 2904,
+     "copy": 3
+    },
+    {
+     "code": "Node(\"max\", 5, children=[  # @hide",
+     "t": 2904
+    },
+    {
+     "code": "Node(\"circle\", 0, probs=[0.5, 0.5], children=[-50, 50]),  # @hide",
+     "t": 2904,
+     "copy": 1
+    },
+    {
+     "code": "Node(\"circle\", 2, probs=[0.5, 0.5], children=[1, 3]),  # @hide",
+     "t": 2904,
+     "copy": 1
+    },
+    {
+     "code": "Node(\"circle\", 5, probs=[0.5, 0.5], children=[-5, 15]),  # @hide",
+     "t": 2904,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"  * $\\pi_\\text{uniform}(a \\mid s) = \\frac12$ for $a \\in \\{1, 2\\}$\")",
+     "t": 2923
+    },
+    {
+     "code": "text(r\"  * $\\pi_\\text{exptmax(uniform)}(s_\\text{start}) = \\text{C}$\")",
+     "t": 2929
+    },
+    {
+     "code": "text(\"Important: each *optimal* policy bakes in assumptions about how the other player plays.\")",
+     "t": 2942
+    },
+    {
+     "code": "text(r\"- Minimax: $\\pi_\\text{max}$ is optimal against $\\pi_\\text{min}$\")",
+     "t": 2951
+    },
+    {
+     "code": "text(r\"- Minimax: $\\pi_\\text{min}$ is optimal against $\\pi_\\text{max}$\")",
+     "t": 2963
+    },
+    {
+     "code": "text(r\"- Expectimax: $\\pi_\\text{exptmax(uniform)}$ is optimal against $\\pi_\\text{uniform}$\")",
+     "t": 2972
+    },
+    {
+     "code": "text(\"But what happens when these policies play against other policies?\")",
+     "t": 2991
+    },
+    {
+     "code": "text(r\"$V(\\pi_\\text{agent}, \\pi_\\text{opp})$: value of game when $\\pi_\\text{agent}$ plays $\\pi_\\text{opp}$\")",
+     "t": 3085
+    },
+    {
+     "code": "text(\"We can play the policies against each other:\")",
+     "t": 3099
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\begin{array}{r|cc} & \\pi_\\text{min} & \\pi_\\text{uniform} \\\\ \\hline \\pi_\\text{max} & V(\\pi_\\text{max}, \\pi_\\text{min}) & V(\\pi_\\text{max}, \\pi_\\text{uniform}) \\\\ \\pi_\\text{exptmax(uniform)} & V(\\pi_\\text{exptmax(uniform)}, \\pi_\\text{min}) & V(\\pi_\\text{exptmax(uniform)}, \\pi_\\text{uniform}) \\end{array}$\")",
+     "t": 3118
+    },
+    {
+     "code": "text(\"For the example game tree:\")",
+     "t": 3135
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\begin{array}{r|cc} & \\pi_\\text{min} & \\pi_\\text{uniform} \\\\ \\hline \\pi_\\text{max} & 1 & 2 \\\\ \\pi_\\text{exptmax(uniform)} & -5 & 5 \\end{array}$\")",
+     "t": 3141
+    },
+    {
+     "code": "text(\"Can we say something more general about how these values are related?\")",
+     "t": 3196
+    },
+    {
+     "code": "text(r\"**Property 1**: $\\pi_\\text{max}$ is the best policy against $\\pi_\\text{min}$\")",
+     "t": 3247
+    },
+    {
+     "code": "text(r\"$V(\\pi_\\text{max}, \\pi_\\text{min}) \\ge V(\\pi_\\text{agent}, \\pi_\\text{min}) \\quad \\text{for all } \\pi_\\text{agent}$\")",
+     "t": 3254
+    },
+    {
+     "code": "graph(draw_game_tree(  # @stepover",
+     "t": 3300,
+     "copy": 4
+    },
+    {
+     "code": "Node(\"max\", 1, children=[  # @hide",
+     "t": 3300,
+     "copy": 2
+    },
+    {
+     "code": "Node(\"min\", -50, children=[-50, 50]),  # @hide",
+     "t": 3300,
+     "copy": 2
+    },
+    {
+     "code": "Node(\"min\", 1, children=[1, 3]),  # @hide",
+     "t": 3300,
+     "copy": 2
+    },
+    {
+     "code": "Node(\"min\", -5, children=[-5, 15]),  # @hide",
+     "t": 3300,
+     "copy": 2
+    },
+    {
+     "code": "text(r\"In particular, $V(\\pi_\\text{exptmax(uniform)}, \\pi_\\text{min}) \\le V(\\pi_\\text{max}, \\pi_\\text{min})$\")",
+     "t": 3308
+    },
+    {
+     "code": "text(r\"**Property 2**: $\\pi_\\text{min}$ is the best policy against $\\pi_\\text{max}$ (lower bound against any opponent)\")",
+     "t": 3330
+    },
+    {
+     "code": "text(r\"$V(\\pi_\\text{max}, \\pi_\\text{min}) \\le V(\\pi_\\text{max}, \\pi_\\text{opp}) \\quad \\text{for all } \\pi_\\text{opp}$\")",
+     "t": 3344
+    },
+    {
+     "code": "graph(draw_game_tree(  # @stepover",
+     "t": 3371,
+     "copy": 5
+    },
+    {
+     "code": "Node(\"max\", 1, children=[  # @hide",
+     "t": 3371,
+     "copy": 3
+    },
+    {
+     "code": "Node(\"min\", -50, children=[-50, 50]),  # @hide",
+     "t": 3371,
+     "copy": 3
+    },
+    {
+     "code": "Node(\"min\", 1, children=[1, 3]),  # @hide",
+     "t": 3371,
+     "copy": 3
+    },
+    {
+     "code": "Node(\"min\", -5, children=[-5, 15]),  # @hide",
+     "t": 3371,
+     "copy": 3
+    },
+    {
+     "code": "text(r\"In particular, $V(\\pi_\\text{max}, \\pi_\\text{min}) \\le V(\\pi_\\text{max}, \\pi_\\text{uniform})$\")",
+     "t": 3371
+    },
+    {
+     "code": "text(r\"The minimax value is a guaranteed lower bound on the value of $\\pi_\\text{max}$ (against any opponent).\")",
+     "t": 3388
+    },
+    {
+     "code": "text(r\"**Property 3**: $\\pi_\\text{exptmax(uniform)}$ is optimal against $\\pi_\\text{uniform}$\")",
+     "t": 3415
+    },
+    {
+     "code": "text(r\"$V(\\pi_\\text{max}, \\pi_\\text{uniform}) \\le V(\\pi_\\text{exptmax(uniform)}, \\pi_\\text{uniform})$\")",
+     "t": 3434
+    },
+    {
+     "code": "graph(draw_game_tree(  # @stepover",
+     "t": 3440,
+     "copy": 6
+    },
+    {
+     "code": "Node(\"max\", 5, children=[  # @hide",
+     "t": 3440,
+     "copy": 1
+    },
+    {
+     "code": "Node(\"circle\", 0, probs=[0.5, 0.5], children=[-50, 50]),  # @hide",
+     "t": 3440,
+     "copy": 2
+    },
+    {
+     "code": "Node(\"circle\", 2, probs=[0.5, 0.5], children=[1, 3]),  # @hide",
+     "t": 3440,
+     "copy": 2
+    },
+    {
+     "code": "Node(\"circle\", 5, probs=[0.5, 0.5], children=[-5, 15]),  # @hide",
+     "t": 3440,
+     "copy": 2
+    },
+    {
+     "code": "text(\"Note: minimax is **not** optimal if the opponent is known; you can do better if you know your opponent!\")",
+     "t": 3477
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\underbrace{V(\\pi_\\text{exptmax(uniform)}, \\pi_\\text{min})}_{-5} \\overset{(1)}{\\le} \\underbrace{V(\\pi_\\text{max}, \\pi_\\text{min})}_{1} \\overset{(2)}{\\le} \\underbrace{V(\\pi_\\text{max}, \\pi_\\text{uniform})}_{2} \\overset{(3)}{\\le} \\underbrace{V(\\pi_\\text{exptmax(uniform)}, \\pi_\\text{uniform})}_{5}$\")",
+     "t": 3508
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 3540,
+     "copy": 4
+    },
+    {
+     "code": "text(\"- Always ask: optimal with respect to what?\")",
+     "t": 3564
+    },
+    {
+     "code": "text(\"- Minimax provides both optimality and a lower bound against any (unknown) opponent\")",
+     "t": 3580
+    },
+    {
+     "code": "def expectiminimax():",
+     "t": 3705
+    },
+    {
+     "code": "text(\"**Game 2**:\")",
+     "t": 3715
+    },
+    {
+     "code": "text(\"- You choose one of the three bins.\")",
+     "t": 3715,
+     "copy": 1
+    },
+    {
+     "code": "text(\"- **Flip a coin; if heads, then move one bin to the left (with wrap around).**\")",
+     "t": 3725
+    },
+    {
+     "code": "text(\"- I choose a number from that bin.\")",
+     "t": 3733,
+     "copy": 1
+    },
+    {
+     "code": "text(\"- Your goal is to maximize the chosen number.\")",
+     "t": 3738,
+     "copy": 1
+    },
+    {
+     "code": "image(\"images/game-bins.svg\", width=450)",
+     "t": 3743,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Let's draw the game tree for this game:\")",
+     "t": 3757
+    },
+    {
+     "code": "text(r\"$\\pi_\\text{coin}(a \\mid s) = \\frac12$ for $a \\in \\{0, 1\\}$ (0 = tails, 1 = heads)\")",
+     "t": 3765
+    },
+    {
+     "code": "graph(draw_game_tree(  # @stepover",
+     "t": 3819,
+     "copy": 7
+    },
+    {
+     "code": "Node(\"max\", -2, children=[  # @hide",
+     "t": 3819
+    },
+    {
+     "code": "Node(\"circle\", -27.5, probs=[0.5, 0.5], children={\"0\": Node(\"min\", -50, children=[-50, 50]), \"1\": Node(\"min\", -5, children=[-5, 15])}),  # @hide",
+     "t": 3819
+    },
+    {
+     "code": "Node(\"circle\", -24.5, probs=[0.5, 0.5], children={\"0\": Node(\"min\", 1, children=[1, 3]), \"1\": Node(\"min\", -50, children=[-50, 50])}),  # @hide",
+     "t": 3819
+    },
+    {
+     "code": "Node(\"circle\", -2, probs=[0.5, 0.5], children={\"0\": Node(\"min\", -5, children=[-5, 15]), \"1\": Node(\"min\", 1, children=[1, 3])}),  # @hide",
+     "t": 3819
+    },
+    {
+     "code": "leaf_spacing=58,  # @hide",
+     "t": 3819
+    },
+    {
+     "code": "text(r\"$V_\\text{exptminmax}(s_\\text{start}) = -2$\")",
+     "t": 3833
+    },
+    {
+     "code": "text(\"Here's the recurrence:\")",
+     "t": 3843
+    },
+    {
+     "code": "graph(draw_policy_chain([\"max\", \"circle\", \"min\", \"max\"], [\"π_agent\", \"π_coin\", \"π_opp\"]))  # @stepover",
+     "t": 3858
+    },
+    {
+     "code": "text(r\"$\\displaystyle V_\\text{exptminmax}(s) = \\begin{cases} \\text{Utility}(s) & \\text{if } \\text{IsEnd}(s) \\\\ \\max_{a \\in \\text{Actions}(s)} V_\\text{exptminmax}(\\text{Succ}(s, a)) & \\text{if } \\text{Player}(s) = \\text{agent} \\\\ \\min_{a \\in \\text{Actions}(s)} V_\\text{exptminmax}(\\text{Succ}(s, a)) & \\text{if } \\text{Player}(s) = \\text{opp} \\\\ \\sum_{a \\in \\text{Actions}(s)} \\pi_\\text{coin}(a \\mid s) V_\\text{exptminmax}(\\text{Succ}(s, a)) & \\text{if } \\text{Player}(s) = \\text{coin} \\end{cases}$\")",
+     "t": 3890
+    },
+    {
+     "code": "text(\"In general, one could imagine many possible extensions:\")",
+     "t": 3918
+    },
+    {
+     "code": "text(\"- More than two players (either agents or opponents)\")",
+     "t": 3932
+    },
+    {
+     "code": "text(\"- Players taking extra turns or choosing who goes next\")",
+     "t": 3961
+    },
+    {
+     "code": "text(r\"Just define a recurrence $V_\\text{...}(s)$ generally!\")",
+     "t": 3997
+    },
+    {
+     "code": "text(\"Things that aren't covered by game trees:\")",
+     "t": 4006
+    },
+    {
+     "code": "text(\"- Games with imperfect information (e.g., poker)\")",
+     "t": 4021
+    },
+    {
+     "code": "text(\"- Non-zero-sum games (e.g., prisoner's dilemma)\")",
+     "t": 4039
+    },
+    {
+     "code": "text(\"- Non-turn-based games (e.g., rock-paper-scissors)\")",
+     "t": 4050
+    },
+    {
+     "code": "def alpha_beta_pruning():",
+     "t": 4081
+    },
+    {
+     "code": "text(\"Now let's go back to the basic minimax formulation.\")",
+     "t": 4095
+    },
+    {
+     "code": "text(r\"$\\displaystyle V_\\text{minmax}(s) = \\begin{cases} \\text{Utility}(s) & \\text{if } \\text{IsEnd}(s) \\\\ \\max_{a \\in \\text{Actions}(s)} V_\\text{minmax}(\\text{Succ}(s, a)) & \\text{if } \\text{Player}(s) = \\text{agent} \\\\ \\min_{a \\in \\text{Actions}(s)} V_\\text{minmax}(\\text{Succ}(s, a)) & \\text{if } \\text{Player}(s) = \\text{opp} \\end{cases}$\")",
+     "t": 4099,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Recall that it takes exponential time in general!\")",
+     "t": 4109
+    },
+    {
+     "code": "text(\"How can we speed it up?\")",
+     "t": 4109
+    },
+    {
+     "code": "text(\"**Alpha-beta pruning**: don't visit states that we know aren't going to be optimal.\")",
+     "t": 4131
+    },
+    {
+     "code": "text(\"But how do we know if we don't look?\")",
+     "t": 4141
+    },
+    {
+     "code": "text(\"Simple example:\")",
+     "t": 4147
+    },
+    {
+     "code": "text(r\"- A has value in $[3, 5]$\")",
+     "t": 4155
+    },
+    {
+     "code": "text(r\"- B has value in $[5, 100]$\")",
+     "t": 4155
+    },
+    {
+     "code": "text(\"Which one would you choose?\")",
+     "t": 4163
+    },
+    {
+     "code": "text(\"No matter what A and B turn out to be, B will always be better.\")",
+     "t": 4169
+    },
+    {
+     "code": "text(\"And we don't need to compute A and B exactly!\")",
+     "t": 4169
+    },
+    {
+     "code": "text(\"This idea is called **branch and bound**, used heavily in combinatorial optimization.\")",
+     "t": 4178
+    },
+    {
+     "code": "text(\"Let's consider the following game tree:\")",
+     "t": 4188
+    },
+    {
+     "code": "graph(draw_game_tree(  # @stepover",
+     "t": 4188,
+     "copy": 8
+    },
+    {
+     "code": "Node(\"max\", 3, children=[  # @hide",
+     "t": 4188
+    },
+    {
+     "code": "Node(\"min\", 3, children=[3, 5]),  # @hide",
+     "t": 4188
+    },
+    {
+     "code": "Node(\"min\", \"≤ 2\", best=0, children=[2, Node(\"leaf\", \"X\", pruned=True)]),  # @hide",
+     "t": 4188
+    },
+    {
+     "code": "text(r\"Root computes $\\max(3, \\min(2, X)) = 3$ no matter what $X$ is...so we don't need to explore $X$!\")",
+     "t": 4203
+    },
+    {
+     "code": "text(\"In general:\")",
+     "t": 4351
+    },
+    {
+     "code": "graph(draw_game_tree(  # @stepover",
+     "t": 4363,
+     "copy": 9
+    },
+    {
+     "code": "Node(\"max\", \"≥ 6\", children=[\"…\", Node(\"min\", \"≤ 8\", children=[\"…\", Node(\"max\", \"≥ 3\", children=[\"…\", Node(\"min\", \"≤ 5\")])])])  # @hide",
+     "t": 4363
+    },
+    {
+     "code": "text(\"- While we're exploring, each max (min) node has a lower (upper) bound on its value\")",
+     "t": 4363
+    },
+    {
+     "code": "text(\"- The minimax value came from some leaf\")",
+     "t": 4436
+    },
+    {
+     "code": "text(\"- **Optimal path** is the path taken by the minimax policies to that leaf\")",
+     "t": 4454
+    },
+    {
+     "code": "text(\"- This optimal path should be within the lower/upper bounds\")",
+     "t": 4471
+    },
+    {
+     "code": "text(\"- Prune a node if its bounds don't overlap every ancestor's bounds\")",
+     "t": 4478
+    },
+    {
+     "code": "text(\"Let's work this out on the board:\")",
+     "t": 4512
+    },
+    {
+     "code": "graph(draw_game_tree(  # @stepover",
+     "t": 4618,
+     "copy": 10
+    },
+    {
+     "code": "Node(\"max\", children=[  # @hide",
+     "t": 4618
+    },
+    {
+     "code": "Node(\"min\", children=[9, 7]),  # @hide",
+     "t": 4618
+    },
+    {
+     "code": "Node(\"min\", children=[6, Node(\"max\", children=[3, 4]), Node(\"max\", children=[7, 9])]),  # @hide",
+     "t": 4618
+    },
+    {
+     "code": "Node(\"min\", children=[8, 3]),  # @hide",
+     "t": 4618
+    },
+    {
+     "code": "text(\"Alpha-beta pruning (exploring children from left to right):\")",
+     "t": 4643
+    },
+    {
+     "code": "text(r\"- First min node: value $\\min(9, 7) = 7$, so the root is $\\ge 7$\")",
+     "t": 4643
+    },
+    {
+     "code": "text(r\"- Second min node: first child is 6, so its value is $\\le 6 < 7$; prune the remaining children!\")",
+     "t": 4687
+    },
+    {
+     "code": "text(r\"- Third min node: value $\\min(8, 3) = 3$\")",
+     "t": 4759
+    },
+    {
+     "code": "graph(draw_game_tree(  # @stepover",
+     "t": 4770,
+     "copy": 11
+    },
+    {
+     "code": "Node(\"max\", 7, children=[  # @hide",
+     "t": 4770
+    },
+    {
+     "code": "Node(\"min\", 7, children=[9, 7]),  # @hide",
+     "t": 4770
+    },
+    {
+     "code": "Node(\"min\", \"≤ 6\", best=0, children=[6, Node(\"max\", children=[3, 4], pruned=True), Node(\"max\", children=[7, 9], pruned=True)]),  # @hide",
+     "t": 4770
+    },
+    {
+     "code": "Node(\"min\", 3, children=[8, 3]),  # @hide",
+     "t": 4770
+    },
+    {
+     "code": "text(\"Ordering:\")",
+     "t": 4786
+    },
+    {
+     "code": "text(\"- The order in which the children are visited impacts what you can prune\")",
+     "t": 4809
+    },
+    {
+     "code": "graph(draw_game_tree(  # @stepover",
+     "t": 4907,
+     "copy": 12
+    },
+    {
+     "code": "Node(\"max\", 3, children=[  # @hide",
+     "t": 4907,
+     "copy": 1
+    },
+    {
+     "code": "Node(\"min\", 2, children=[2, 10]),  # @hide",
+     "t": 4907
+    },
+    {
+     "code": "Node(\"min\", 3, children=[3, 5]),  # @hide",
+     "t": 4907,
+     "copy": 1
+    },
+    {
+     "code": "text(\"In practice, use a heuristic (e.g., an evaluation function, coming up next) to order the children:\")",
+     "t": 4910
+    },
+    {
+     "code": "text(\"- Decreasing for max nodes\")",
+     "t": 4921
+    },
+    {
+     "code": "text(\"- Increasing for min nodes\")",
+     "t": 4930
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 4943,
+     "copy": 5
+    },
+    {
+     "code": "text(\"- Alpha-beta pruning: speed up minimax search, exact computation\")",
+     "t": 4943
+    },
+    {
+     "code": "text(\"- Want to order actions to shrink the bounds as fast as possible\")",
+     "t": 4949
+    },
+    {
+     "code": "def evaluation_functions():",
+     "t": 4954
+    },
+    {
+     "code": "text(\"Now let's go back to the basic minimax formulation.\")",
+     "t": 4960,
+     "copy": 1
+    },
+    {
+     "code": "text(r\"$\\displaystyle V_\\text{minmax}(s) = \\begin{cases} \\text{Utility}(s) & \\text{if } \\text{IsEnd}(s) \\\\ \\max_{a \\in \\text{Actions}(s)} V_\\text{minmax}(\\text{Succ}(s, a)) & \\text{if } \\text{Player}(s) = \\text{agent} \\\\ \\min_{a \\in \\text{Actions}(s)} V_\\text{minmax}(\\text{Succ}(s, a)) & \\text{if } \\text{Player}(s) = \\text{opp} \\end{cases}$\")",
+     "t": 4967,
+     "copy": 2
+    },
+    {
+     "code": "text(\"Recall that it takes exponential time in general!\")",
+     "t": 4967,
+     "copy": 1
+    },
+    {
+     "code": "text(\"How can we compute things approximately?\")",
+     "t": 4976
+    },
+    {
+     "code": "text(\"Key idea: define **evaluation function**\")",
+     "t": 4976
+    },
+    {
+     "code": "text(\"- In a game, the only thing that matters is who wins at the end\")",
+     "t": 4976
+    },
+    {
+     "code": "text(\"- Evaluation function captures prior knowledge about what might be good\")",
+     "t": 4985
+    },
+    {
+     "code": "text(\"Example: chess\")",
+     "t": 4989
+    },
+    {
+     "code": "image(\"images/chess-board.svg\", width=300)",
+     "t": 4995
+    },
+    {
+     "code": "text(r\"$\\text{Eval}(s) = \\text{material} + \\text{mobility} + \\text{king-safety} + \\text{center-control}$\")",
+     "t": 5003
+    },
+    {
+     "code": "text(r\"$\\text{material} = 10^{100}(K - K') + 9(Q - Q') + 5(R - R') + 3(B - B' + N - N') + 1(P - P')$\")",
+     "t": 5008
+    },
+    {
+     "code": "text(r\"$\\text{mobility} = 0.1(\\text{num-legal-moves} - \\text{num-legal-moves}')$\")",
+     "t": 5017
+    },
+    {
+     "code": "text(\"(Primed quantities are for the opponent.)\")",
+     "t": 5017
+    },
+    {
+     "code": "text(r\"Limited depth tree search: stop at maximum depth $d_\\text{max}$ and use the evaluation function\")",
+     "t": 5023
+    },
+    {
+     "code": "image(\"images/limited-depth.svg\", width=500)",
+     "t": 5036
+    },
+    {
+     "code": "text(r\"Define a recurrence that keeps track of the remaining depth $d$ (start with $d = d_\\text{max}$):\")",
+     "t": 5068
+    },
+    {
+     "code": "text(r\"$\\displaystyle V_\\text{minmax}(s, d) = \\begin{cases} \\text{Utility}(s) & \\text{if } \\text{IsEnd}(s) \\\\ \\text{Eval}(s) & \\text{if } d = 0 \\\\ \\max_{a \\in \\text{Actions}(s)} V_\\text{minmax}(\\text{Succ}(s, a), d) & \\text{if } \\text{Player}(s) = \\text{agent} \\\\ \\min_{a \\in \\text{Actions}(s)} V_\\text{minmax}(\\text{Succ}(s, a), d - 1) & \\text{if } \\text{Player}(s) = \\text{opp} \\end{cases}$\")",
+     "t": 5087
+    },
+    {
+     "code": "text(\"- No guarantees that we will find the optimal policy!\")",
+     "t": 5087
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 5090,
+     "copy": 6
+    },
+    {
+     "code": "text(\"- Evaluation function: prior knowledge that evaluates a state\")",
+     "t": 5100
+    },
+    {
+     "code": "text(\"- Do search to a certain depth, and then use the evaluation function\")",
+     "t": 5112
+    },
+    {
+     "code": "text(\"- Analogy: FutureCost in search problems\")",
+     "t": 5125
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,611 @@
+{
+ "format": 1,
+ "lecture": "history",
+ "file": "history.py",
+ "recordings": [
+  {
+   "term": "Autumn 2026",
+   "date": "2026-09-22",
+   "panopto": {
+    "host": "https://stanford-pilot.hosted.panopto.com",
+    "session": "c8409e3c-c3ad-4d72-97cb-b4c20169e7f5"
+   },
+   "notes_commit": "a270be95a8a4f4245355c6039b68301fb721796f",
+   "aligner": "hmm (no descriptions)",
+   "lines": [
+    {
+     "code": "def main():",
+     "t": 1972
+    },
+    {
+     "code": "text(\"# A Brief History of AI\")",
+     "t": 1981
+    },
+    {
+     "code": "turing_test()",
+     "t": 2006
+    },
+    {
+     "code": "text(\"The history of AI is the story of three intellectual traditions:\")",
+     "t": 2103
+    },
+    {
+     "code": "image(\"images/symbolic-neural-statistical.png\", width=500)",
+     "t": 2118
+    },
+    {
+     "code": "symbolic_ai()",
+     "t": 2118
+    },
+    {
+     "code": "neural_ai()",
+     "t": 2418
+    },
+    {
+     "code": "statistical_ai()",
+     "t": 2622
+    },
+    {
+     "code": "foundation_models()",
+     "t": 2710
+    },
+    {
+     "code": "parting_thoughts()",
+     "t": 3059
+    },
+    {
+     "code": "def turing_test():",
+     "t": 2006
+    },
+    {
+     "code": "text(\"In 1950, this man:\")",
+     "t": 2006
+    },
+    {
+     "code": "image(\"images/alan-turing.jpg\", width=150)",
+     "t": 2017
+    },
+    {
+     "code": "text(\"published this paper:\")",
+     "t": 2017
+    },
+    {
+     "code": "image(\"images/turing-1950-paper.jpg\", width=300)",
+     "t": 2017
+    },
+    {
+     "code": "text(\"Alan Turing asked: \\\"Can machines think?\\\"\")",
+     "t": 2017
+    },
+    {
+     "code": "text(\"More basically: How could you tell?\")",
+     "t": 2017
+    },
+    {
+     "code": "text(\"His answer: Imitation Game (the Turing Test)\")",
+     "t": 2029
+    },
+    {
+     "code": "image(\"images/turing-test.jpg\", width=200)",
+     "t": 2052
+    },
+    {
+     "code": "text(\"Significance: ground philosophical question in objective measurement\")",
+     "t": 2065
+    },
+    {
+     "code": "text(\"Left open the solution: machine learning? logic?\")",
+     "t": 2084
+    },
+    {
+     "code": "def symbolic_ai():",
+     "t": 2118
+    },
+    {
+     "code": "text(\"1956: John McCarthy organized workshop at Dartmouth College\")",
+     "t": 2126
+    },
+    {
+     "code": "image(\"images/dartmouth.jpg\", width=100)",
+     "t": 2132
+    },
+    {
+     "code": "text(\"- Convened the leading thinkers of the day (Shannon, Minsky, etc.)\")",
+     "t": 2132
+    },
+    {
+     "code": "text(\"- Goal was to make a \\\"significant advance\\\" in 2 months\")",
+     "t": 2137
+    },
+    {
+     "code": "text(\"- Coined the term \\\"artificial intelligence\\\"\")",
+     "t": 2145
+    },
+    {
+     "code": "text(\"1952: Arthur Samuel\\'s checkers playing program\")",
+     "t": 2156
+    },
+    {
+     "code": "text(\"- Weights were learned\")",
+     "t": 2168
+    },
+    {
+     "code": "text(\"- Played at strong amateur level\")",
+     "t": 2168
+    },
+    {
+     "code": "text(\"1955: Newell &amp; Simon\\'s Logic Theorist\")",
+     "t": 2174
+    },
+    {
+     "code": "text(\"- Used search + heuristics\")",
+     "t": 2174
+    },
+    {
+     "code": "text(\"- Came up with new proof for theorems in Principia Mathematica\")",
+     "t": 2178
+    },
+    {
+     "code": "text(\"Overwhelming optimism...\")",
+     "t": 2178
+    },
+    {
+     "code": "text(\"- Herbert Simon: *Machines will be capable, within twenty years, of doing any work a man can do.*\")",
+     "t": 2185
+    },
+    {
+     "code": "text(\"- Marvin Minsky: *Within 10 years the problems of artificial intelligence will be substantially solved.*\")",
+     "t": 2185
+    },
+    {
+     "code": "text(\"- Claude Shannon: *I visualize a time when we will be to robots what dogs are to humans, and I\\'m rooting for the machines.*\")",
+     "t": 2193
+    },
+    {
+     "code": "text(\"Underwhelming results...\")",
+     "t": 2193
+    },
+    {
+     "code": "text(\"Folklore example from machine translation:\")",
+     "t": 2198
+    },
+    {
+     "code": "text(\"- English: *The spirit is willing but the flesh is weak.*\")",
+     "t": 2209
+    },
+    {
+     "code": "text(\"- Russian: ...\")",
+     "t": 2214
+    },
+    {
+     "code": "text(\"- English: *The vodka is good but the meat is rotten.*\")",
+     "t": 2214
+    },
+    {
+     "code": "text(\"1966: ALPAC report cut off government funding for machine translation, first AI winter ❄️\")",
+     "t": 2220
+    },
+    {
+     "code": "text(\"What went wrong?\")",
+     "t": 2241
+    },
+    {
+     "code": "text(\"Problems:\")",
+     "t": 2244
+    },
+    {
+     "code": "text(\"- Limited computation: search space grew exponentially, outpacing hardware\")",
+     "t": 2253
+    },
+    {
+     "code": "text(\"- Limited information: complexity of AI problems (number of words, objects, concepts in the world)\")",
+     "t": 2265
+    },
+    {
+     "code": "text(\"Silver lining: useful contributions (John McCarthy)\")",
+     "t": 2286
+    },
+    {
+     "code": "text(\"- Lisp: advanced programming language\")",
+     "t": 2291
+    },
+    {
+     "code": "text(\"- Garbage collection: don't have to (de)allocate memory\")",
+     "t": 2300
+    },
+    {
+     "code": "text(\"- Time-sharing: allow multiple people to use the same computer at once\")",
+     "t": 2308
+    },
+    {
+     "code": "text(\"Knowledge-based systems (70-80s)\")",
+     "t": 2314
+    },
+    {
+     "code": "image(\"images/knowledge-key.jpg\")",
+     "t": 2314
+    },
+    {
+     "code": "text(\"Expert systems: elicit specific domain knowledge from experts in the form of rules\")",
+     "t": 2325
+    },
+    {
+     "code": "image(\"images/mycin-rule.png\")",
+     "t": 2343
+    },
+    {
+     "code": "text(\"Systems:\")",
+     "t": 2348
+    },
+    {
+     "code": "text(\"- DENDRAL: infer molecular structure from mass spectrometry\")",
+     "t": 2354
+    },
+    {
+     "code": "text(\"- MYCIN: diagnose blood infections, recommend antibiotics\")",
+     "t": 2354
+    },
+    {
+     "code": "text(\"- XCON: convert customer orders into parts specification\")",
+     "t": 2354
+    },
+    {
+     "code": "text(\"Wins:\")",
+     "t": 2354
+    },
+    {
+     "code": "text(\"- Knowledge helped both the information and computation gap\")",
+     "t": 2354
+    },
+    {
+     "code": "text(\"- First real application that impacted industry\")",
+     "t": 2362
+    },
+    {
+     "code": "text(\"Shortcomings:\")",
+     "t": 2377
+    },
+    {
+     "code": "text(\"- Deterministic rules couldn't handle the uncertainty of the real world\")",
+     "t": 2388
+    },
+    {
+     "code": "text(\"- Rules quickly became too complex to create and maintain\")",
+     "t": 2397
+    },
+    {
+     "code": "text(\"1987: Collapse of Lisp machines and second AI winter ❄️\")",
+     "t": 2410
+    },
+    {
+     "code": "def neural_ai():",
+     "t": 2427
+    },
+    {
+     "code": "text(\"Artificial neural networks\")",
+     "t": 2427
+    },
+    {
+     "code": "text(\"- 1943: artificial neural networks, relate neural circuitry and mathematical logic (McCulloch/Pitts)\")",
+     "t": 2427
+    },
+    {
+     "code": "text(\"- 1949: \\\"cells that fire together wire together\\\" learning rule (Hebb)\")",
+     "t": 2441
+    },
+    {
+     "code": "text(\"- 1958: Perceptron algorithm for linear classifiers (Rosenblatt)\")",
+     "t": 2453
+    },
+    {
+     "code": "text(\"- 1959: ADALINE device for linear regression (Widrow/Hoff)\")",
+     "t": 2464
+    },
+    {
+     "code": "text(\"- 1969: Perceptrons book showed that linear models could not solve XOR, killed neural nets research (Minsky/Papert)\")",
+     "t": 2467
+    },
+    {
+     "code": "text(\"Revival of connectionism\")",
+     "t": 2481
+    },
+    {
+     "code": "text(\"- 1980: Neocognitron, a.k.a. convolutional neural networks for images (Fukushima)\")",
+     "t": 2497
+    },
+    {
+     "code": "text(\"- 1986: popularization of backpropagation for training multi-layer networks (Rumelhart, Hinton, Williams)\")",
+     "t": 2502
+    },
+    {
+     "code": "text(\"- 1989: applied convolutional neural networks to recognizing handwritten digits for USPS (LeCun)\")",
+     "t": 2517
+    },
+    {
+     "code": "text(\"Neural networks were hard to train and were unpopular in the 2000s\")",
+     "t": 2517
+    },
+    {
+     "code": "text(\"Deep learning\")",
+     "t": 2540
+    },
+    {
+     "code": "text(\"- 2006: unsupervised layerwise pre-training of deep networks (Hinton et al.)\")",
+     "t": 2540
+    },
+    {
+     "code": "text(\"- 2009: neural networks outperform Hidden Markov Models in speech recognition, transformed speech community\")",
+     "t": 2552
+    },
+    {
+     "code": "text(\"- 2012: AlexNet obtains huge gains in object recognition; transformed computer vision community\")",
+     "t": 2570
+    },
+    {
+     "code": "text(\"- 2014: sequence-to-sequence modeling (for machine translation) \"), link(\"https://arxiv.org/abs/1409.3215\")",
+     "t": 2582
+    },
+    {
+     "code": "text(\"- 2014: Adam optimizer \"), link(\"https://arxiv.org/abs/1412.6980\")",
+     "t": 2587
+    },
+    {
+     "code": "text(\"- 2015: Attention mechanism (for machine translation) \"), link(\"https://arxiv.org/abs/1409.0473\")",
+     "t": 2594
+    },
+    {
+     "code": "text(\"- 2016: AlphaGo uses deep reinforcement learning, defeat world champion Lee Sedol in Go\")",
+     "t": 2603
+    },
+    {
+     "code": "text(\"- 2017: Transformer architecture (for machine translation) \"), link(\"https://arxiv.org/abs/1706.03762\")",
+     "t": 2610
+    },
+    {
+     "code": "def statistical_ai():",
+     "t": 2622
+    },
+    {
+     "code": "text(\"Early ideas outside AI\")",
+     "t": 2626
+    },
+    {
+     "code": "text(\"- 1801: linear regression (Gauss, Legendre)\")",
+     "t": 2637
+    },
+    {
+     "code": "text(\"- 1936: linear classification (Fisher)\")",
+     "t": 2647
+    },
+    {
+     "code": "text(\"- 1951: stochastic gradient descent (Robbins/Monro)\")",
+     "t": 2647
+    },
+    {
+     "code": "text(\"- 1956: Uniform cost search for shortest paths (Dijkstra)\")",
+     "t": 2656
+    },
+    {
+     "code": "text(\"- 1957: Markov decision processes (Bellman)\")",
+     "t": 2661
+    },
+    {
+     "code": "text(\"Statistical machine learning\")",
+     "t": 2669
+    },
+    {
+     "code": "text(\"- 1985: Bayesian networks enabled reasoning under uncertainty (Pearl)\")",
+     "t": 2685
+    },
+    {
+     "code": "text(\"- 1995: support vector machines (Cortes/Vapnik) became popular in ML: easier to train, rooted in statistical learning theory\")",
+     "t": 2695
+    },
+    {
+     "code": "text(\"- 1999: variational inference was popularized by Jordan/Jaakkola\")",
+     "t": 2695
+    },
+    {
+     "code": "text(\"- 2001: conditional random fields allowed for predicting structures (Lafferty/McCallum/Pereira)\")",
+     "t": 2695
+    },
+    {
+     "code": "text(\"- 2003: topic modeling allowed for hierarchies and uncertainty over parameters (Blei/Ng/Jordan)\")",
+     "t": 2701
+    },
+    {
+     "code": "def foundation_models():",
+     "t": 2722
+    },
+    {
+     "code": "text(\"Pretrained language models (~2018):\")",
+     "t": 2739
+    },
+    {
+     "code": "text(\"- Key idea: train models on tons of raw data to build good **representations**\")",
+     "t": 2747
+    },
+    {
+     "code": "text(\"- Example model: BERT \"), link(\"https://arxiv.org/abs/1810.04805\")",
+     "t": 2764
+    },
+    {
+     "code": "image(\"images/bert-pretrain-finetune.png\", width=800)",
+     "t": 2764
+    },
+    {
+     "code": "text(\"- Masked LM pretrained to fill in the blanks on documents\")",
+     "t": 2764
+    },
+    {
+     "code": "text(\"- **Fine-tune** for downstream tasks (e.g., question answering)\")",
+     "t": 2774
+    },
+    {
+     "code": "text(\"Scaling up text **generation** (~2020):\")",
+     "t": 2796
+    },
+    {
+     "code": "text(\"- GPT-2: 1.5B parameters, fluent text, first signs of zero-shot capabilities \"), link(\"https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf\", title=\"[Radford+ 2019]\")",
+     "t": 2804
+    },
+    {
+     "code": "text(\"- Scaling laws: provide predictability for scaling \"), link(\"https://arxiv.org/abs/2001.08361\")",
+     "t": 2820
+    },
+    {
+     "code": "text(\"- GPT-3: 175B parameters, in-context learning \"), link(\"https://arxiv.org/abs/2005.14165\")",
+     "t": 2845
+    },
+    {
+     "code": "text(\"- Chinchilla: compute-optimal scaling laws \"), link(\"https://arxiv.org/abs/2005.14165\")",
+     "t": 2849
+    },
+    {
+     "code": "text(\"Aligning **chat** language models (~2022):\")",
+     "t": 2849
+    },
+    {
+     "code": "text(\"- Make language models follow instructions, can chat with\")",
+     "t": 2876
+    },
+    {
+     "code": "text(\"- Reinforcement learning from human feedback (RLHF) \"), link(\"https://arxiv.org/abs/2203.02155\")",
+     "t": 2876
+    },
+    {
+     "code": "text(\"- Led to ChatGPT (2022)\")",
+     "t": 2880
+    },
+    {
+     "code": "text(\"Reasoning models (~2023):\")",
+     "t": 2894
+    },
+    {
+     "code": "text(\"- Answering hard questions requires **thinking**\")",
+     "t": 2909
+    },
+    {
+     "code": "text(\"- Language models produce a sequence of chain-of-thought tokens before producing a response\")",
+     "t": 2916
+    },
+    {
+     "code": "text(\"- OpenAI's o1 and later DeepSeek's r1 paved the way\")",
+     "t": 2931
+    },
+    {
+     "code": "text(\"Agents (~2025):\")",
+     "t": 2942
+    },
+    {
+     "code": "text(\"- Solving tasks requires taking **actions** in the world\")",
+     "t": 2951
+    },
+    {
+     "code": "text(\"- Examples: web search, calculator, writing code, various APIs\")",
+     "t": 2962
+    },
+    {
+     "code": "text(\"- Led to coding agents, computer use agents, cybersecurity agents, etc.\")",
+     "t": 2973
+    },
+    {
+     "code": "text(\"- Frontier: multi-agent collaboration\")",
+     "t": 2985
+    },
+    {
+     "code": "text(\"### Industrialization of AI\")",
+     "t": 2990
+    },
+    {
+     "code": "image(\"images/industrialization.jpg\", width=400)",
+     "t": 2996
+    },
+    {
+     "code": "text(\"- xAI builds cluster with 200,000 H100s to train Grok. \"), article_link(\"https://www.tomshardware.com/pc-components/gpus/elon-musk-is-doubling-the-worlds-largest-ai-gpu-cluster-expanding-colossus-gpu-cluster-to-200-000-soon-has-floated-300-000-in-the-past\")",
+     "t": 3003
+    },
+    {
+     "code": "text(\"- Stargate (OpenAI, NVIDIA, Oracle) invests $500B over 4 years. \"), article_link(\"https://openai.com/index/announcing-the-stargate-project/\")",
+     "t": 3008
+    },
+    {
+     "code": "text(\"AI becomes mainstream:\")",
+     "t": 3008
+    },
+    {
+     "code": "text(\"- Widespread adoption: ChatGPT (2022) acquired 100M users after 2 months\")",
+     "t": 3026
+    },
+    {
+     "code": "text(\"- Policymaking: governments trying to figure out how to regulate AI (safety, national security, competition)\")",
+     "t": 3026
+    },
+    {
+     "code": "text(\"There are no public details on how frontier models are built.\")",
+     "t": 3035
+    },
+    {
+     "code": "text(\"From the GPT-4 technical report \"), link(\"https://arxiv.org/abs/2303.08774\"), text(\":\")",
+     "t": 3048
+    },
+    {
+     "code": "image(\"images/gpt4-no-details.png\", width=600)",
+     "t": 3048
+    },
+    {
+     "code": "def parting_thoughts():",
+     "t": 3059
+    },
+    {
+     "code": "text(\"Fierce battles between the traditions:\")",
+     "t": 3064
+    },
+    {
+     "code": "text(\"- Minsky/Papert promoted symbolic AI and killed neural networks research\")",
+     "t": 3074
+    },
+    {
+     "code": "text(\"- Statistical ML in the 2000s thought neural networks were dead\")",
+     "t": 3083
+    },
+    {
+     "code": "text(\"Deeper connections\")",
+     "t": 3098
+    },
+    {
+     "code": "text(\"- McCulloch/Pitts introduced artificial neural networks, but paper is about how to implement logical operations\")",
+     "t": 3111
+    },
+    {
+     "code": "text(\"- Go is defined purely using symbols, but deep neural networks are key to playing the game\")",
+     "t": 3121
+    },
+    {
+     "code": "text(\"- Deep learning was initially all about perception, but now turn to reasoning (goals of symbolic AI)\")",
+     "t": 3132
+    },
+    {
+     "code": "text(\"AI is a melting pot:\")",
+     "t": 3148
+    },
+    {
+     "code": "text(\"- Symbolic AI: provided the vision and ambition, agent scaffolds\")",
+     "t": 3159
+    },
+    {
+     "code": "text(\"- Neural AI: provided the core paradigm (training neural networks)\")",
+     "t": 3167
+    },
+    {
+     "code": "text(\"- Statistical AI: provided the rigor (e.g., optimization, variance, generalization)\")",
+     "t": 3176
+    },
+    {
+     "code": "text(\"This class: we will see elements of all three traditions\")",
+     "t": 3201
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2020 @@
+{
+ "format": 1,
+ "lecture": "search",
+ "file": "search.py",
+ "recordings": [
+  {
+   "term": "Autumn 2026",
+   "date": "2026-10-06",
+   "panopto": {
+    "host": "https://stanford-pilot.hosted.panopto.com",
+    "session": "a128a6a2-1a49-45e1-8fe3-b4c20169e894"
+   },
+   "notes_commit": "979e0d08407e0eeb75cfa85462adfc4f21f700cc",
+   "aligner": "hmm (no descriptions)",
+   "lines": [
+    {
+     "code": "def main():",
+     "t": 132
+    },
+    {
+     "code": "text(\"# Search I\")",
+     "t": 243
+    },
+    {
+     "code": "text(\"Last week: **machine learning**\")",
+     "t": 272
+    },
+    {
+     "code": "image(\"images/learning-algorithm.svg\", width=560)",
+     "t": 288
+    },
+    {
+     "code": "text(r\"- Predictor: $f_\\theta$ maps input $x$ to predicted output $y = f_\\theta(x)$\")",
+     "t": 288
+    },
+    {
+     "code": "text(r\"  * $y \\in \\mathbb R$ for regression\")",
+     "t": 294
+    },
+    {
+     "code": "text(r\"  * $y \\in \\\\{0, \\dots, K-1\\\\}$ for classification\")",
+     "t": 303
+    },
+    {
+     "code": "text(\"Stepping back, recall the ingredients of intelligence:\")",
+     "t": 303
+    },
+    {
+     "code": "image(\"images/perceive-reason-act-learn.svg\", width=560)",
+     "t": 307
+    },
+    {
+     "code": "text(\"A predictor reflexively maps **percepts** to **actions** (and we're **learning** it).\")",
+     "t": 307
+    },
+    {
+     "code": "text(\"But many problems in the real world require **reasoning** (thinking, problem solving, planning).\")",
+     "t": 320
+    },
+    {
+     "code": "text(\"This week: **search** (one form of reasoning, when the world is deterministic)\")",
+     "t": 326
+    },
+    {
+     "code": "text(\"Example: finding a sequence of moves to solve a Rubik's cube\")",
+     "t": 349
+    },
+    {
+     "code": "image(\"images/rubiks-cube.jpg\", width=200)",
+     "t": 363
+    },
+    {
+     "code": "text(\"Example: finding the shortest path from point A to point B\")",
+     "t": 374
+    },
+    {
+     "code": "image(\"images/maps.png\", width=200)",
+     "t": 382
+    },
+    {
+     "code": "text(\"Example: word ladder (change one letter at a time to get from one word to another)\")",
+     "t": 382
+    },
+    {
+     "code": "text(\"- Input: cold, warm\")",
+     "t": 404
+    },
+    {
+     "code": "text(\"- Output: cold → cord → card → ward → warm\")",
+     "t": 404
+    },
+    {
+     "code": "text(\"Example: Game of 24 (combine four numbers with +, -, ×, ÷ to get 24)\")",
+     "t": 404
+    },
+    {
+     "code": "text(\"- Input: 4, 7, 8, 8\")",
+     "t": 410
+    },
+    {
+     "code": "text(\"- Output: (4 + 7 - 8) × 8 = 24\")",
+     "t": 410
+    },
+    {
+     "code": "text(\"Example: theorem proving\")",
+     "t": 410
+    },
+    {
+     "code": "text(\"- Input: *There are infinitely many primes.*\")",
+     "t": 414
+    },
+    {
+     "code": "text(\"- Output: *Suppose there are finitely many primes...*\")",
+     "t": 423
+    },
+    {
+     "code": "text(\"Recall: (symbolic) AI started in the 1950s with search, and that didn't pan out.\")",
+     "t": 428
+    },
+    {
+     "code": "text(\"So is this still relevant today?\")",
+     "t": 447
+    },
+    {
+     "code": "text(\"Rich Sutton's *The Bitter Lesson* essay (2019) \"), link(\"http://www.incompleteideas.net/IncIdeas/BitterLesson.html\", title=\"article\")",
+     "t": 452
+    },
+    {
+     "code": "text(\"- *...general methods that leverage computation are ultimately the most effective, and by a large margin.*\")",
+     "t": 469
+    },
+    {
+     "code": "text(\"- *The two methods that seem to scale arbitrarily in this way are **search and learning***.\")",
+     "t": 479
+    },
+    {
+     "code": "text(\"Search is increasingly important (e.g., test-time compute in language models)!\")",
+     "t": 499
+    },
+    {
+     "code": "text(\"You just need learning too.\")",
+     "t": 568
+    },
+    {
+     "code": "search_problem()",
+     "t": 577
+    },
+    {
+     "code": "introduce_exhaustive_search()",
+     "t": 1625
+    },
+    {
+     "code": "introduce_dynamic_programming()",
+     "t": 2699
+    },
+    {
+     "code": "text(\"So far: compute the minimum cost solution.\")",
+     "t": 3122
+    },
+    {
+     "code": "text(r\"Time complexity: at least $O(|\\text{States}|)$.\")",
+     "t": 3128
+    },
+    {
+     "code": "text(\"But what if the state is:\")",
+     "t": 3144
+    },
+    {
+     "code": "text(\"- A set of locations?\")",
+     "t": 3144
+    },
+    {
+     "code": "text(\"- A sequence of words generated so far?\")",
+     "t": 3159
+    },
+    {
+     "code": "text(\"Exact search will be intractable.\")",
+     "t": 3171
+    },
+    {
+     "code": "text(\"We will now turn to approximate search.\")",
+     "t": 3186
+    },
+    {
+     "code": "text(\"Key idea: heuristically look at only a subset of the actions.\")",
+     "t": 3190
+    },
+    {
+     "code": "text(\"Might miss something, but 🤷\")",
+     "t": 3195
+    },
+    {
+     "code": "introduce_best_of_n()",
+     "t": 3203
+    },
+    {
+     "code": "introduce_beam_search()",
+     "t": 3569
+    },
+    {
+     "code": "cycles()",
+     "t": 4305
+    },
+    {
+     "code": "example_game_of_24()",
+     "t": 4468
+    },
+    {
+     "code": "example_word_ladder()",
+     "t": 4668
+    },
+    {
+     "code": "test_time_compute_in_language_models()",
+     "t": 4677
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 4968
+    },
+    {
+     "code": "text(\"- Search problem: formally defines the problem (state, actions, costs, etc.)\")",
+     "t": 4974
+    },
+    {
+     "code": "text(\"- Objective: find a solution (sequence of actions) that minimizes the total cost.\")",
+     "t": 4981
+    },
+    {
+     "code": "text(\"- Exhaustive search: find exact solution, but takes exponential time.\")",
+     "t": 4987
+    },
+    {
+     "code": "text(\"- Dynamic programming: find exact solution, exponentially faster (if the number of states is small).\")",
+     "t": 4995
+    },
+    {
+     "code": "text(\"- Best-of-n: find approximate solution by throwing $n$ darts.\")",
+     "t": 5002
+    },
+    {
+     "code": "text(\"- Beam search: find approximate solution by keeping track of `beam_width` partial solutions.\")",
+     "t": 5011
+    },
+    {
+     "code": "text(\"Synergy between learning and search:\")",
+     "t": 5017
+    },
+    {
+     "code": "text(\"- Costs are learned from data\")",
+     "t": 5025
+    },
+    {
+     "code": "text(\"- Search: find the best solution given those costs\")",
+     "t": 5030
+    },
+    {
+     "code": "text(\"Next time: exact algorithms that allow for cycles (uniform cost search and A*)\")",
+     "t": 5039
+    },
+    {
+     "code": "def search_problem():",
+     "t": 577
+    },
+    {
+     "code": "text(\"Let us formalize search using an abstraction called a **search problem**.\")",
+     "t": 584
+    },
+    {
+     "code": "text(\"We will look at two examples:\")",
+     "t": 590
+    },
+    {
+     "code": "example_travel_problem()",
+     "t": 590
+    },
+    {
+     "code": "example_limited_travel_problem()",
+     "t": 1148
+    },
+    {
+     "code": "text(\"In general, the **state** contains any information that's needed to evaluate actions, costs, and successors.\")",
+     "t": 1468
+    },
+    {
+     "code": "text(\"Example: what if we can't take the tram twice in a row?\")",
+     "t": 1485
+    },
+    {
+     "code": "text(\"State: (location, number of tickets, whether the last action was taking the tram)\")",
+     "t": 1497
+    },
+    {
+     "code": "text(\"Why not just include everything in the state?\")",
+     "t": 1534
+    },
+    {
+     "code": "text(\"As we'll see later, some algorithms (dynamic programming) scale with the number of states\")",
+     "t": 1553
+    },
+    {
+     "code": "text(\"...so we want to keep the number of states small.\")",
+     "t": 1558
+    },
+    {
+     "code": "text(\"So far, we have focused on the **modeling** (representing the problem formally).\")",
+     "t": 1565
+    },
+    {
+     "code": "text(\"Now, how do you solve a search problem?\")",
+     "t": 1612
+    },
+    {
+     "code": "def example_travel_problem():",
+     "t": 594
+    },
+    {
+     "code": "text(\"Example problem:\")",
+     "t": 594
+    },
+    {
+     "code": "image(\"images/walk-tram.svg\", width=560)",
+     "t": 594
+    },
+    {
+     "code": "text(r\"- Street with blocks numbered $1$ to $n$.\")",
+     "t": 594
+    },
+    {
+     "code": "text(r\"- Walking from $i$ to $i+1$ takes 1 minute.\")",
+     "t": 604
+    },
+    {
+     "code": "text(r\"- Taking a magic tram from $i$ to $2i$ takes 2 minutes.\")",
+     "t": 610
+    },
+    {
+     "code": "text(r\"- How to travel from $1$ to $n$ in the least time?\")",
+     "t": 624
+    },
+    {
+     "code": "text(\"Mindset: don't solve it!\")",
+     "t": 632
+    },
+    {
+     "code": "text(\"Formalize the problem first...\")",
+     "t": 643
+    },
+    {
+     "code": "text(\"...and then use general methods that can solve **any** search problem.\")",
+     "t": 671
+    },
+    {
+     "code": "problem = TravelSearchProblem(num_locs=10)  # @stepover",
+     "t": 671
+    },
+    {
+     "code": "state = problem.start_state()  # Where we start @inspect state",
+     "t": 688
+    },
+    {
+     "code": "successors = problem.successors(state)  # From each state, where can we go @inspect successors",
+     "t": 694
+    },
+    {
+     "code": "is_end = problem.is_end(state)  # Are we done? @inspect is_end",
+     "t": 779
+    },
+    {
+     "code": "text(\"Visualize the search problem as a graph:\")",
+     "t": 814
+    },
+    {
+     "code": "graph(draw_travel_graph(problem))  # @stepover",
+     "t": 826
+    },
+    {
+     "code": "text(\"- States are nodes\")",
+     "t": 830
+    },
+    {
+     "code": "text(\"- Actions are edges labeled with [action]:[cost] (W = walk, T = tram)\")",
+     "t": 830
+    },
+    {
+     "code": "text(\"- End nodes have double circles\")",
+     "t": 841
+    },
+    {
+     "code": "text(\"In general, a **search problem** has the following components:\")  # @clear",
+     "t": 855
+    },
+    {
+     "code": "text(\"- Start state: `start_state()`\")",
+     "t": 932
+    },
+    {
+     "code": "text(r\"  * $s_\\text{start} \\in \\text{States}$: where we start\")",
+     "t": 932
+    },
+    {
+     "code": "text(\"- Where we can go from each state: `successors(state)` returns the (action, cost, new state) tuples\")",
+     "t": 944
+    },
+    {
+     "code": "text(r\"  * $\\text{Actions}(s)$: the actions we can take in state $s$\")",
+     "t": 949
+    },
+    {
+     "code": "text(r\"  * $\\text{Succ}(s, a)$: the state we end up in if we take action $a$ in state $s$\")",
+     "t": 965
+    },
+    {
+     "code": "text(r\"  * $\\text{Cost}(s, a)$: the cost of taking action $a$ in state $s$\")",
+     "t": 974
+    },
+    {
+     "code": "text(\"- End state test: `is_end(state)`\")",
+     "t": 996
+    },
+    {
+     "code": "text(r\"  * $\\text{IsEnd}(s)$: whether $s$ is an end state\")",
+     "t": 1021
+    },
+    {
+     "code": "text(\"**Objective**: find a solution (**sequence of actions**) that minimizes the total cost.\")",
+     "t": 1046
+    },
+    {
+     "code": "solution = Solution(steps=[  # @inspect solution",
+     "t": 1065
+    },
+    {
+     "code": "Step(action=\"walk\", cost=1, state=2),",
+     "t": 1065
+    },
+    {
+     "code": "Step(action=\"tram\", cost=2, state=4),",
+     "t": 1065
+    },
+    {
+     "code": "Step(action=\"walk\", cost=1, state=5),",
+     "t": 1065
+    },
+    {
+     "code": "Step(action=\"tram\", cost=2, state=10),",
+     "t": 1076
+    },
+    {
+     "code": "graph(draw_travel_graph(problem, solution))  # @stepover",
+     "t": 1101
+    },
+    {
+     "code": "text(\"This is only one possible solution...is this the best solution?\")",
+     "t": 1119
+    },
+    {
+     "code": "text(\"Let's see later...\")",
+     "t": 1139
+    },
+    {
+     "code": "def start_state(self) -> int:",
+     "t": 694
+    },
+    {
+     "code": "return 1",
+     "t": 694
+    },
+    {
+     "code": "def successors(self, state: int) -> list[Step]:  # @inspect state",
+     "t": 705
+    },
+    {
+     "code": "successors = []  # @inspect successors",
+     "t": 711
+    },
+    {
+     "code": "if state + 1 <= self.num_locs:  # Stay within bounds?",
+     "t": 716
+    },
+    {
+     "code": "successors.append(Step(action=\"walk\", cost=1, state=state + 1))  # @inspect successors",
+     "t": 716
+    },
+    {
+     "code": "if 2 * state <= self.num_locs:  # Stay within bounds?",
+     "t": 739
+    },
+    {
+     "code": "successors.append(Step(action=\"tram\", cost=2, state=2 * state))  # @inspect successors",
+     "t": 758
+    },
+    {
+     "code": "return successors",
+     "t": 770
+    },
+    {
+     "code": "def is_end(self, state: int) -> bool:",
+     "t": 794
+    },
+    {
+     "code": "return state == self.num_locs  # @inspect state self.num_locs",
+     "t": 799
+    },
+    {
+     "code": "def __init__(self, steps: list[Step]):",
+     "t": 1076
+    },
+    {
+     "code": "self.steps = steps  # @inspect self.steps",
+     "t": 1076
+    },
+    {
+     "code": "costs = [step.cost for step in steps]  # @inspect costs",
+     "t": 1094
+    },
+    {
+     "code": "self.cost = sum(costs)  # @inspect self.cost",
+     "t": 1101
+    },
+    {
+     "code": "def example_limited_travel_problem():",
+     "t": 1175
+    },
+    {
+     "code": "text(\"Let's make the problem more complex.\")",
+     "t": 1175
+    },
+    {
+     "code": "text(\"Suppose the magic tram requires tickets, and we only have a fixed number of tickets. 🎟️\")",
+     "t": 1179
+    },
+    {
+     "code": "text(\"How do we modify our formal search problem to incorporate this constraint?\")",
+     "t": 1192
+    },
+    {
+     "code": "text(\"- Previously: state = current location\")",
+     "t": 1201
+    },
+    {
+     "code": "text(\"- Now: we also need to track the number of tickets we have\")",
+     "t": 1210
+    },
+    {
+     "code": "problem = LimitedTravelSearchProblem(num_locs=10, starting_tickets=1)  # @stepover",
+     "t": 1213
+    },
+    {
+     "code": "state = problem.start_state()  # @inspect state @stepover",
+     "t": 1222
+    },
+    {
+     "code": "successors = problem.successors(state)  # @inspect successors",
+     "t": 1235
+    },
+    {
+     "code": "is_end = problem.is_end(state)  # @inspect is_end",
+     "t": 1314
+    },
+    {
+     "code": "text(\"As before, visualize the graph:\")",
+     "t": 1336
+    },
+    {
+     "code": "graph(draw_limited_travel_graph(problem))  # @stepover",
+     "t": 1342
+    },
+    {
+     "code": "text(\"- States are represented as [location],[tickets]t\")",
+     "t": 1342
+    },
+    {
+     "code": "text(\"- Taking the tram uses up a ticket (goes from the top row to the bottom row)\")",
+     "t": 1349
+    },
+    {
+     "code": "text(\"- Can't take the tram from the bottom row (no tickets left)\")",
+     "t": 1381
+    },
+    {
+     "code": "def successors(self, state: TravelState) -> list[Step]:",
+     "t": 1235
+    },
+    {
+     "code": "successors = []  # @inspect successors",
+     "t": 1235,
+     "copy": 1
+    },
+    {
+     "code": "if state.loc + 1 <= self.num_locs:  # Can always walk",
+     "t": 1241
+    },
+    {
+     "code": "successors.append(Step(action=\"walk\", cost=1, state=TravelState(loc=state.loc + 1, tickets=state.tickets)))  # @inspect successors",
+     "t": 1246
+    },
+    {
+     "code": "if state.tickets > 0 and 2 * state.loc <= self.num_locs:  # Can only take the tram if we have tickets",
+     "t": 1256
+    },
+    {
+     "code": "successors.append(Step(action=\"tram\", cost=2, state=TravelState(loc=2 * state.loc, tickets=state.tickets - 1)))  # @inspect successors",
+     "t": 1275
+    },
+    {
+     "code": "return successors",
+     "t": 1292,
+     "copy": 1
+    },
+    {
+     "code": "def is_end(self, state: TravelState) -> bool:",
+     "t": 1319
+    },
+    {
+     "code": "return state.loc == self.num_locs  # @inspect state self.num_locs",
+     "t": 1328
+    },
+    {
+     "code": "def introduce_exhaustive_search():",
+     "t": 1637
+    },
+    {
+     "code": "text(\"Objective: given a search problem, find a sequence of actions that minimizes the total cost.\")",
+     "t": 1647
+    },
+    {
+     "code": "text(\"Exhaustive search: simply try all possible solutions (sequences of actions).\")",
+     "t": 1656
+    },
+    {
+     "code": "text(\"There are many ways to enumerate solutions.\")",
+     "t": 1666
+    },
+    {
+     "code": "text(\"We'll choose a particular formulation\")",
+     "t": 1672
+    },
+    {
+     "code": "text(\"...that will generalize to dynamic programming and eventually reinforcement learning.\")",
+     "t": 1672
+    },
+    {
+     "code": "text(\"Key definition: **future cost**\")",
+     "t": 1702
+    },
+    {
+     "code": "text(r\"Define $\\text{FutureCost}(s)$ to be the minimum cost from state $s$ to an end state.\")",
+     "t": 1707
+    },
+    {
+     "code": "image(\"images/future_cost.svg\", width=600)",
+     "t": 1739
+    },
+    {
+     "code": "text(\"How to compute this?\")",
+     "t": 1739
+    },
+    {
+     "code": "text(r\"- Consider a first step: action $a$ with cost $\\text{Cost}(s, a)$\")",
+     "t": 1755
+    },
+    {
+     "code": "text(r\"- Then there is the optimal rest of the solution: $\\text{FutureCost}(\\text{Succ}(s, a))$\")",
+     "t": 1779
+    },
+    {
+     "code": "text(r\"- Minimize over all possible actions $a \\in \\text{Actions}(s)$\")",
+     "t": 1810
+    },
+    {
+     "code": "text(\"Recurrence:\")",
+     "t": 1837
+    },
+    {
+     "code": "text(r\"$\\displaystyle \\text{FutureCost}(s) = \\begin{cases} 0 & \\text{if } \\text{IsEnd}(s) \\\\\\\\ \\min_{a \\in \\text{Actions}(s)} \\left[\\text{Cost}(s, a) + \\text{FutureCost}(\\text{Succ}(s, a))\\right] & \\text{otherwise} \\end{cases}$\")",
+     "t": 1849
+    },
+    {
+     "code": "text(\"Let's do an example.\")",
+     "t": 1950
+    },
+    {
+     "code": "problem = TravelSearchProblem(num_locs=4)  # @stepover",
+     "t": 1962
+    },
+    {
+     "code": "graph(draw_travel_graph(problem))  # @stepover",
+     "t": 1967,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Exhaustive search explores this search tree:\")",
+     "t": 1967
+    },
+    {
+     "code": "graph(draw_search_tree(problem))  # @stepover",
+     "t": 1977
+    },
+    {
+     "code": "text(\"Each node is annotated with its future cost in orange.\")",
+     "t": 1977
+    },
+    {
+     "code": "solution, num_explored = exhaustive_search(problem)  # @inspect solution num_explored",
+     "t": 2122
+    },
+    {
+     "code": "text(\"Notice that the number of states explored (9) is larger than the number of states (4).\")",
+     "t": 2433
+    },
+    {
+     "code": "text(\"...this means we're exploring some states more than once.\")",
+     "t": 2441
+    },
+    {
+     "code": "text(\"We'll come back to this point later.\")",
+     "t": 2445
+    },
+    {
+     "code": "text(\"Let's try some larger problems.\")",
+     "t": 2468
+    },
+    {
+     "code": "problem = TravelSearchProblem(num_locs=10)  # @stepover",
+     "t": 2499,
+     "copy": 1
+    },
+    {
+     "code": "graph(draw_travel_graph(problem))  # @stepover",
+     "t": 2508,
+     "copy": 2
+    },
+    {
+     "code": "graph(draw_search_tree(problem))  # @stepover",
+     "t": 2508,
+     "copy": 1
+    },
+    {
+     "code": "solution, num_explored = exhaustive_search(problem)  # @stepover @inspect solution num_explored",
+     "t": 2515
+    },
+    {
+     "code": "graph(draw_travel_graph(problem, solution))  # @stepover",
+     "t": 2523,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Note: solution has the same cost (6) that we had before (different actions though).\")",
+     "t": 2529
+    },
+    {
+     "code": "problem = TravelSearchProblem(num_locs=17)  # @stepover",
+     "t": 2544
+    },
+    {
+     "code": "graph(draw_travel_graph(problem))  # @stepover",
+     "t": 2564,
+     "copy": 3
+    },
+    {
+     "code": "graph(draw_search_tree(problem))  # @stepover",
+     "t": 2564,
+     "copy": 2
+    },
+    {
+     "code": "solution, num_explored = exhaustive_search(problem)  # @stepover @inspect solution num_explored",
+     "t": 2564,
+     "copy": 1
+    },
+    {
+     "code": "graph(draw_travel_graph(problem, solution))  # @stepover",
+     "t": 2564,
+     "copy": 2
+    },
+    {
+     "code": "text(\"Oh no, the number of states explored is growing exponentially with the number of locations!\")",
+     "t": 2575
+    },
+    {
+     "code": "text(\"So the **time complexity** of exhaustive search is worst case **exponential** in the number of states.\")",
+     "t": 2585
+    },
+    {
+     "code": "text(\"What about the **memory complexity**?\")",
+     "t": 2591
+    },
+    {
+     "code": "text(\"Good news: it is linear in the length of a solution (the stack in the recurrence).\")",
+     "t": 2600
+    },
+    {
+     "code": "text(\"Can we improve on the efficiency of exhaustive search?\")",
+     "t": 2679
+    },
+    {
+     "code": "def exhaustive_search(problem: SearchProblem) -> tuple[Solution | None, int]:",
+     "t": 2141
+    },
+    {
+     "code": "num_explored = 0  # @inspect num_explored",
+     "t": 2147
+    },
+    {
+     "code": "def future_solution(state: Any) -> Solution:  # @inspect state",
+     "t": 2161
+    },
+    {
+     "code": "num_explored += 1  # @inspect num_explored",
+     "t": 2167
+    },
+    {
+     "code": "if problem.is_end(state):  # @stepover",
+     "t": 2233
+    },
+    {
+     "code": "best_solution = Solution(steps=[])  # @inspect best_solution @stepover",
+     "t": 2291
+    },
+    {
+     "code": "successors = problem.successors(state)  # @inspect successors @stepover",
+     "t": 2250
+    },
+    {
+     "code": "solutions = []  # @inspect solutions",
+     "t": 2256
+    },
+    {
+     "code": "for first_step in successors:  # @inspect first_step",
+     "t": 2265
+    },
+    {
+     "code": "future_steps = future_solution(first_step.state).steps  # @inspect future_steps",
+     "t": 2277
+    },
+    {
+     "code": "solutions.append(Solution(steps=[first_step] + future_steps))  # @inspect solutions @stepover",
+     "t": 2314
+    },
+    {
+     "code": "best_solution = min(solutions, key=lambda x: x.cost)  # @inspect best_solution @stepover",
+     "t": 2406
+    },
+    {
+     "code": "return best_solution",
+     "t": 2302
+    },
+    {
+     "code": "state = problem.start_state()  # @inspect state @stepover",
+     "t": 2161,
+     "copy": 1
+    },
+    {
+     "code": "solution = future_solution(state)  # @inspect solution num_explored",
+     "t": 2167
+    },
+    {
+     "code": "return solution, num_explored",
+     "t": 2425
+    },
+    {
+     "code": "def introduce_dynamic_programming():",
+     "t": 2717
+    },
+    {
+     "code": "text(\"Originates from Richard Bellman (1950s):\")",
+     "t": 2735
+    },
+    {
+     "code": "text(\"- *dynamic* means multiple actions over time\")",
+     "t": 2743
+    },
+    {
+     "code": "text(\"- *programming* means optimization\")",
+     "t": 2756
+    },
+    {
+     "code": "text(\"Dynamic programming = exhaustive search + caching\")",
+     "t": 2756
+    },
+    {
+     "code": "text(\"Also known as *memoization*.\")",
+     "t": 2756
+    },
+    {
+     "code": "text(\"Recall that exhaustive search explores some states more than once.\")",
+     "t": 2771
+    },
+    {
+     "code": "text(\"Dynamic programming: if we've already seen a state, don't explore it again.\")",
+     "t": 2782
+    },
+    {
+     "code": "problem = TravelSearchProblem(num_locs=10)  # @stepover",
+     "t": 2788,
+     "copy": 2
+    },
+    {
+     "code": "graph(draw_travel_graph(problem))  # @stepover",
+     "t": 2788,
+     "copy": 4
+    },
+    {
+     "code": "solution, num_explored, cache = dynamic_programming(problem)  # @inspect solution num_explored",
+     "t": 2788
+    },
+    {
+     "code": "text(\"The cache gives the future cost of every state (in orange) and thus the best action from every state (highlighted):\")",
+     "t": 2902
+    },
+    {
+     "code": "graph(draw_travel_graph(problem, cache=cache))  # @stepover",
+     "t": 2931
+    },
+    {
+     "code": "text(\"Note that the number of states explored (10) = number of states (10).\")",
+     "t": 2939
+    },
+    {
+     "code": "text(\"We can try larger problems:\")",
+     "t": 2945
+    },
+    {
+     "code": "problem = TravelSearchProblem(num_locs=17)  # @stepover",
+     "t": 2958,
+     "copy": 1
+    },
+    {
+     "code": "solution, num_explored, _ = dynamic_programming(problem)  # @inspect solution num_explored @stepover",
+     "t": 2968
+    },
+    {
+     "code": "text(\"Even larger!\")",
+     "t": 2968
+    },
+    {
+     "code": "problem = TravelSearchProblem(num_locs=100)  # @stepover",
+     "t": 2968
+    },
+    {
+     "code": "solution, num_explored, _ = dynamic_programming(problem)  # @inspect solution num_explored @stepover",
+     "t": 2990,
+     "copy": 1
+    },
+    {
+     "code": "text(\"When can you even use dynamic programming?\")  # @clear solution num_explored",
+     "t": 3001
+    },
+    {
+     "code": "text(\"- In general, memory is more precious than time.\")",
+     "t": 3020
+    },
+    {
+     "code": "text(\"- Can always run a program for longer, but memory doesn't grow.\")",
+     "t": 3024
+    },
+    {
+     "code": "text(\"- So run dynamic programming only when number of states fits in memory.\")",
+     "t": 3034
+    },
+    {
+     "code": "text(\"When does dynamic programming provide speedup over exhaustive search?\")",
+     "t": 3041
+    },
+    {
+     "code": "text(\"- Intuition: DP is useful when there are a lot of ways to reach a state.\")",
+     "t": 3055
+    },
+    {
+     "code": "text(\"- If every action takes you to a new state, might as well do exhaustive search (no cache).\")",
+     "t": 3069
+    },
+    {
+     "code": "text(\"Summary:\")",
+     "t": 3093,
+     "copy": 1
+    },
+    {
+     "code": "text(\"- Dynamic programming = exhaustive search + caching\")",
+     "t": 3102
+    },
+    {
+     "code": "text(\"- Use when the number of states fits in memory and there are lots of ways to reach the same states\")",
+     "t": 3102
+    },
+    {
+     "code": "def dynamic_programming(problem: SearchProblem) -> tuple[Solution | None, int, dict[Any, Solution]]:",
+     "t": 2795
+    },
+    {
+     "code": "num_explored = 0  # @inspect num_explored",
+     "t": 2801,
+     "copy": 1
+    },
+    {
+     "code": "cache: dict[Any, Solution] = {}  # From state -> future solution @inspect cache",
+     "t": 2809
+    },
+    {
+     "code": "def future_solution(state: Any) -> Solution:  # @inspect state",
+     "t": 2813,
+     "copy": 1
+    },
+    {
+     "code": "if state in cache:",
+     "t": 2828
+    },
+    {
+     "code": "num_explored += 1  # @inspect num_explored",
+     "t": 2828,
+     "copy": 1
+    },
+    {
+     "code": "if problem.is_end(state):  # @stepover",
+     "t": 2837,
+     "copy": 1
+    },
+    {
+     "code": "successors = problem.successors(state)  # @inspect successors @stepover",
+     "t": 2845,
+     "copy": 1
+    },
+    {
+     "code": "solutions = []  # @inspect solutions",
+     "t": 2850,
+     "copy": 1
+    },
+    {
+     "code": "for first_step in successors:  # @inspect first_step",
+     "t": 2853,
+     "copy": 1
+    },
+    {
+     "code": "future_steps = future_solution(first_step.state).steps  # @inspect future_steps @stepover",
+     "t": 2853
+    },
+    {
+     "code": "solutions.append(Solution(steps=[first_step] + future_steps))  # @inspect solutions @stepover",
+     "t": 2857,
+     "copy": 1
+    },
+    {
+     "code": "best_solution = min(solutions, key=lambda x: x.cost)  # @inspect best_solution @stepover",
+     "t": 2866,
+     "copy": 1
+    },
+    {
+     "code": "cache[state] = best_solution  # @inspect cache",
+     "t": 2872
+    },
+    {
+     "code": "return best_solution",
+     "t": 2881,
+     "copy": 1
+    },
+    {
+     "code": "state = problem.start_state()  # @inspect state @stepover",
+     "t": 2820,
+     "copy": 2
+    },
+    {
+     "code": "solution = future_solution(state)  # @inspect cache solution num_explored",
+     "t": 2820
+    },
+    {
+     "code": "return solution, num_explored, cache",
+     "t": 2894
+    },
+    {
+     "code": "def start_state(self) -> tuple[Fraction, ...]:",
+     "t": 4569
+    },
+    {
+     "code": "return tuple(sorted(Fraction(number) for number in self.numbers))",
+     "t": 4569
+    },
+    {
+     "code": "def successors(self, state: tuple[Fraction, ...]) -> list[Step]:",
+     "t": 4578
+    },
+    {
+     "code": "successors = []",
+     "t": 4585
+    },
+    {
+     "code": "for i in range(len(state)):",
+     "t": 4585
+    },
+    {
+     "code": "for j in range(len(state)):",
+     "t": 4585
+    },
+    {
+     "code": "if i == j:",
+     "t": 4585
+    },
+    {
+     "code": "continue",
+     "t": 4591
+    },
+    {
+     "code": "a, b = state[i], state[j]",
+     "t": 4591
+    },
+    {
+     "code": "rest = [state[k] for k in range(len(state)) if k not in (i, j)]",
+     "t": 4591
+    },
+    {
+     "code": "results = {}",
+     "t": 4591
+    },
+    {
+     "code": "if i < j:  # + and × are commutative, so only consider each pair once",
+     "t": 4596
+    },
+    {
+     "code": "results[\"+\"] = a + b",
+     "t": 4596
+    },
+    {
+     "code": "results[\"×\"] = a * b",
+     "t": 4596
+    },
+    {
+     "code": "results[\"-\"] = a - b",
+     "t": 4596
+    },
+    {
+     "code": "if b != 0:",
+     "t": 4600
+    },
+    {
+     "code": "results[\"÷\"] = a / b",
+     "t": 4600
+    },
+    {
+     "code": "for op, result in results.items():",
+     "t": 4600
+    },
+    {
+     "code": "new_state = tuple(sorted(rest + [result]))",
+     "t": 4611
+    },
+    {
+     "code": "cost = 1 if len(new_state) > 1 or result == self.target else math.inf",
+     "t": 4611
+    },
+    {
+     "code": "successors.append(Step(action=f\"{a} {op} {b} = {result}\", cost=cost, state=new_state))",
+     "t": 4616
+    },
+    {
+     "code": "return successors",
+     "t": 4616,
+     "copy": 2
+    },
+    {
+     "code": "def successors(self, state: WordLadderState) -> list[Step]:  # @inspect state",
+     "t": 4674
+    },
+    {
+     "code": "successors = []",
+     "t": 4674,
+     "copy": 1
+    },
+    {
+     "code": "for word in self.dictionary:",
+     "t": 4674
+    },
+    {
+     "code": "if sum(a != b for a, b in zip(word, state.word)) == 1:",
+     "t": 4677
+    },
+    {
+     "code": "new_state = WordLadderState(word=word, num_steps=state.num_steps + 1)",
+     "t": 4677
+    },
+    {
+     "code": "cost = 1 if word == self.target or new_state.num_steps < self.max_steps else math.inf",
+     "t": 4677
+    },
+    {
+     "code": "successors.append(Step(action=word, cost=cost, state=new_state))  # @inspect successors",
+     "t": 4677
+    },
+    {
+     "code": "return successors",
+     "t": 4677,
+     "copy": 3
+    },
+    {
+     "code": "def introduce_best_of_n():",
+     "t": 3210
+    },
+    {
+     "code": "text(\"The simplest idea is to randomly choose actions until we reach the end state.\")",
+     "t": 3218
+    },
+    {
+     "code": "text(\"Do this $n$ times and take the best solution.\")",
+     "t": 3225
+    },
+    {
+     "code": "text(\"Let's take the example:\")",
+     "t": 3230
+    },
+    {
+     "code": "problem = TravelSearchProblem(num_locs=10)  # @stepover",
+     "t": 3236,
+     "copy": 3
+    },
+    {
+     "code": "text(r\"How we choose actions is determined by a **policy** $\\pi : \\text{States} \\to \\text{Actions}$.\")",
+     "t": 3240
+    },
+    {
+     "code": "text(\"A policy can be non-deterministic (randomly choose an action).\")",
+     "t": 3262
+    },
+    {
+     "code": "random.seed(1)",
+     "t": 3270
+    },
+    {
+     "code": "state = problem.start_state()  # @inspect state @stepover",
+     "t": 3277,
+     "copy": 3
+    },
+    {
+     "code": "step = uniform_policy(problem, state)  # @inspect step",
+     "t": 3284
+    },
+    {
+     "code": "step = uniform_policy(problem, state)  # @inspect step @stepover",
+     "t": 3306
+    },
+    {
+     "code": "step = uniform_policy(problem, state)  # @inspect step @stepover",
+     "t": 3310,
+     "copy": 1
+    },
+    {
+     "code": "step = uniform_policy(problem, state)  # @inspect step @stepover",
+     "t": 3319,
+     "copy": 2
+    },
+    {
+     "code": "text(\"We can iteratively apply a policy until we reach the end state to get a solution.\")",
+     "t": 3327
+    },
+    {
+     "code": "solution = rollout(problem, uniform_policy)  # @inspect solution",
+     "t": 3343
+    },
+    {
+     "code": "text(\"Do it again:\")",
+     "t": 3407
+    },
+    {
+     "code": "solution = rollout(problem, uniform_policy)  # @inspect solution @stepover",
+     "t": 3424
+    },
+    {
+     "code": "text(\"And again:\")",
+     "t": 3429
+    },
+    {
+     "code": "solution = rollout(problem, uniform_policy)  # @inspect solution @stepover",
+     "t": 3429,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Let's roll out the policy $n$ times and take the best solution:\")",
+     "t": 3441
+    },
+    {
+     "code": "solution, num_explored = best_of_n(problem, uniform_policy, num_candidates=10)  # @inspect solution num_explored",
+     "t": 3470
+    },
+    {
+     "code": "text(r\"Guarantee: as $n \\to \\infty$, solution will converge to the minimum cost solution.\")",
+     "t": 3511
+    },
+    {
+     "code": "text(\"It might take exponentially long though...\")",
+     "t": 3531
+    },
+    {
+     "code": "text(\"Embarrassingly parallel: each of the $n$ rollouts can be computed independently.\")",
+     "t": 3545
+    },
+    {
+     "code": "def uniform_policy(problem: SearchProblem, state: Any) -> Step:  # @inspect state",
+     "t": 3284
+    },
+    {
+     "code": "successors = problem.successors(state)  # @inspect successors @stepover",
+     "t": 3288,
+     "copy": 2
+    },
+    {
+     "code": "successor = random.choice(successors)  # @inspect successor",
+     "t": 3294
+    },
+    {
+     "code": "return successor",
+     "t": 3299
+    },
+    {
+     "code": "def rollout(problem: SearchProblem, policy, max_steps: int = 10) -> Solution:",
+     "t": 3343
+    },
+    {
+     "code": "state = problem.start_state()  # @inspect state @stepover",
+     "t": 3347,
+     "copy": 4
+    },
+    {
+     "code": "steps = []  # @inspect steps",
+     "t": 3352
+    },
+    {
+     "code": "while not problem.is_end(state) and len(steps) < max_steps:  # @stepover",
+     "t": 3354
+    },
+    {
+     "code": "step = policy(problem, state)  # @inspect step @stepover",
+     "t": 3354
+    },
+    {
+     "code": "steps.append(step)  # @inspect steps",
+     "t": 3364
+    },
+    {
+     "code": "state = step.state  # @inspect state",
+     "t": 3399
+    },
+    {
+     "code": "return Solution(steps=steps)  # @stepover",
+     "t": 3399
+    },
+    {
+     "code": "def best_of_n(problem: SearchProblem, policy, num_candidates: int, max_steps: int = 10) -> tuple[Solution | None, int]:",
+     "t": 3475
+    },
+    {
+     "code": "num_explored = 0",
+     "t": 3475
+    },
+    {
+     "code": "solutions = []",
+     "t": 3475
+    },
+    {
+     "code": "for _ in range(num_candidates):",
+     "t": 3479
+    },
+    {
+     "code": "solution = rollout(problem, policy, max_steps=max_steps)  # @inspect solution @stepover",
+     "t": 3479
+    },
+    {
+     "code": "solutions.append(solution)",
+     "t": 3479
+    },
+    {
+     "code": "num_explored += len(solution.steps)  # @inspect num_explored",
+     "t": 3488
+    },
+    {
+     "code": "graph(draw_rollouts(problem, solutions, solution_only=True))  # @stepover",
+     "t": 3488
+    },
+    {
+     "code": "best_solution = min(solutions, key=lambda x: x.cost)  # @inspect best_solution @stepover",
+     "t": 3498,
+     "copy": 2
+    },
+    {
+     "code": "return best_solution, num_explored",
+     "t": 3508
+    },
+    {
+     "code": "def introduce_beam_search():",
+     "t": 3582
+    },
+    {
+     "code": "text(\"Recall the example:\")",
+     "t": 3588
+    },
+    {
+     "code": "problem = TravelSearchProblem(num_locs=10)  # @stepover",
+     "t": 3588,
+     "copy": 4
+    },
+    {
+     "code": "graph(draw_travel_graph(problem))  # @stepover",
+     "t": 3596,
+     "copy": 5
+    },
+    {
+     "code": "text(\"Start with the empty candidate solution:\")",
+     "t": 3596
+    },
+    {
+     "code": "candidates = [Solution([])]  # @stepover",
+     "t": 3600
+    },
+    {
+     "code": "graph(draw_rollouts(problem, candidates, solution_only=True))  # @stepover",
+     "t": 3600
+    },
+    {
+     "code": "text(\"Extend this candidate:\")",
+     "t": 3600
+    },
+    {
+     "code": "candidates = extend_candidates(problem, candidates)",
+     "t": 3619
+    },
+    {
+     "code": "graph(draw_rollouts(problem, candidates, solution_only=True))  # @stepover",
+     "t": 3706,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Extend the resulting candidates:\")",
+     "t": 3706
+    },
+    {
+     "code": "candidates = extend_candidates(problem, candidates)  # @stepover",
+     "t": 3711
+    },
+    {
+     "code": "graph(draw_rollouts(problem, candidates, solution_only=True))  # @stepover",
+     "t": 3723,
+     "copy": 2
+    },
+    {
+     "code": "text(\"If we keep on doing this, we'll end up with exhaustive search\")",
+     "t": 3723
+    },
+    {
+     "code": "text(\"...which is too expensive.\")",
+     "t": 3729
+    },
+    {
+     "code": "text(\"Key idea of beam search: keep only the best $K$ candidates after each extension.\")",
+     "t": 3738
+    },
+    {
+     "code": "image(\"images/beam_car.jpeg\", width=200)",
+     "t": 3752
+    },
+    {
+     "code": "text(\"Beam: the set of partial solutions at each step.\")",
+     "t": 3763
+    },
+    {
+     "code": "text(\"Let's do the full beam search algorithm:\")",
+     "t": 3777
+    },
+    {
+     "code": "solution = beam_search(problem, beam_width=2, max_steps=10)  # @inspect solution",
+     "t": 3782
+    },
+    {
+     "code": "graph(draw_rollouts(problem, [solution], solution_only=True))  # @stepover",
+     "t": 3941
+    },
+    {
+     "code": "text(\"Notes:\")",
+     "t": 3950
+    },
+    {
+     "code": "text(\"- The beam width $K$ trades off speed and accuracy\")",
+     "t": 3960
+    },
+    {
+     "code": "text(\"- If $K = 1$, then beam search = greedy search\")",
+     "t": 3966
+    },
+    {
+     "code": "text(r\"- As $K \\to \\infty$, beam search becomes exhaustive search\")",
+     "t": 3978
+    },
+    {
+     "code": "text(\"- Beam search is deterministic (stochastic version: particle filtering)\")",
+     "t": 3985
+    },
+    {
+     "code": "text(\"- Best-of-n incorporates a policy as a prior; beam search just uses the costs\")",
+     "t": 3998
+    },
+    {
+     "code": "text(\"- Best-of-n is simpler and more parallelizable than beam search\")",
+     "t": 4021
+    },
+    {
+     "code": "def extend_candidates(problem: SearchProblem, candidates: list[Solution]) -> list[Solution]:",
+     "t": 3619
+    },
+    {
+     "code": "new_candidates = []  # @inspect new_candidates",
+     "t": 3625
+    },
+    {
+     "code": "for candidate in candidates:",
+     "t": 3632
+    },
+    {
+     "code": "state = candidate.steps[-1].state if candidate.steps else problem.start_state()  # @inspect state @stepover",
+     "t": 3636
+    },
+    {
+     "code": "if problem.is_end(state):  # If we've already reached the end, just keep @stepover",
+     "t": 3646
+    },
+    {
+     "code": "for successor in problem.successors(state):  # @inspect successor @stepover",
+     "t": 3692
+    },
+    {
+     "code": "new_candidates.append(Solution(steps=candidate.steps + [successor]))  # @stepover",
+     "t": 3692
+    },
+    {
+     "code": "return new_candidates",
+     "t": 3697
+    },
+    {
+     "code": "def beam_search(problem: SearchProblem, beam_width: int, max_steps: int) -> Solution | None:",
+     "t": 3794
+    },
+    {
+     "code": "candidates = [Solution(steps=[])]  # @inspect candidates @stepover",
+     "t": 3803
+    },
+    {
+     "code": "for step in range(max_steps):  # @inspect step",
+     "t": 3803
+    },
+    {
+     "code": "graph(draw_rollouts(problem, candidates, solution_only=True))  # @stepover",
+     "t": 3809,
+     "copy": 3
+    },
+    {
+     "code": "new_candidates = extend_candidates(problem, candidates)  # Extend each candidate @stepover",
+     "t": 3809
+    },
+    {
+     "code": "new_candidates.sort(key=lambda x: x.cost)                # Sort candidates by cost @stepover",
+     "t": 3821
+    },
+    {
+     "code": "graph(draw_rollouts(problem, new_candidates, solution_only=True))  # @stepover",
+     "t": 3826
+    },
+    {
+     "code": "candidates = new_candidates[:beam_width]                 # Prune to `beam_width` candidates @inspect beam_width",
+     "t": 3826
+    },
+    {
+     "code": "graph(draw_rollouts(problem, candidates, solution_only=True))  # @stepover",
+     "t": 3871,
+     "copy": 4
+    },
+    {
+     "code": "candidates = [candidate for candidate in candidates if problem.is_end(candidate.steps[-1].state)]  # @stepover",
+     "t": 3874
+    },
+    {
+     "code": "graph(draw_rollouts(problem, candidates, solution_only=True))  # @stepover",
+     "t": 3912,
+     "copy": 5
+    },
+    {
+     "code": "return candidates[0]",
+     "t": 3932
+    },
+    {
+     "code": "def cycles():",
+     "t": 4320
+    },
+    {
+     "code": "text(\"So far, we've assumed that there are no cycles (e.g., A → B → C → A)...\")",
+     "t": 4325
+    },
+    {
+     "code": "text(\"...or else the future cost recurrence is not well-defined (infinite loop).\")",
+     "t": 4340
+    },
+    {
+     "code": "text(\"Here's a simple search problem with cycles (start at A, end at C; edges labeled [action]:[cost], where the action is where we go; all costs are 1):\")",
+     "t": 4350
+    },
+    {
+     "code": "problem = CyclicSearchProblem()  # @stepover",
+     "t": 4350
+    },
+    {
+     "code": "graph(draw_cyclic_graph(problem))  # @stepover",
+     "t": 4359
+    },
+    {
+     "code": "text(\"Next time, we'll see exact algorithms that allow for cycles (uniform cost search and A*).\")",
+     "t": 4371
+    },
+    {
+     "code": "text(\"In the meantime:\")",
+     "t": 4383
+    },
+    {
+     "code": "text(\"- Add number of steps into the state (no cycles since always increment by 1).\")",
+     "t": 4389
+    },
+    {
+     "code": "text(\"- Define `is_end(state)` to be true when `state.num_steps` reaches the threshold.\")",
+     "t": 4405
+    },
+    {
+     "code": "text(\"- Define an infinite cost to reach the threshold without reaching the goal (to prune).\")",
+     "t": 4415
+    },
+    {
+     "code": "text(\"Augmenting the problem above: the state is now [location],[number of steps taken], with at most 3 steps (all costs are still 1):\")",
+     "t": 4420
+    },
+    {
+     "code": "problem = StepCountSearchProblem(CyclicSearchProblem(), max_steps=3)  # @stepover",
+     "t": 4420
+    },
+    {
+     "code": "graph(draw_step_count_graph(problem))  # @stepover",
+     "t": 4420
+    },
+    {
+     "code": "text(\"No more cycles (and no cycles possible), at the cost of more states.\")",
+     "t": 4460
+    },
+    {
+     "code": "def example_game_of_24():",
+     "t": 4474
+    },
+    {
+     "code": "text(\"Example: **Game of 24**\")",
+     "t": 4474
+    },
+    {
+     "code": "text(\"- Given a set of numbers, combine them with +, -, ×, ÷ to get 24.\")",
+     "t": 4485
+    },
+    {
+     "code": "text(\"- State: the set of numbers we have left\")",
+     "t": 4500
+    },
+    {
+     "code": "text(\"- Action: pick two numbers and an operation, and replace the two numbers with the result.\")",
+     "t": 4511
+    },
+    {
+     "code": "text(\"- Cost: 1 per operation, except that ending with a number other than 24 has infinite cost\")",
+     "t": 4528
+    },
+    {
+     "code": "text(\"- End state: one number is left\")",
+     "t": 4553
+    },
+    {
+     "code": "problem = Game24SearchProblem(numbers=[5, 6, 6])  # @stepover",
+     "t": 4557
+    },
+    {
+     "code": "state = problem.start_state()  # @inspect state",
+     "t": 4569
+    },
+    {
+     "code": "successors = problem.successors(state)  # @inspect successors",
+     "t": 4578,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Visualize the state graph:\")",
+     "t": 4621
+    },
+    {
+     "code": "graph(draw_game24_graph(problem))  # @stepover",
+     "t": 4635
+    },
+    {
+     "code": "text(\"Let's solve a harder instance (4, 7, 8, 8) with dynamic programming:\")",
+     "t": 4647
+    },
+    {
+     "code": "problem = Game24SearchProblem(numbers=[4, 7, 8, 8])  # @stepover",
+     "t": 4654
+    },
+    {
+     "code": "solution, num_explored, _ = dynamic_programming(problem)  # @inspect solution num_explored @stepover",
+     "t": 4659,
+     "copy": 2
+    },
+    {
+     "code": "text(\"The actions of the solution give (4 + 7 - 8) × 8 = 24.\")",
+     "t": 4659
+    },
+    {
+     "code": "def example_word_ladder():",
+     "t": 4668
+    },
+    {
+     "code": "text(\"Example: **word ladder**\")",
+     "t": 4674
+    },
+    {
+     "code": "text(\"- Change one letter at a time to get from one word to another, going through real words (e.g., cold → cord → card → ward → warm).\")",
+     "t": 4674
+    },
+    {
+     "code": "text(\"- State: the current word, and the number of steps taken so far.\")",
+     "t": 4674
+    },
+    {
+     "code": "text(\"- Action: change one letter to get another word in the dictionary.\")",
+     "t": 4674
+    },
+    {
+     "code": "text(\"- End: we reach the target word, or we've taken `max_steps` steps.\")",
+     "t": 4674
+    },
+    {
+     "code": "text(\"- Cost: 1 per step, except that running out of steps has infinite cost.\")",
+     "t": 4674
+    },
+    {
+     "code": "text(\"Note: words can be revisited (e.g., cold → cord → cold), so we track the number of steps to avoid cycles.\")",
+     "t": 4674
+    },
+    {
+     "code": "problem = WordLadderSearchProblem(start=\"cold\", target=\"warm\", max_steps=6)  # @stepover",
+     "t": 4674
+    },
+    {
+     "code": "state = problem.start_state()  # @inspect state @stepover",
+     "t": 4674,
+     "copy": 5
+    },
+    {
+     "code": "successors = problem.successors(state)  # @inspect successors",
+     "t": 4674,
+     "copy": 2
+    },
+    {
+     "code": "text(\"Visualize the state graph:\")",
+     "t": 4677,
+     "copy": 1
+    },
+    {
+     "code": "graph(draw_word_ladder_graph(problem))  # @stepover",
+     "t": 4677
+    },
+    {
+     "code": "text(\"Let's solve it with dynamic programming:\")",
+     "t": 4677
+    },
+    {
+     "code": "problem = WordLadderSearchProblem(start=\"cold\", target=\"warm\", max_steps=6)  # @stepover",
+     "t": 4677,
+     "copy": 1
+    },
+    {
+     "code": "solution, num_explored, _ = dynamic_programming(problem)  # @inspect solution num_explored @stepover",
+     "t": 4677,
+     "copy": 3
+    },
+    {
+     "code": "text(\"The solution takes 4 steps: cold → cord → card → ward → warm.\")",
+     "t": 4677
+    },
+    {
+     "code": "def test_time_compute_in_language_models():",
+     "t": 4677
+    },
+    {
+     "code": "text(\"Motivation: test-time compute for language models\")",
+     "t": 4688
+    },
+    {
+     "code": "text(\"Given:\")",
+     "t": 4688
+    },
+    {
+     "code": "text(\"- language model: prompt → distribution over next token\")",
+     "t": 4688
+    },
+    {
+     "code": "text(\"- verifier: response → boolean (is the response correct?)\")",
+     "t": 4695
+    },
+    {
+     "code": "text(\"Goal: produce a response that passes the verifier (and has high probability under the LM)\")",
+     "t": 4709
+    },
+    {
+     "code": "text(\"Test-time compute: rather than sampling one answer, expend more compute to get a better answer\")",
+     "t": 4717
+    },
+    {
+     "code": "text(\"Simple strategy: best-of-n sampling\")",
+     "t": 4717
+    },
+    {
+     "code": "text(\"Large Language Monkeys \"), link(\"https://arxiv.org/pdf/2407.21787\")",
+     "t": 4725
+    },
+    {
+     "code": "image(\"images/llm-monkeys.png\", width=600)",
+     "t": 4728
+    },
+    {
+     "code": "text(\"Cast this as a search problem:\")",
+     "t": 4728
+    },
+    {
+     "code": "text(\"- State: prompt + prefix of the response (so far)\")",
+     "t": 4735
+    },
+    {
+     "code": "text(\"- Action: next token\")",
+     "t": 4739
+    },
+    {
+     "code": "text(\"- Cost: negative log probability of the next token (and -100 if verifier succeeds)\")",
+     "t": 4744
+    },
+    {
+     "code": "problem = LanguageModelSearchProblem(prompt=\"Stanford is the\")",
+     "t": 4779
+    },
+    {
+     "code": "state = problem.start_state()  # @inspect state",
+     "t": 4796,
+     "copy": 1
+    },
+    {
+     "code": "successors = problem.successors(state)  # @inspect successors",
+     "t": 4800,
+     "copy": 3
+    },
+    {
+     "code": "text(\"Let us define a policy that samples from the LM.\")",
+     "t": 4869
+    },
+    {
+     "code": "step = lm_policy(problem, state)  # @inspect step",
+     "t": 4869
+    },
+    {
+     "code": "text(\"Now let us run best-of-n search.\")  # @clear step",
+     "t": 4894
+    },
+    {
+     "code": "torch.manual_seed(1)",
+     "t": 4910
+    },
+    {
+     "code": "solution, num_explored = best_of_n(problem, lm_policy, num_candidates=10, max_steps=10)",
+     "t": 4920
+    },
+    {
+     "code": "graph(draw_rollouts(problem, [solution], solution_only=True))  # @stepover",
+     "t": 4934,
+     "copy": 1
+    },
+    {
+     "code": "text(\"Notes:\")",
+     "t": 4938,
+     "copy": 1
+    },
+    {
+     "code": "text(\"- Language model + success criterion defines the search problem.\")",
+     "t": 4945
+    },
+    {
+     "code": "text(\"- Language model defines a sampling policy (prior).\")",
+     "t": 4959
+    },
+    {
+     "code": "text(\"- In practice, we would do many optimizations to speed up language model inference.\")",
+     "t": 4965
+    },
+    {
+     "code": "def __init__(self, prompt: str, model_id: str = \"Qwen/Qwen3-0.6B\"):",
+     "t": 4784
+    },
+    {
+     "code": "self.prompt = prompt",
+     "t": 4784
+    },
+    {
+     "code": "self.model_id = model_id",
+     "t": 4788
+    },
+    {
+     "code": "self.tokenizer = AutoTokenizer.from_pretrained(self.model_id)",
+     "t": 4788
+    },
+    {
+     "code": "self.model = AutoModelForCausalLM.from_pretrained(self.model_id, dtype=torch.float16).eval()",
+     "t": 4796
+    },
+    {
+     "code": "def start_state(self) -> str:",
+     "t": 4796
+    },
+    {
+     "code": "return self.prompt  # @inspect self.prompt",
+     "t": 4796
+    },
+    {
+     "code": "def successors(self, state: str) -> list[Step]:  # @inspect state",
+     "t": 4800
+    },
+    {
+     "code": "input_ids = self.tokenizer(state, return_tensors=\"pt\")[\"input_ids\"]  # @inspect input_ids",
+     "t": 4806
+    },
+    {
+     "code": "all_logits = self.model(input_ids=input_ids).logits  # Logits for all tokens @inspect all_logits.shape",
+     "t": 4814
+    },
+    {
+     "code": "next_token_logits = all_logits[0, -1, :]  # Get the logits for the last token",
+     "t": 4814
+    },
+    {
+     "code": "next_token_probs = F.softmax(next_token_logits, dim=-1)  # Convert to probabilities",
+     "t": 4822
+    },
+    {
+     "code": "topk = torch.topk(input=next_token_probs, k=5)  # Keep only the top 5 tokens @inspect topk",
+     "t": 4829
+    },
+    {
+     "code": "successors = []",
+     "t": 4834,
+     "copy": 2
+    },
+    {
+     "code": "for index, prob in zip(topk.indices, topk.values):  # @inspect prob",
+     "t": 4834
+    },
+    {
+     "code": "action = index.item()  # @inspect action",
+     "t": 4834
+    },
+    {
+     "code": "cost = -torch.log(prob).item()  # @inspect prob cost",
+     "t": 4834
+    },
+    {
+     "code": "new_state = state + self.tokenizer.decode([action])  # @inspect new_state",
+     "t": 4839
+    },
+    {
+     "code": "if is_complete_sentence(new_state):",
+     "t": 4839
+    },
+    {
+     "code": "successors.append(Step(action=action, cost=cost, state=new_state))  # @inspect successors",
+     "t": 4859
+    },
+    {
+     "code": "return successors",
+     "t": 4859,
+     "copy": 4
+    },
+    {
+     "code": "def is_complete_sentence(state: str) -> bool:",
+     "t": 4839
+    },
+    {
+     "code": "return state.rstrip().endswith((\".\", \"!\", \"?\"))",
+     "t": 4852
+    },
+    {
+     "code": "def lm_policy(problem: LanguageModelSearchProblem, state: str) -> Step:  # @inspect state",
+     "t": 4881
+    },
+    {
+     "code": "successors = problem.successors(state)  # @inspect successors @stepover",
+     "t": 4888,
+     "copy": 3
+    },
+    {
+     "code": "costs = [successor.cost for successor in successors]  # @inspect costs @stepover",
+     "t": 4888
+    },
+    {
+     "code": "probs = torch.softmax(-torch.tensor(costs), dim=-1)  # @inspect probs @stepover",
+     "t": 4888
+    },
+    {
+     "code": "index = torch.multinomial(probs, num_samples=1)[0]  # @inspect index @stepover",
+     "t": 4888
+    },
+    {
+     "code": "successor = successors[index]  # @inspect successor",
+     "t": 4894
+    },
+    {
+     "code": "return successor",
+     "t": 4894,
+     "copy": 1
+    }
+   ]
+  }
+ ]
+}

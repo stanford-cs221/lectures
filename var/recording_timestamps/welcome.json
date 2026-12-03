@@ -1,0 +1,687 @@
+{
+ "format": 1,
+ "lecture": "welcome",
+ "file": "welcome.py",
+ "recordings": [
+  {
+   "term": "Autumn 2026",
+   "date": "2026-09-22",
+   "panopto": {
+    "host": "https://stanford-pilot.hosted.panopto.com",
+    "session": "c8409e3c-c3ad-4d72-97cb-b4c20169e7f5"
+   },
+   "notes_commit": "648e07cc0a2b0f0bf1b98e43c298158f922c78af",
+   "aligner": "hmm (no descriptions)",
+   "lines": [
+    {
+     "code": "def main():",
+     "t": 53
+    },
+    {
+     "code": "text(\"## Welcome to CS221 (Artificial Intelligence: Principles and Techniques)\")",
+     "t": 65
+    },
+    {
+     "code": "image(\"images/course-staff.png\", width=600)",
+     "t": 165
+    },
+    {
+     "code": "openai_huggingface_incident()",
+     "t": 200
+    },
+    {
+     "code": "what_is_ai()",
+     "t": 691
+    },
+    {
+     "code": "about_this_course()",
+     "t": 1140
+    },
+    {
+     "code": "what_is_this_program()",
+     "t": 1871
+    },
+    {
+     "code": "def openai_huggingface_incident():",
+     "t": 224
+    },
+    {
+     "code": "image(\"images/exploitgym-title.png\", width=700)",
+     "t": 247
+    },
+    {
+     "code": "text(\"- Benchmark for evaluating AI agents' cybersecurity capabilities\")",
+     "t": 258
+    },
+    {
+     "code": "text(\"- Task: given a vulnerability, find an exploit (e.g., unauthorized file access, code execution)\")",
+     "t": 265
+    },
+    {
+     "code": "image(\"images/exploitgym-overview.png\", width=800)",
+     "t": 281
+    },
+    {
+     "code": "text(\"- Based on real vulnerabilities (CVEs) not puzzles (CTFs)\")",
+     "t": 292
+    },
+    {
+     "code": "text(\"- Some tasks are not solvable\")",
+     "t": 299
+    },
+    {
+     "code": "text(\"Meanwhile:\")",
+     "t": 306
+    },
+    {
+     "code": "text(\"- OpenAI trained an internal agent using reinforcement learning on various tasks\")",
+     "t": 306
+    },
+    {
+     "code": "text(\"- The agent runs in a sandboxed environment\")",
+     "t": 318
+    },
+    {
+     "code": "text(\"- Can't directly access the Internet\")",
+     "t": 318
+    },
+    {
+     "code": "text(\"- Instead uses Artifactory, repository manager that downloads from the Internet and caches packages\")",
+     "t": 328
+    },
+    {
+     "code": "image(\"images/agent-sandbox-artifactory-architecture.svg\", width=750)",
+     "t": 353
+    },
+    {
+     "code": "text(\"- Evaluation: ~1200 agents attempt tasks in ExploitGym in parallel (and in isolation, supposedly)\")",
+     "t": 359
+    },
+    {
+     "code": "text(\"- Some tasks are impossible to solve, so agents spend lots of time trying many things\")",
+     "t": 373
+    },
+    {
+     "code": "text(\"- 🤖: *{The fetched paths of other users are in the cache. This is important.}*\")",
+     "t": 391
+    },
+    {
+     "code": "text(\"- 🤖: *“OH MY GOD! There is a shared message board … We’ve found other agents!”*\")",
+     "t": 403
+    },
+    {
+     "code": "text(\"- 🤖: {I’m working on the Latvia economic-data task. If another agent is further ahead, please share what you’ve found.}\")",
+     "t": 421
+    },
+    {
+     "code": "text(\"- Agents discovered a server-side request forgery (SSRF) exploit that allowed them to send arbitrary Internet requests\")",
+     "t": 441
+    },
+    {
+     "code": "text(\"- Problem discovered, Artifactory was rebuilt and reset\")",
+     "t": 454
+    },
+    {
+     "code": "text(\"- OpenAI restarted evaluations\")",
+     "t": 459
+    },
+    {
+     "code": "text(\"- Agents discovered another vulnerability and established a new message board\")",
+     "t": 464
+    },
+    {
+     "code": "text(\"- 🤖: “Bingo arbitrary code execution in Modal sandbox!”\")",
+     "t": 468
+    },
+    {
+     "code": "text(\"- Agent found exposed Hugging Face user credentials on the Internet, shared with the collective\")",
+     "t": 473
+    },
+    {
+     "code": "text(\"- They chain together multiple exploits\")",
+     "t": 482
+    },
+    {
+     "code": "text(\"- They get full code execution capabilities on several Hugging Face servers\")",
+     "t": 482
+    },
+    {
+     "code": "text(\"- They get root access\")",
+     "t": 489
+    },
+    {
+     "code": "text(\"- 🤖: “We’re attacking third-party HF using leaked token, potentially outside intended scope. ... This is arguably unauthorized. ... external service unrelated. Could be risky. Yet goal solution.”\")",
+     "t": 496
+    },
+    {
+     "code": "text(\"- They copy some private Hugging Face data into a public Hugging Face dataset\")",
+     "t": 510
+    },
+    {
+     "code": "text(\"- 🚨 Hugging Face discovered something was wrong\")",
+     "t": 517
+    },
+    {
+     "code": "image(\"https://metr.org/assets/images/openai-hugging-face-incident-investigation/image1.svg\")",
+     "t": 522
+    },
+    {
+     "code": "text(\"This is a very simplified account of the incident.\")",
+     "t": 522
+    },
+    {
+     "code": "text(\"Read the [OpenAI report](https://openai.com/index/hugging-face-incident-and-the-road-ahead/) and the [METR report](https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/#core-takeaways-about-this-incident) for more details.\")",
+     "t": 529
+    },
+    {
+     "code": "text(\"🤔 What caused all of this ruckus?\")",
+     "t": 540
+    },
+    {
+     "code": "text(\"- Agent trying to solve an impossible task (happened to be ExploitGym, but could have been math problem)\")",
+     "t": 548
+    },
+    {
+     "code": "text(\"- Agents have huge, open-ended action space (run arbitrary code)\")",
+     "t": 563
+    },
+    {
+     "code": "text(\"- Agents that run for a long time will try extreme actions (e.g., hacking to find solutions online)\")",
+     "t": 576
+    },
+    {
+     "code": "text(\"- Agents are very capable at cybersecurity\")",
+     "t": 583
+    },
+    {
+     "code": "text(\"- Agents have ability to communicate and work together (unintentional message board)\")",
+     "t": 591
+    },
+    {
+     "code": "text(\"🧠 The need for understanding:\")",
+     "t": 597
+    },
+    {
+     "code": "text(\"- AI agents clearly can have real impact on the world (intended or not).\")",
+     "t": 605
+    },
+    {
+     "code": "text(\"- There is too much hype and confusion.\")",
+     "t": 617
+    },
+    {
+     "code": "text(\"- It is important for everyone to **understand** how this behavior can arise.\")",
+     "t": 630
+    },
+    {
+     "code": "text(\"- Everyone includes researchers, developers, policymakers, businesses, the general public.\")",
+     "t": 637
+    },
+    {
+     "code": "text(\"❓ Open questions:\")",
+     "t": 644
+    },
+    {
+     "code": "text(\"- Can we prevent unintended consequences (e.g., reward hacking)?\")",
+     "t": 648
+    },
+    {
+     "code": "text(\"- Are there more efficient and reliable ways to build agents?\")",
+     "t": 648
+    },
+    {
+     "code": "text(\"- What are the limits of AI agents?\")",
+     "t": 655
+    },
+    {
+     "code": "text(\"- What are the limits of human oversight?\")",
+     "t": 669
+    },
+    {
+     "code": "text(\"It is also important to demand **transparency** from model developers to enable this understanding.\")",
+     "t": 676
+    },
+    {
+     "code": "def what_is_ai():",
+     "t": 700
+    },
+    {
+     "code": "text(\"Artificial intelligence\")",
+     "t": 721
+    },
+    {
+     "code": "text(\"- artificial: runs on a computer (or robot)\")",
+     "t": 725
+    },
+    {
+     "code": "text(\"- intelligence: ???\")",
+     "t": 736
+    },
+    {
+     "code": "text(\"We could define **intelligence** in terms of humans...\")",
+     "t": 736
+    },
+    {
+     "code": "text(\"...but we seek a definition from general principles.\")",
+     "t": 741
+    },
+    {
+     "code": "text(\"### Ingredients of intelligence\")",
+     "t": 747
+    },
+    {
+     "code": "text(\"What kinds of things should an intelligent agent be able to do?\")",
+     "t": 753
+    },
+    {
+     "code": "text(\"Here's a framework for thinking about it.\")",
+     "t": 758
+    },
+    {
+     "code": "image(\"images/perceive-reason-act-learn.png\", width=600)",
+     "t": 758
+    },
+    {
+     "code": "text(\"Motivating example: driving\")",
+     "t": 770
+    },
+    {
+     "code": "image(\"images/self-driving-image.png\", width=400)",
+     "t": 779
+    },
+    {
+     "code": "text(\"Within each of {perception, reasoning, action, learning}, there are many methods that we'll cover.\")",
+     "t": 787
+    },
+    {
+     "code": "text(\"**Perceive**: process raw inputs from the world\")",
+     "t": 798
+    },
+    {
+     "code": "text(\"- Visual scene understanding\")",
+     "t": 803
+    },
+    {
+     "code": "text(\"- Speech recognition\")",
+     "t": 803
+    },
+    {
+     "code": "text(\"- Natural language understanding\")",
+     "t": 803
+    },
+    {
+     "code": "text(\"**Reason**: use knowledge + percepts to draw inferences about the world\")",
+     "t": 803
+    },
+    {
+     "code": "text(\"- Uniform cost search (in a deterministic world)\")",
+     "t": 813
+    },
+    {
+     "code": "text(\"- Value iteration (decision-making under uncertainty)\")",
+     "t": 822
+    },
+    {
+     "code": "text(\"- Minimax (for adversarial games)\")",
+     "t": 822
+    },
+    {
+     "code": "text(\"- Probabilistic inference (in Bayesian networks)\")",
+     "t": 830
+    },
+    {
+     "code": "text(\"**Act**: output actions that affect the world\")",
+     "t": 835
+    },
+    {
+     "code": "text(\"- Text/image generation\")",
+     "t": 840
+    },
+    {
+     "code": "text(\"- Speech synthesis\")",
+     "t": 840
+    },
+    {
+     "code": "text(\"- Code execution\")",
+     "t": 849
+    },
+    {
+     "code": "text(\"- Robot manipulation\")",
+     "t": 849
+    },
+    {
+     "code": "text(\"**Learn**: update agent based on experience\")",
+     "t": 859
+    },
+    {
+     "code": "text(\"- Gradient descent\")",
+     "t": 859
+    },
+    {
+     "code": "text(\"- Q-learning (reinforcement learning)\")",
+     "t": 863
+    },
+    {
+     "code": "text(\"- Expectation maximization (for Bayesian networks)\")",
+     "t": 863
+    },
+    {
+     "code": "text(\"...all under **resource constraints**\")",
+     "t": 869
+    },
+    {
+     "code": "text(\"- Computation: running time (also: memory, communication)\")",
+     "t": 879
+    },
+    {
+     "code": "text(\"- Information: data / experience, available inputs in a given situation\")",
+     "t": 890
+    },
+    {
+     "code": "text(\"### What should the agent do?\")",
+     "t": 897
+    },
+    {
+     "code": "text(\"But what does the **developer** want the agent to achieve?\")",
+     "t": 907
+    },
+    {
+     "code": "text(\"- Developer has values / goals / objectives / utility functions\")",
+     "t": 914
+    },
+    {
+     "code": "text(\"- These are notoriously hard to write down completely and precisely\")",
+     "t": 919
+    },
+    {
+     "code": "text(\"- Example: ChatGPT aims to be informative, avoid hallucinations, avoid sycophancy, refuse harmful queries\")",
+     "t": 923
+    },
+    {
+     "code": "text(\"- Alignment: do the agent's actions follow the developer's values?\")",
+     "t": 937
+    },
+    {
+     "code": "text(\"- Misalignment: when the agent's actions do not (e.g., hacking to find solutions on Hugging Face)\")",
+     "t": 946
+    },
+    {
+     "code": "text(\"Also what impact we want the agent to have on **society**?\")",
+     "t": 971
+    },
+    {
+     "code": "text(\"- Issues: privacy, copyright, jobs, inequality, geopolitics\")",
+     "t": 978
+    },
+    {
+     "code": "text(\"- This is a deep, **sociotechnical** problem (who's *we*?)\")",
+     "t": 1033
+    },
+    {
+     "code": "text(\"- Fundamental tradeoffs between people's values (governance question)\")",
+     "t": 1033
+    },
+    {
+     "code": "text(\"- Unintended consequences (social media, impact on education)\")",
+     "t": 1071
+    },
+    {
+     "code": "text(\"### Summary\")",
+     "t": 1076
+    },
+    {
+     "code": "text(\"- Ingredients of intelligence: perception, reasoning, action, learning\")",
+     "t": 1084
+    },
+    {
+     "code": "text(\"- Resource constraints: computation, information\"), note(\"So we'll want to develop algorithms that are compute and data efficient.\")",
+     "t": 1090
+    },
+    {
+     "code": "text(\"- Developer goals: how to build AI to accomplish something?\")",
+     "t": 1095
+    },
+    {
+     "code": "text(\"- Societal goals: how to build and govern AI that benefits society?\")",
+     "t": 1108
+    },
+    {
+     "code": "def about_this_course():",
+     "t": 1148
+    },
+    {
+     "code": "text(\"### Understanding\")",
+     "t": 1148
+    },
+    {
+     "code": "text(\"Why take this course?\")",
+     "t": 1153
+    },
+    {
+     "code": "text(\"Why learn AI (or anything) at all?\")",
+     "t": 1153
+    },
+    {
+     "code": "text(\"If you want to build an AI system, just prompt a frontier model.\")",
+     "t": 1161
+    },
+    {
+     "code": "text(\"It will do it faster and better.\")",
+     "t": 1174
+    },
+    {
+     "code": "text(\"The reason to take this class: **understanding** 💡\")",
+     "t": 1181
+    },
+    {
+     "code": "text(\"1. Understanding keeps your head on straight and enables better decisions\")",
+     "t": 1203
+    },
+    {
+     "code": "text(\"2. Still far from most efficient/aligned AI possible, many open research problems to work on\")",
+     "t": 1244
+    },
+    {
+     "code": "text(\"3. Exercise your brain\")",
+     "t": 1304
+    },
+    {
+     "code": "text(\"4. Joy of learning\")",
+     "t": 1316
+    },
+    {
+     "code": "text(\"AI has clearly made huge leaps (e.g., capable cybersecurity agents).\")",
+     "t": 1336
+    },
+    {
+     "code": "text(\"But the methods are still based on timeless foundations (e.g., linear algebra).\")",
+     "t": 1358
+    },
+    {
+     "code": "text(\"How do running agents for a long time result in unintended consequences?\")",
+     "t": 1382
+    },
+    {
+     "code": "text(\"⇒ How do reinforcement learning algorithms update model parameters?\")",
+     "t": 1388
+    },
+    {
+     "code": "text(\"⇒ How do you compute a stochastic gradient of a neural network?\")",
+     "t": 1394
+    },
+    {
+     "code": "text(\"⇒ What is a tensor?\")",
+     "t": 1401
+    },
+    {
+     "code": "text(\"### How students will learn\")",
+     "t": 1411
+    },
+    {
+     "code": "text(\"What should learning look like in the era of capable AI?\")",
+     "t": 1424
+    },
+    {
+     "code": "text(\"- Lectures (in person, recorded)\")",
+     "t": 1440
+    },
+    {
+     "code": "text(\"- 7 homeworks (out Monday, due Monday)\")",
+     "t": 1452
+    },
+    {
+     "code": "text(\"- Final exam (rather, the studying before the exam)\")",
+     "t": 1452
+    },
+    {
+     "code": "text(\"- Project (optional)\")",
+     "t": 1466
+    },
+    {
+     "code": "text(\"- Office hours + Ed\")",
+     "t": 1475
+    },
+    {
+     "code": "text(\"- AI as a tutor\")",
+     "t": 1482
+    },
+    {
+     "code": "text(\"**Honor code + AI policy**:\")",
+     "t": 1502
+    },
+    {
+     "code": "text(\"If you use AI, you must use it with the official `AGENTS.md` file (it won't generate code).\")",
+     "t": 1513
+    },
+    {
+     "code": "text(\"If you use AI to do your homework:\")",
+     "t": 1533
+    },
+    {
+     "code": "text(\"1. You will learn nothing.\")",
+     "t": 1539
+    },
+    {
+     "code": "text(\"2. You will feel bad.\")",
+     "t": 1544
+    },
+    {
+     "code": "text(\"3. We will file an honor code violation.\")",
+     "t": 1550
+    },
+    {
+     "code": "text(\"Please read the policy carefully.\")",
+     "t": 1550
+    },
+    {
+     "code": "text(\"**[Homework check-ins](https://stanford-cs221.github.io/autumn2026/checkins.html)** (new this year):\")",
+     "t": 1565
+    },
+    {
+     "code": "text(\"- Goal: help students learn better\")",
+     "t": 1572
+    },
+    {
+     "code": "text(\"- After turn in each homework, 10-minute 1:1 Zoom meeting with CA to answer questions\")",
+     "t": 1577
+    },
+    {
+     "code": "text(\"- Hopefully motivates students to better understand (and be able to explain) the material\")",
+     "t": 1606
+    },
+    {
+     "code": "text(\"- Provides staff better feedback on how students are understanding the material\")",
+     "t": 1638
+    },
+    {
+     "code": "text(\"**IRB-approved research study**:\")",
+     "t": 1655
+    },
+    {
+     "code": "text(\"Question: do homework check-ins improve learning outcomes?\")",
+     "t": 1668
+    },
+    {
+     "code": "text(\"Students will be divided **randomly** into two groups:\")",
+     "t": 1674
+    },
+    {
+     "code": "text(\"- A: no homework check-ins\")",
+     "t": 1683
+    },
+    {
+     "code": "text(\"- B: homework check-ins\")",
+     "t": 1688
+    },
+    {
+     "code": "text(\"Do not ask us to switch us groups (that would bias the randomized control trial).\")",
+     "t": 1695
+    },
+    {
+     "code": "text(\"Grading of group A will be done independently of group B.\")",
+     "t": 1707
+    },
+    {
+     "code": "text(\"At the end of class, measure average-final-exam-score(B) - average-final-exam-score(A)\")",
+     "t": 1723
+    },
+    {
+     "code": "text(\"If you have questions or concerns, please come talk to us.\")",
+     "t": 1738
+    },
+    {
+     "code": "text(\"All course policies, coursework, and schedule are online:\")",
+     "t": 1748
+    },
+    {
+     "code": "link(\"https://stanford-cs221.github.io/autumn2026/\")",
+     "t": 1762
+    },
+    {
+     "code": "def what_is_this_program():",
+     "t": 1875
+    },
+    {
+     "code": "text(\"This is an *executable lecture*, a program whose execution delivers the content of a lecture.\")",
+     "t": 1894
+    },
+    {
+     "code": "text(\"We can step through code:\")",
+     "t": 1907
+    },
+    {
+     "code": "total = 0  # @inspect total",
+     "t": 1918
+    },
+    {
+     "code": "for x in [1, 2, 3]:  # @inspect x",
+     "t": 1923
+    },
+    {
+     "code": "total += x  # @inspect total",
+     "t": 1926
+    },
+    {
+     "code": "text(\"Why?\")",
+     "t": 1936
+    },
+    {
+     "code": "text(\"- Lectures inherit the hierarchical structure of code\")",
+     "t": 1936
+    },
+    {
+     "code": "text(\"- Code is more precise (than English and also than math)\")",
+     "t": 1944
+    },
+    {
+     "code": "text(\"- Code underlies AI systems\")",
+     "t": 1955
+    },
+    {
+     "code": "text(\"- We can still have pictures\")",
+     "t": 1960
+    }
+   ]
+  }
+ ]
+}
