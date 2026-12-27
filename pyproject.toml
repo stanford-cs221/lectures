@@ -13,6 +13,17 @@ dependencies = [
     "matplotlib>=3.10.7",
     "scipy>=1.16.3",
     "tiktoken>=0.11.0",
+    "torch>=2.9.0,<2.10",  # Needed by edtrace; the CPU-only build (below) avoids downloading CUDA; pinned to the version the lectures were developed with
     "transformers>=4.57.0",
     "z3-solver>=4.15.4.0",
 ]
+
+# On Linux and Windows, PyPI's torch pulls in several GB of CUDA libraries; the lectures only need the CPU build.
+# (On macOS, PyPI's torch is already CPU-only.)  This only applies to direct dependencies, hence torch is listed above.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux' or sys_platform == 'win32'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
