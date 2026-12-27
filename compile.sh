@@ -9,10 +9,13 @@ modules=()
 for f in "$@"; do
   modules+=("${f%.py}")
 done
+# The editable edtrace depends on torch, which would otherwise be resolved on its own to the latest CUDA build
+# (several GB of libraries).  So ask for the same CPU-only torch as in pyproject.toml.
+overlay=(--with-editable edtrace/backend --with "torch>=2.9.0,<2.10" --index https://download.pytorch.org/whl/cpu)
 # Run offline (from uv's cache) if everything is cached, so that no internet access is needed; otherwise go online.
 offline=--offline
-if ! uv run --offline --with-editable edtrace/backend python -c "" 2>/dev/null; then
+if ! uv run --offline "${overlay[@]}" python -c "" 2>/dev/null; then
   echo "Not everything is cached; using network access..." >&2
   offline=
 fi
-uv run $offline --with-editable edtrace/backend python -m edtrace.execute -m "${modules[@]}"
+uv run $offline "${overlay[@]}" python -m edtrace.execute -m "${modules[@]}"
